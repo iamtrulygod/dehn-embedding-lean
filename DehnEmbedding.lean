@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: iamtrulygod
 -/
 import DehnEmbedding.Embedding
+import DehnEmbedding.FreeGroup.Convex
+import DehnEmbedding.FreeGroup.Steps
 import DehnEmbedding.Machines.Accept
 import DehnEmbedding.Machines.Basic
 import DehnEmbedding.Machines.Clean
@@ -11,10 +13,28 @@ import DehnEmbedding.Machines.Compose
 import DehnEmbedding.Machines.Historical
 import DehnEmbedding.Machines.M1
 import DehnEmbedding.Machines.M2
+import DehnEmbedding.Machines.M2Lemma515Sector
+import DehnEmbedding.Machines.M2Lemma515
+import DehnEmbedding.Machines.M2bar
+import DehnEmbedding.Machines.M3
 import DehnEmbedding.Machines.Move
 import DehnEmbedding.Machines.Submachine
+import DehnEmbedding.Machines.WordMap
 import DehnEmbedding.MassCondition
 import DehnEmbedding.MoveMachine
+import DehnEmbedding.MoveMachines.Bases
+import DehnEmbedding.MoveMachines.Conj
+import DehnEmbedding.MoveMachines.Kinds
+import DehnEmbedding.MoveMachines.MoveMono
+import DehnEmbedding.MoveMachines.MoveOne
+import DehnEmbedding.MoveMachines.OneFull
+import DehnEmbedding.MoveMachines.OneLemmas
+import DehnEmbedding.MoveMachines.OneLetter
+import DehnEmbedding.MoveMachines.OneOther
+import DehnEmbedding.MoveMachines.OneTurn
+import DehnEmbedding.MoveMachines.Relabel
+import DehnEmbedding.MoveMachines.Trace
+import DehnEmbedding.MoveMachines.Valley
 import DehnEmbedding.Statement
 
 /-!

@@ -33,15 +33,38 @@ into phases, padded histories); the machine `M₁`, its submachines `M₁(1)`, `
 computations; Lemma 5.9(2) is proved for reduced accepting computations, and its printed form (any accepting
 computation) is shown false for `k ≥ 3`.
 
-Done (`DehnEmbedding/Machines/`), Section 5.5 with proofs except Lemma 5.15: historical sectors in general
+Done (`DehnEmbedding/Machines/`), Section 5.5 with proofs: historical sectors in general
 (`Historical.lean`: a machine with some parts doubled and a historical sector between the two copies, the lifted rules,
 computations between lifted configurations, and the cores of Lemmas 5.11, 5.13 and 5.14); the machine `M₂`, the
 configurations `I₂(w, H)`, `A₂(H)`, and Lemmas 5.11, 5.12, 5.13 and 5.14 (`M2.lean`). Lemma 5.12(2) uses Lemma 5.9(2)
-in its reduced form. Lemma 5.15 is not formalized: its proof in the paper refers to the argument of Lemma 3.12 of
-Ol'shanskii's paper [15] (see `notes/STATEMENT.md`, item 29).
+in its reduced form. Lemma 5.15 (`M2Lemma515.lean`, with `FreeGroup/Convex.lean`, `FreeGroup/Steps.lean` and
+`M2Lemma515Sector.lean`) is proved for every phase `j`, with the paper's constant 9, under the normalization W25 makes a
+standing convention in §2.1 (`‖α_i‖, ‖ω_i‖ ≤ 1`); the paper refers to the argument of Lemma 3.12 of Ol'shanskii's
+paper [15], which the Lean proof reconstructs (see `notes/STATEMENT.md`, item 29).
+
+Done (`DehnEmbedding/Machines/`), Section 5.6 with proofs: computations of a machine read through a map of words
+(`WordMap.lean`: images of words, reflecting computations along a map of rules, inverse words); the machine `M̄₂`, the
+configurations `Ī₂(w, H)`, `Ā₂(H)`, and Lemmas 5.16 and 5.17 (`M2bar.lean`).
+
+Done (`DehnEmbedding/Machines/M3.lean`), Section 5.7 up to Lemma 5.19: the machine `M₃(4)` running `LR_k(Φ⁺)` and
+`RL_k(Φ⁺)` (the primitive machines of `s-machine-emulation-lean`) on the blocks `P'_iR'_iQ'_{i,r}` and
+`Q''_{i,ℓ}P''_iR''_i` in parallel, the rule `σ(34)`, the machine `M₃`, and Lemmas 5.18 and 5.19. Lemma 5.19 uses the
+corrected Lemma 2.7 of `s-machine-emulation-lean`. Not yet: `I₃(w, H)`, `A₃(H)`, tame configurations and Lemma 5.20,
+whose part (2) is false as printed (see `notes/STATEMENT.md`, item 33).
+
+Done (`DehnEmbedding/MoveMachines/`), Section 3.2 with proofs and Section 3.3 in part: the one-letter machines and
+`Move_{1,X}`. The machines are built from rule kinds (switches, loops, the moving rule) on the hardware `Q₀Q₁Q₂Q₃` with
+tape alphabets `X₁, X₂, X₃` (`Kinds.lean`). `OneMachine X y` is the one-letter machine `One_{X,y}`; its computations are
+analysed through a projection onto `RL(X)`, runs of loops, a valley lemma, and the convexity of sector lengths along
+loops (`Trace.lean`, `Valley.lean`, `Conj.lean`), giving Lemmas 3.4–3.9 (`OneLetter.lean`, `OneLemmas.lean`,
+`OneOther.lean`, `OneFull.lean`, `OneTurn.lean`). The valid full bases are classified as 16 explicit bases
+(`Bases.lean`). `MoveOneMachine X` is `Move_{1,X}` as a Move machine with `Z = ∅`, with (Mv1), (Mv2) and the remark that
+`θ_sf` does not occur in reduced end computations (`MoveOne.lean`); `Relabel.lean` moves computations between `One_{X,y}`
+and `Move_{1,X}` in both directions; `MoveMono.lean` gives the monotonicity of Move machines (Remark 3.3). Not yet:
+Lemmas 3.10–3.16 (that `Move_{1,X}` is an `(F(X), n², 0)`-Move machine with the computational 2-move condition).
 
 Not yet: the move condition of Definition 9.14 and Remark 9.16 (it needs bands, trapezia and the machine of Sections
-5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Lemma 5.15, Sections 5.6 onwards
+5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Lemma 5.20, Sections 5.8 onwards
 and the proofs of the theorems. `notes/STATEMENT.md` gives the three statements, the Lean name of each ingredient, what is missing, the
 Lean names of the Section 5 lemmas, and the discrepancies found in the paper.
 

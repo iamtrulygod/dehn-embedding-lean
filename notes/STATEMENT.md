@@ -131,6 +131,24 @@ of height `h` has the same contour label as a reduced diagram `Φ` over `M_Σ(M_
 Lemma 9.17 with Remark 9.18 derives the move condition from the computational `c`-move condition,
 which is defined now; this is how Theorem 1.3 follows from Theorem 1.2 (Section 13).
 
+## Sections 3.2–3.3 in Lean (`DehnEmbedding/MoveMachines/`)
+
+| Paper | Lean | Notes |
+|---|---|---|
+| rules of `LR(X)`, `RL(X)` and of the one-letter machines, by kind | `Kind`, `kMachine`, `hw` (`Kinds.lean`) | item 34 |
+| `One_{X,y}` | `OneMachine X y` (`OneLetter.lean`) | |
+| Lemma 3.4 | `OneMachine.lemma_3_4` | item 35 |
+| Lemma 3.5 | `OneMachine.lemma_3_5_1`, `lemma_3_5_2`, `lemma_3_5_3`, `lemma_3_5_4` (`OneLemmas.lean`) | item 36 |
+| Lemmas 3.6, 3.7 | `OneMachine.lemma_3_6`, `lemma_3_7` | |
+| the full bases of the hardware | `fullList`, `mem_fullList` (`Bases.lean`) | 16 bases |
+| Lemma 3.8 | `OneMachine.lemma_3_8` (`OneFull.lean`); parts `lemma_3_8_a_i`, `lemma_3_8_b`, `lemma_3_8_c` (`OneOther.lean`) | items 37–39 |
+| Lemma 3.9 | `OneMachine.lemma_3_9`, `lemma_3_9_c` (`OneTurn.lean`) | items 39, 40 |
+| `Move_{1,X}`, (Mv1), (Mv2) | `MoveOneMachine X`, `MoveOneMachine.mv1`, `mv2` (`MoveOne.lean`) | |
+| remark before Lemma 3.10 (no `θ_sf^{±1}` in end computations) | `MoveOneMachine.no_sf` | item 41 |
+| `Move_{1,X}` and `One_{X,y}` | `Hom.comp`, `Hom.pull`, `isReduced_map` (`Relabel.lean`), `MoveOneMachine.petal_hom` | |
+| Remark 3.3 | `IsMoveMachine.mono`, `Mv4.mono` (`MoveMono.lean`) | item 46 |
+| Lemmas 3.10–3.16 | not yet | items 42–45 |
+
 ## Section 5.1–5.3 in Lean (`DehnEmbedding/Machines/`)
 
 | Paper | Lean | Notes |
@@ -182,7 +200,29 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Lemma 5.12(2) | `M1Data.lemma_5_12_2` (`struct_I2_A2`, `comp_I2_A2`) | item 26 |
 | Lemma 5.13 | `M1Data.lemma_5_13` (core: `HistData.lemma_5_13_core`) | base `Q_{p,ℓ}Q_{p,r}` for every doubled part `p` (all `Q′_i`, `Q″_i`); `c = true`: no copy of a letter of `Φ⁺_j` from the right alphabet in `W₀`, `c = false`: none from the left one; `‖H‖` is the length of the reduced history |
 | Lemma 5.14 | `M1Data.lemma_5_14`, `lemma_5_14_resp` (core: `HistData.lemma_5_14_core`) | stated as `\|W_t\|_a = \|W₀\|_a + 2‖H‖`; the proof uses that an admissible word with base `UU⁻¹` has a nonempty tape word |
-| Lemma 5.15 | not formalized | item 29 |
+| Lemma 5.15 | `M1Data.lemma_5_15` (`M2Lemma515.lean`; general form for any machine with historical sectors, constant 6: `HistData.aLen_run_le`) | under the normalization `NormalizedPh j` (item 29) |
+
+## Section 5.6 in Lean (`DehnEmbedding/Machines/WordMap.lean`, `M2bar.lean`)
+
+| Paper | Lean | Notes |
+|---|---|---|
+| a computation of a machine whose first word is the image of a word, with a history of images of rules, is the image of a computation | `comp_reflect`, `comp_of_map`, `MapsRule` (`WordMap.lean`) | general; `winv`, `comp_winv`: the inverse of a word |
+| `M̄₂`: two new parts inserted in each pair `Q'_{i,ℓ}Q'_{i,r}`, `Q''_{i,ℓ}Q''_{i,r}` | `M1Data.hd2`, `M2bar`; parts `bP'`, `bR'`, `bP''`, `bR''` (`M2bar.lean`) | item 30 |
+| Lemma 5.16 | `M1Data.lemma_5_16_a`, `lemma_5_16_b` (via `reflect_M2bar`, `HistData.reflect_pair'`) | the `P'_iR'_i`-subwords are computations of `M₂` |
+| `Ī₂(w, H)`, `Ā₂(H)` | `M1Data.I2bar`, `A2bar` | |
+| Lemma 5.17(1) | `M1Data.lemma_5_17_1` | |
+| Lemma 5.17(2) | `M1Data.lemma_5_17_2` | as Lemma 5.12(2) (item 26) |
+
+## Section 5.7 in Lean (`DehnEmbedding/Machines/M3.lean`)
+
+| Paper | Lean | Notes |
+|---|---|---|
+| `M₃(4)`: `LR_k(Φ⁺)` on `P'_iR'_iQ'_{i,r}` and `RL_k(Φ⁺)` on `Q''_{i,ℓ}P''_iR''_i`, in parallel | `M1Data.M34`, `par`, `blk`, `emb`; `Twist.twS`, `twIf` | item 31 |
+| `σ(34)`, `M₃` | `M1Data.σ34`, `rdom`, `M3m`, `M3` | `M3 k` has `m = 2k - 1` phases in the primitive machines |
+| a subcomputation of a submachine on any word | `IsSubmachine.comp_of_word`; `M1Data.comp_prim` (`M₃(4)` on one block is the primitive machine) | |
+| Lemma 5.18 | `M1Data.lemma_5_18` (core: `not_conj_s34`, `HistData.hword_eq_one_of_sides`) | |
+| Lemma 5.19 | `M1Data.lemma_5_19` (core: `not_conj_s34_inv`; `PrimShape.nil_of_cfg`, `nil_of_cfg_inv`, `nil_of_wR`, `nil_of_wQ`) | item 32 |
+| `I₃(w, H)`, `A₃(H)`, tame configurations, Lemma 5.20 | not yet | item 33 |
 
 ## Discrepancies and typos found in v1
 
@@ -294,15 +334,75 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     `Q″_{i,ℓ}Q″_{i,r}`. In these sectors the rule of `θ` multiplies on the left by the inverse of the
     right copy of `θ` and on the right by the left copy (`orient` is `false` for the parts `Q″_i`); this
     is what makes `A₂(H)` the end of a computation from `I₂(w, H)` with history writing `H`.
-29. Lemma 5.15 is not formalized. W25 makes the normalization of Lemma 2.1 a standing convention
-    (Section 2.1, after Lemma 2.1: every rule changes each sector by at most one letter on each side),
-    so the lemma is to be stated for machines `S` (and `Move`) whose rules satisfy `‖α_i‖, ‖ω_i‖ ≤ 1`.
-    Without it the lemma fails: if `S` has a rule writing `a¹⁰⁰` in its `Q₀Q₁`-sector followed by a
-    rule erasing it, the computation of `M₂(3)` with base `Q′_{0,r}Q′_{1,ℓ}Q′_{1,r}` from empty tapes
-    has `|W₁|_a = 102` and `|W₂|_a = 4`. The paper's proof views the computation as one of a machine
-    with standard base `Q′_{0,ℓ}Q′_{0,r} ⋯ Q″_{s,ℓ}Q″_{s,r}` and refers to the argument of Lemma 3.12 of
-    [15], which W25 does not reproduce. A proof needs at least: the tape length in each historical
-    sector is a convex function of time along a reduced history (the distance between two geodesics
-    of a tree); a normalized rule changes a working sector by at most two letters; and, when every
-    historical sector of the base is a turn (`UU⁻¹` or `U⁻¹U`), an analysis of histories that stay
-    close to the axis of the conjugations (nearly periodic histories).
+29. Lemma 5.15 is proved for every phase `j`, with the paper's constant 9 (`M1Data.lemma_5_15`), under the
+    normalization that W25 makes a standing convention (Section 2.1, after Lemma 2.1: every rule changes each
+    sector by at most one letter on each side), stated as the hypothesis `E.NormalizedPh j`
+    (`‖α_i‖, ‖ω_i‖ ≤ 1` for the rules of `M₁(j)`). Without it the lemma fails: if `S` has a rule writing
+    `a¹⁰⁰` in its `Q₀Q₁`-sector followed by a rule erasing it, the computation of `M₂(3)` with base
+    `Q′_{0,r}Q′_{1,ℓ}Q′_{1,r}` from empty tapes has `|W₁|_a = 102` and `|W₂|_a = 4`. The paper's proof views
+    the computation as one of a machine with standard base `Q′_{0,ℓ}Q′_{0,r} ⋯ Q″_{s,ℓ}Q″_{s,r}` and refers
+    to the argument of Lemma 3.12 of [15], which W25 does not reproduce; the Lean proof reconstructs it
+    (`FreeGroup/Convex.lean`: tape lengths along geodesics are convex; `FreeGroup/Steps.lean`: a normalized
+    rule changes a sector by at most two letters; `HistData.aLen_run_le`: the bound with constant 6 for any
+    machine with historical sectors).
+
+30. `M̄₂` (Section 5.6) is built with the same construction as `M₂` (`HistData`), applied to `M₂` with `k = n`: every
+    part of `M₂` from `Q′_{0,ℓ}` on is doubled, which inserts `P′_i R′_i` between `Q′_{i,ℓ}` and `Q′_{i,r}` (and
+    `P″_i R″_i` between `Q″_{i,ℓ}` and `Q″_{i,r}`), with the left copy kept in the old place (`orient = true`). The new
+    sectors `Q′_{i,ℓ}P′_i`, `R′_iQ′_{i,r}`, `Q″_{i,ℓ}P″_i`, `R″_iQ″_{i,r}` have left and right copies of `Φ⁺` as tape
+    alphabet, as in W25, and every rule of `M̄₂` locks them (no rule writes in them and the transition rules have empty
+    domains there); the `P′_iR′_i`- and `P″_iR″_i`-sectors are the historical sectors of `M₂`.
+31. `M₃(4)` (Section 5.7). W25 describes a rule of `M₃(4)` other than a connecting rule by a letter `θ`: it multiplies
+    the `P′R′`- and `Q″_ℓP″`-sectors on the right by `θ⁻¹` and the `R′Q′_r`- and `P″R″`-sectors on the left by `θ`.
+    With the conventions of `s-machine-emulation-lean`, the rule `τ_i(y)` of `LR_k` does this with `θ = y`, while in
+    `RL_k` it is `τ_i(y)⁻¹` that does it. So the positive rule `ℓ` of `M₃(4)` acts as the signed rule `(ℓ, +)` of
+    `LR_k` and as `twS (ℓ, +)` of `RL_k`, where `twS` inverts the rules `τ_i(y)` and keeps the connecting rules; the
+    history of the `RL_k`-blocks is the twisted history of the `LR_k`-blocks. Where the copies of `Φ⁺` sit: in the
+    block `P′_iR′_iQ′_{i,r}` the `QP`-sector letters of `LR_k` are the right historical letters of `M₂` in the
+    `P′_iR′_i`-sector and the `PR`-sector letters are the right letters of the `R′_iQ′_{i,r}`-sector; in the block
+    `Q″_{i,ℓ}P″_iR″_i` the `QP`-sector letters are the right letters of the `Q″_{i,ℓ}P″_i`-sector and the
+    `PR`-sector letters are the right historical letters of `M₂` in the `P″_iR″_i`-sector. The domain of `σ(34)` is
+    the set of right historical letters of `M₂`, which live in the `P′R′`- and `P″R″`-sectors only, so `σ(34)` locks
+    the other sectors. The parts of `M̄₂` outside the blocks (`Q′_{i,ℓ}`, `Q″_{i,r}` and the parts `Q_j`, `j < n`)
+    change phase with the rules of `M₃(4)` and their sectors are locked.
+32. Proof of Lemma 5.19. After `σ(34)` the `R′Q′_r`- and `Q″_ℓP″`-sectors are empty (`σ(34)` locks them), so on each
+    of the bases of the lemma the subcomputation is a computation of `LR_k` or `RL_k` in phase `0` whose first and
+    last words have no letters in the sector the machine empties. For the bases `(QPR)^{±1}` Lemma 2.6(4) gives an
+    empty history. For the turns `R⁻¹P⁻¹PR` (in `LR_k`) and `QPP⁻¹Q⁻¹` (in `RL_k`) the printed Lemma 2.7 is false
+    (`s-machine-emulation-lean`, `notes/DEFINITIONS.md`, items 22–27); the proof uses its corrected form
+    (`turn_structure`, `outer_tau`): a reduced computation on such a base with empty outer sector consists of rules
+    `τ` only, possibly after one connecting rule `ζ_j` with `movesLeft j` equal to the side of the turn, and in phase
+    `0` that side is the wrong one; with rules `τ` only, the outer sector at the end has length `‖h‖`, so `h` is empty.
+33. Lemma 5.20(2) is false as printed whenever `R₁` is nonempty: stop the computation of Lemma 5.20(1) just after the
+    connecting rule `ζ_{2k-2}` of the primitive machines. All state letters are then end letters (the last phase), and
+    the `P′R′`- and `P″R″`-sectors are empty (the primitive machines have just moved the copies of `H` into the
+    `R′Q′_r`- and `Q″_ℓP″`-sectors), so the configuration is a tame end configuration, but it is not `A₃(H)` since
+    `‖H‖ ≥ k ≥ 1`. The step of the proof that applies Lemma 2.8 to the restriction of `W_{s+1} → ⋯ → W_t` to
+    `P′_iR′_iQ′_{i,r}` needs the `R′_iQ′_{i,r}`-sector of `W_t` to be empty (and likewise the `Q″_{i,ℓ}P″_i`-sector),
+    which tameness does not give. The corrected statement adds the hypothesis that the tape words of `W_t` outside
+    the `P′R′`- and `P″R″`-sectors are empty; this is what `σ(45)`-admissibility gives where Section 5.8 uses the
+    lemma. Not yet formalized (neither the corrected form nor the counterexample).
+34. Section 2.3, the rules of `RL(X)` and `LR(X)`: as printed, the moving part and the locked sector are wrong. The
+    intended rules: `Q₂` moves; `ξ` locks the `Q₂Q₃`-sector; `τ_s(x) = [q₂ → x₂ q₂ x₃⁻¹]`, `τ_f(x) = [q₂ → x₂⁻¹ q₂ x₃]`.
+35. Lemma 3.4 holds for configurations only; it fails for other words, e.g. with base `Q₁⁻¹Q₁`.
+36. Lemma 3.5(2) is read as: if both end words have only start letters, or both only end letters, then `t = 0`. The
+    length in Lemma 3.5(1) is exactly `7 + 2‖w‖ + 2‖yw‖`.
+37. Proof of Lemma 3.8 for the base `Q₃⁻¹Q₂⁻¹Q₂Q₃`: "follows from Lemma 2.7" is inaccurate, since the switches
+    `θ₁^{±1}`, `θ₅^{±1}` can occur. The bound holds: the product of the three tape words is invariant, the outer tape
+    words are empty at each switch, and sector lengths are convex along runs of loops.
+38. Lemma 3.8(i), "subword of a full base", is formalized with the full base a base of an admissible word.
+39. Lemmas 3.8(a) and 3.9(a) hold with the constant 1 instead of 2; both forms are stated.
+40. Proof of Lemma 3.9: for the full bases `Q₂Q₂⁻¹Q₁⁻¹Q₁Q₂` and `Q₂⁻¹Q₁⁻¹Q₁Q₂Q₂⁻¹` only a cyclic permutation contains
+    `Q₁Q₂Q₂⁻¹Q₁⁻¹`. The Lean proof uses only one sector each of the forms `Q₁Q₂`, `Q₂Q₂⁻¹`, `Q₂⁻¹Q₁⁻¹`.
+41. The remark before Lemma 3.10 (no rule of an end computation is `θ_sf^{±1}`) holds for reduced computations, the
+    start control `s` being a dead end.
+42. The remark after Lemma 3.10: the printed condition is garbled; the correct one is
+    `¬(y_{i+1} = y_i ∧ ε_{i+1} = −ε_i)`. (Not yet formalized.)
+43. Lemma 3.13: the indexing of the `w_i` is garbled; the length is exactly `2k² + 7k + 1`. (Not yet formalized.)
+44. Proof of Lemma 3.15: it shows `max |W|_a ≥ 1`, but narrowness needs `|·|_{NI}`; this holds because the turn sector
+    is non-input and nonempty. (Not yet formalized.)
+45. Proof of Lemma 3.16: the reduction omits the inverse standard base. (Not yet formalized.)
+46. Choices in Section 3.1 (`MoveMachine.lean`): the input sector is `{1}`; (Mv1) is `α₁ = 1`; a rule is moving when
+    `ω₁ ≠ 1`; `f : ℕ → ℝ` with no monotonicity required; the computational move condition is stated for reduced
+    computations; Remark 3.3 is `IsMoveMachine.mono` for `L' ⊆ L` and `C ≤ C'` only (`GrowthEquiv₁` is not monotone
+    in `f` without a growth hypothesis).
