@@ -239,7 +239,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Lemma 5.20(2) | `M1Data.lemma_5_20_2` (core: `core_520`; `split34`, `m2bar_start`, `m2bar_end`, `m34_end`, `HistData.exists_eq_liftW`, `hist_solve`) | corrected form, items 33 and 47 |
 | the printed Lemma 5.20(2) is false | `M1Data.Lemma520Printed`, `not_lemma_5_20_2_printed`, `lemma_5_20_2_printed_false` (the configuration `W3`) | item 33 |
 
-## Section 5.8 in Lean (`DehnEmbedding/Machines/M4.lean`)
+## Section 5.8 in Lean (`DehnEmbedding/Machines/M4.lean`, `M4Lemma521.lean`, `M4Lemma522.lean`)
 
 | Paper | Lean | Notes |
 |---|---|---|
@@ -247,8 +247,13 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | `σ(45)`, `M₄` | `M1Data.σ45`, `M4m`, `M4` | `M4 k` has `m = 2k - 1` phases in the primitive machines |
 | `I₄(w, H)` | `M1Data.I4` | |
 | `M₄(5)` erases the tape words of `A₃(H)` | `M1Data.comp45` (history `L` takes the tape words of `A₃(H)` to those of `A₃(H L)`) | |
-| Lemma 5.21 | not yet | |
-| Lemmas 5.22, 5.23 | not yet | item 50 |
+| Lemma 2.6(4) in any phase; the turns of Lemma 2.7 in the last phase | `PrimShape.nil_of_cfg_at`, `nil_of_cfg_inv_at`, `nil_of_wR_last`, `nil_of_wQ_last` (`zeta_last`) | item 51 |
+| the core of Lemmas 5.19 and 5.21 in any phase | `M1Data.nil34` | |
+| Lemma 5.21 | `M1Data.lemma_5_21` (core: `not_conj_s45_inv`) | item 51 |
+| Theorem 2.1 as used in Lemma 5.22: a normalized rule changes a sector by at most two letters | `sector_norm_le`, `aLen_le_of_sector` | |
+| Lemmas 5.13 and 5.14 on the two-letter bases of Lemma 5.22 | `M1Data.uv_M2` (in `M₂`), `uv_M2bar` (in `M̄₂`, via `reflect_one`) | |
+| Lemma 5.22 | `M1Data.lemma_5_22` (for `M̄₂(j)`), `lemma_5_22_M4` (for its copy `M₄(j)` in `M₄`) | item 52 |
+| Lemma 5.23 | not yet | item 50 |
 | Lemma 5.24(1) | `M1Data.lemma_5_24_1` | the accepting computation is reduced, of length `(2k + 2)‖H_w‖ + 2k + 3` |
 | Lemma 5.24(2) | not yet | needs Lemma 5.21; uses Lemma 5.20(2) in its corrected form (item 33) |
 
@@ -467,3 +472,20 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 50. Section 5.8 writes `M₅` for `M₄`: Lemma 5.23 is stated for a computation of `M₅`, with `σ(j, j + 1)` for
     `j ∈ {1, 2, 3}` as in Lemma 5.22, and the proof of Lemma 5.24(2) speaks of the positive rules of `M₅(5)`; `M₅` is
     only defined in Section 5.10.
+51. Lemma 5.21 (`M1Data.lemma_5_21`) is proved as Lemma 5.19 (item 32), in the last phase `m = 2k - 1` of the primitive
+    machines instead of phase `0`: `σ(45)` has the same domain as `σ(34)`, so on each base of the lemma the
+    subcomputation of `M₃(4)` is a computation of `LR_k` or `RL_k` in the last phase whose first and last words have no
+    letters in the sector the machine empties. Lemma 2.6(4) holds in every phase (`nil_of_cfg_at`). For the turns,
+    the corrected Lemma 2.7 (`turn_structure`) allows one connecting rule `ζ_j` with `movesLeft j` equal to the side
+    of the turn; in the last phase it would be `ζ_{m-1}⁻¹`, and `m - 1 = 2k - 2` is even, so `movesLeft (m - 1)` is the
+    orientation of the machine, the wrong side (`zeta_last`).
+52. Lemma 5.22 (`M1Data.lemma_5_22`) is stated for a reduced computation of `M̄₂` whose rules are rules of `M₁(j)`;
+    `M₄(j)`, `j ≤ 3`, is its copy in `M₄` (`lemma_5_22_M4`: an `M₄`-computation between copies of words of `M̄₂`,
+    with the copied history). The subword `UV` is given by its position `i₀` in the base, and `c` selects case (a)
+    (`c = false`: no letters from the left historical copy of `Φ⁺_j` in that sector of `W₀`) or case (b)
+    (`c = true`: the right copy), with the bases of `uvBases i c`. The proof bounds the other sectors with "Theorem 2.1",
+    i.e. every rule changes a sector by at most two letters; this needs the normalization of the rules of `M₁(j)`
+    (`E.NormalizedPh j`, as in Lemma 5.15, item 29), which is a hypothesis. The bound is per sector:
+    `|W₀|_a ≤ |W_{t,UV}|_a + Σ_{other sectors} (|W′_t|_a + 2t) ≤ (2‖B‖ - 3)|W_t|_a`, with `t ≤ |W_{t,UV}|_a`. The
+    paper's display writes the other sectors as one word `W′`; the constant `2‖B‖ - 3` comes from applying the bound
+    to each of the `‖B‖ - 2` other sectors, as the Lean proof does.

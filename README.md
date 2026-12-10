@@ -53,8 +53,10 @@ uses the corrected Lemma 2.7 of `s-machine-emulation-lean`); `I₃(w, H)`, `A₃
 (`M3Lemma520.lean`). Lemma 5.20(2) is false as printed: `M3Lemma520.lean` proves a corrected form and the
 counterexample (see `notes/STATEMENT.md`, item 33).
 
-Done (`DehnEmbedding/Machines/M4.lean`), Section 5.8 in part: the machine `M₄(5)`, the rule `σ(45)`, the machine `M₄`,
-`I₄(w, H)`, the computations of `M₄(5)` that erase `A₃(H)`, and Lemma 5.24(1). Not yet: Lemmas 5.21–5.23 and 5.24(2).
+Done (`DehnEmbedding/Machines/M4.lean`, `M4Lemma521.lean`, `M4Lemma522.lean`), Section 5.8 in part: the machine
+`M₄(5)`, the rule `σ(45)`, the machine `M₄`, `I₄(w, H)`, the computations of `M₄(5)` that erase `A₃(H)`, Lemma 5.21
+(the proof of Lemma 5.19 in the last phase of the primitive machines), Lemma 5.22 (with the normalization of
+Lemma 5.15) and Lemma 5.24(1). Not yet: Lemmas 5.23 and 5.24(2).
 
 Done (`DehnEmbedding/MoveMachines/`), Sections 3.2 and 3.3 with proofs: the one-letter machines and `Move_{1,X}`, which
 is an `(F(X), n², 0)`-Move machine with the computational 2-move condition (Lemma 3.16,
@@ -73,7 +75,7 @@ in `MoveCore.lean`; restrictions to subwords `Q₁Q₂Q₃`, `Q₃⁻¹Q₂⁻¹
 `MoveMain.lean`.
 
 Not yet: the move condition of Definition 9.14 and Remark 9.16 (it needs bands, trapezia and the machine of Sections
-5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Lemmas 5.21–5.23 and 5.24(2), Sections 5.9 onwards
+5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Lemmas 5.23 and 5.24(2), Sections 5.9 onwards
 and the proofs of the theorems. `notes/STATEMENT.md` gives the three statements, the Lean name of each ingredient, what is missing, the
 Lean names of the Section 5 lemmas, and the discrepancies found in the paper.
 
