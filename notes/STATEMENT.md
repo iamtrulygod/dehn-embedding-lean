@@ -1,0 +1,168 @@
+# Theorems 1.1–1.3: statements and what is defined in Lean
+
+Source: F. Wagner, *Quasi-isometric Higman embeddings and the Dehn function*, arXiv:2509.17841v1
+(22 September 2025). Section numbers are those of the paper. Lean names are in the namespace
+`DehnEmbedding` unless they carry another prefix; `SMachineEmulation.*` comes from
+`s-machine-emulation-lean`, `BurnsideDehn.*` from `burnside-dehn-lean`.
+
+## Conventions used by all three theorems
+
+* `f ≼ g` (Section 1.1): there is `C ∈ ℕ` with `f(n) ≤ C g(Cn) + Cn + C` for all `n ∈ ℕ`;
+  `f ∼ g` means `f ≼ g` and `g ≼ f`. Lean: `SMachineEmulation.GrowthLE₁`, `GrowthEquiv₁`.
+* `δ_P`, the Dehn function of a presentation; `δ_H` for a finitely presented group `H` is that of
+  any finite presentation, up to `∼`. Lean: `BurnsideDehn.Presentation.dehnFunction`.
+* A finitely generated group is a group with a generating family indexed by a finite type
+  (Mathlib's `Group.Generators`); `|g|_X` is `Group.Generators.wordLength`, and the word metric is
+  `wordDist`.
+
+## Theorem 1.1
+
+**Statement.** Let `X` be a finite generating set of a group `G`. Suppose a multi-tape
+non-deterministic Turing machine `T` enumerates the words over `X ∪ X⁻¹` that represent `1` in `G`,
+and that its time function satisfies `TM_T ≼ f` for some superadditive `f : ℕ → [0, ∞)`
+(`f(n + m) ≥ f(n) + f(m)`). Then for every `ε > 0` there is a quasi-isometric embedding of `G` into
+a finitely presented group `H_ε` with `δ_{H_ε}(n) ≼ n⁴ + f(n)^{2+ε}`.
+
+**Lean.** Not stated. The conclusion is available (`QIEmbedsWithDehnBound s (fun n => n⁴ + f n ^ (2 + ε))`);
+the hypothesis needs multi-tape non-deterministic Turing machines with a time function, which none of
+the three repositories has yet. The proof (Section 14) goes through Theorem 1.3, the emulation
+theorem of Chornomaz–Wagner (`s-machine-emulation-lean`), and the machine `Move_{1,X}` of
+Sections 3.2–3.3 (Lemma 3.16: an `(F(X), n², 0)`-Move machine with the computational 2-move
+condition).
+
+## Theorem 1.2
+
+**Statement.** For `i = 1, 2` let `Pᵢ = ⟨X | Rᵢ⟩` be presentations of a group `G`, with `X` finite,
+`R₂ ⊆ R₁` and `1 ∉ Rᵢ`. Let `f₁, f₂` be non-decreasing functions on the nonnegative reals with
+`f₁(n) ≥ n` and `f₂(n) ≥ 1` for all `n ∈ ℕ`. Suppose:
+
+1. every non-trivial word over `X ∪ X⁻¹` representing `1` in `G` has length at least `M`, for some
+   sufficiently large constant `M`;
+2. there is an `(R₁, f₁, C)`-Move machine satisfying the `(n² f₂(n), G)`-move condition;
+3. there is an S-machine `S` that recognizes `R₁` and satisfies `TM_S ≼ f₁`;
+4. `P₂` satisfies the `(f₁(n)², n² f₂(n))`-mass condition.
+
+Then `G` has a quasi-isometric (indeed bi-Lipschitz) embedding into a finitely presented group `H`
+with `δ_H(n) ≼ n² f₂(n)`.
+
+**Lean.** Everything but the move condition in (2) is defined:
+
+| Ingredient | Paper | Lean |
+|---|---|---|
+| `Pᵢ` presents `G` on `X` | Thm 1.2 | `IsPresentation` (`Embedding.lean`), presentations `BurnsideDehn.Presentation` |
+| (1) long relations, constant `M` | Thm 1.2(1) | `LongRelations s M` (`Statement.lean`) |
+| `(R, f, C)`-Move machine | §3.1 (informally §1.3) | `MoveSMachine`, `MoveSMachine.IsMoveMachine` with `Mv1`–`Mv8` (`MoveMachine.lean`) |
+| setup, move, `C`-move computations, `v̄`, `|v|_Z`, `A_S(v)`, `|W|_I`, `|W|_{NI}` | §3.1 | `IsSetupComp`, `IsMoveComp`, `IsCMoveComp`, `bar`, `zLen`, `endConfig`, `inputConfig`, `iLen`, `niLen` |
+| `(n² f₂(n), G)`-move condition | Def. 9.14, Rem. 9.16 (informally §1.3) | **missing**, see below |
+| (3) `S` recognizes `R₁`, `TM_S ≼ f₁` | Thm 1.2(3), §2.1 | `RecognizesWithTime` (`SMachineEmulation.RecSMachine.Recognizes`, `RecSMachine.TM`, `GrowthLE₁`) |
+| `ρ(n)`-mass of a diagram, `(ρ₁, ρ₂)`-mass condition | §1.4 | `mass`, `MassCondition` (`MassCondition.lean`), diagrams `BurnsideDehn.Diagram` |
+| quasi-isometric, bi-Lipschitz embedding | Thm 1.2, Lemma 13.3 | `IsQuasiIsometricEmbedding`, `IsBiLipschitzEmbedding` |
+| conclusion | Thm 1.2 | `QIEmbedsWithDehnBound s (fun n => n² f₂(n))` |
+| Frattini, CEP (remark after Thm 1.3, Rem. 13.6) | not defined in the paper | `IsFrattini`, `HasCongruenceExtension` (not part of any statement: the paper claims them without proof) |
+
+"Sufficiently large `M`" is not quantified in the statement. Section 4 lists `M` first in the chain
+of parameters (`M ≪ C ≪ λ⁻¹ ≪ k ≪ N ≪ c₀ ≪ ⋯`), so the threshold for `M` is fixed before the other
+parameters and depends on none of them; the proof of Theorem 1.3 (Section 13) needs exactly this,
+since it fixes `M`, then the alphabet `X̃` of size `|X| M`, then a Move machine for `X̃`. A faithful
+Lean form is therefore `∃ M₀, ∀ (data) M, M₀ ≤ M → LongRelations s M → (2) → (3) → (4) → conclusion`.
+
+## Theorem 1.3
+
+**Statement.** Same `Pᵢ`, `f₁`, `f₂` as in Theorem 1.2. Suppose:
+
+1. for every finite alphabet `Y` there is an `(F(Y), f₁, C)`-Move machine satisfying the
+   computational `c`-move condition for some constant `c`;
+2. there is an S-machine `S` that recognizes `R₁` and satisfies `TM_S ≼ f₁`;
+3. `P₂` satisfies the `(f₁(n)², n² f₂(n))`-mass condition.
+
+Then `G` has a quasi-isometric (indeed bi-Lipschitz) embedding into a finitely presented group `H`
+with `δ_H(n) ≼ n² f₂(n)`.
+
+**Lean.** Stated as `Theorem_1_3_statement : Prop` (`Statement.lean`), not proved. Ingredients
+beyond those of Theorem 1.2: moving rules `IsMoving`, `|H|_{mv}` (`mvLen`), `I(B)` (`inputCount`),
+`c`-narrow computations (`IsNarrow`), the computational `c`-move condition (`CompMoveCondition`),
+all Section 3.1; full bases are `SMachineEmulation.Hardware.IsFull` (Section 2.1).
+
+Choices in `Theorem_1_3_statement`:
+
+* **Narrowing:** relators are cyclically reduced, because `BurnsideDehn.Presentation` requires it.
+  The paper only needs reduced words (hypotheses (2), (3) of Theorem 1.2 force this). All
+  presentations used in the paper's applications (Section 13, Section 14, Burnside groups) have
+  cyclically reduced relators.
+* `G` is any group with a generating family `s` indexed by a finite `X`; `P₁`, `P₂` present `G`
+  on `s` (`IsPresentation`). `1 ∉ Rᵢ` is `[] ∉ Pᵢ.rels`.
+* `f₁, f₂ : ℝ → ℝ`, non-decreasing on `[0, ∞)`; restricted to `ℕ` wherever the paper evaluates
+  them at integers.
+* The S-machines are non-cyclic (`cyclic = false`), as in Section 2.1.
+* In (1), `C` and `c` may depend on `Y` (the paper does not bind `C`; Section 13 uses (1) for one
+  alphabet `X̃`).
+* The Move machine takes `f : ℕ → ℝ` (the paper: `ℕ → ℕ`), so that `f₁` can be used; for an
+  `ℕ`-valued `f` the definitions agree.
+* Mass condition: the constants `C₁, C₂` are positive integers (the paper's `ρ` are functions on
+  `ℕ`); for non-decreasing `ρ₁` this is the same as positive reals. The diagrams of
+  `burnside-dehn-lean` have no 0-cells and may have extra closed components; neither changes
+  which masses are attained by some diagram with a given contour label.
+* The computational `c`-move condition quantifies over reduced computations in a full base (see
+  the list below).
+* `H` is given with a finite presentation `P_H` on a finite generating family `t`, and `δ_H` is
+  `P_H.dehnFunction`; the metric on `H` is the word metric of `t`.
+
+## Still to define: the move condition (needs bands and trapezia)
+
+Hypothesis (2) of Theorem 1.2 is the `(n² f₂(n), G)`-move condition, Definition 9.14 (Section 9.5),
+for the specific Move machine and function, generalized in Remark 9.16 to the `(f, H)`-move
+condition of a Move machine `S` with input alphabet `X`, a non-decreasing `f`, and a finitely
+generated group `H = ⟨X⟩`: there are `f'' ∼ f` and `K > 0` such that every impeding a-trapezium `Γ`
+of height `h` has the same contour label as a reduced diagram `Φ` over `M_Σ(M_S)` with
+`wt(Φ) ≤ K h max(‖tbot(Γ)‖, ‖ttop(Γ)‖) + f''(‖tbot(Γ)‖ + ‖ttop(Γ)‖)`. It needs:
+
+* the machine `M_S` built from `S` as `M` is built from `Move` in Sections 5–6 (the auxiliary
+  machines of Section 5, then `M` in Section 6.1) — a construction, not only diagram theory;
+* the group `M_Σ(M_S)`, `Σ` the non-trivial cyclically reduced words equal to `1` in `H`
+  (Section 7.1; `SMachineEmulation.SMachine.MGroupΩ` is this group as a `PresentedGroup`; reduced
+  diagrams over its presentation need it as a `BurnsideDehn.Presentation`, not yet built);
+* the weight `wt` with weight `f'(‖∂π‖)` on a-cells (Remark 9.16; for `M`, Section 8.2);
+* bands and annuli (Section 7.2); trapezia with their standard factorization, top, bottom, trimmed
+  top and bottom `ttop`, `tbot`, height, history and base (Section 7.3);
+* `M`-minimal diagrams (Section 9.1) and a-trapezia (Section 9.3);
+* Move-full bases and impeding a-trapezia (Section 9.4: an a-trapezium with Move-full base and step
+  history `(1)₁`; step histories of `M` are in Section 6.2).
+
+Lemma 9.17 with Remark 9.18 derives the move condition from the computational `c`-move condition,
+which is defined now; this is how Theorem 1.3 follows from Theorem 1.2 (Section 13).
+
+## Discrepancies and typos found in v1
+
+1. Section 1.3 describes the `(f, G)`-move condition differently from Section 9.5: there it ranges
+   over all a-trapezia over `Ω` with full base, asks for another a-trapezium with the same label,
+   and bounds its weight by `K h (|bot| + |top|) + ψ(|bot| + |top|)`; Definition 9.14 and
+   Remark 9.16 range over impeding a-trapezia only, allow any reduced diagram over `M_Σ(M_S)`, and
+   use `h max(‖tbot‖, ‖ttop‖)` with trimmed top and bottom. The formal one is Section 9.5.
+2. Section 3.1 requires "every computation in a full base" to be `c`-narrow, but `c`-narrowness is
+   defined for reduced computations (Section 1.3 says "reduced"); taken as reduced here.
+3. In Theorems 1.2(2) and 1.3(1) the constant `C` is free; read as existential.
+4. Section 2.1, full bases: "the first or last letters of `B` are the same" should be "first and
+   last" (the faulty-base condition, as `s-machine-emulation-lean` reads it); also "partition the
+   hardware `Θ(S) = Θ⁺ ⊔ Θ⁻`" should be "software".
+5. Section 5.1 calls the Move machine "referenced in part (1) of the hypotheses"; it is part (2) of
+   Theorem 1.2.
+6. Cross-references to lemmas, definitions and remarks are printed as "Theorem": e.g. "Theorem 2.1"
+   (Lemma 2.1), "Theorem 9.14" (Definition 9.14) in Remarks 9.15, 9.16, "Theorem 9.16" and
+   "Theorem 9.17" in Remark 9.18, "Theorem 13.2", "13.5" in Section 13, "Theorem 3.16", "14.2",
+   "14.3" in Section 14.
+7. Section 14, last paragraph: the embedding is obtained "by Theorem 14.2"; it comes from
+   Theorem 1.3, with Lemma 14.2 giving `n² f₂'(n) ∼ f(n)^{2+ε}`.
+8. Section 14: `L_G`, the positive words equal to `1`, contains the empty word, while Theorems 1.2
+   and 1.3 require `1 ∉ Rᵢ`; the empty word should be removed (harmless).
+9. Section 14, Lemma 14.2: the proof uses `f(n) ≥ n` (to get `g(n) ≥ 1`, hence `f₂ ≥ 1`), which is
+   not a hypothesis of Theorem 1.1 (`TM_T ≼ f` allows small `f`), and `g(n) = f(n)^{1+ε/2}/n` is
+   undefined at `n = 0`. Replacing `f` by `f(n) + n` (still superadditive, and
+   `n^{2+ε} ≼ n⁴`) repairs it. (Read from the PDF text extraction; the arXiv HTML page we fetched
+   stops in Section 5.6.)
+10. Section 13: Lemmas 13.1–13.3 are attributed to "Lemmas 3.2–3.4 of [29]", while the text says
+    they follow as their analogues in [28] (Section 3 of [28] is the initial embedding, and
+    Remark 13.6 cites Lemma 3.5 of [28]); [28] seems meant.
+11. Lemma 9.17's proof concludes that `D` is "`c`-narrow" from the computational `c₀`-move
+    condition (`c` for `c₀`).
+12. Section 2.1: "`ω_{0,θ}` and `α_{N,θ}` are empty" should be `α_{N+1,θ}` (already noted in
+    `s-machine-emulation-lean/notes/DEFINITIONS.md`, item 5).

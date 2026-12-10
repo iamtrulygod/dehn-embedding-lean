@@ -3,6 +3,11 @@ Copyright (c) 2026 iamtrulygod. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: iamtrulygod
 -/
+import DehnEmbedding.Embedding
+import DehnEmbedding.MassCondition
+import DehnEmbedding.MoveMachine
+import DehnEmbedding.Statement
+
 /-!
 # Quasi-isometric Higman embeddings and the Dehn function
 

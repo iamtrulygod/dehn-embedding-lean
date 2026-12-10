@@ -8,8 +8,22 @@ It is not affiliated with or endorsed by the author. Main result of the paper: T
 
 ## Status
 
-Started 9 December 2026. Nothing is formalized yet. As of that date we found no formalization of this paper,
+Started 9 December 2026. As of that date we found no formalization of this paper,
 in Lean or any other proof assistant (GitHub code and repository search, web search, the Hexagon preprint server).
+
+Done (`DehnEmbedding/`): the definitions of Sections 1 and 3 that do not need bands or trapezia. Quasi-isometric and
+bi-Lipschitz embeddings for word metrics, Frattini embeddings, the Congruence Extension Property, presentations of a
+group and the common conclusion of Theorems 1.1–1.3 (`Embedding.lean`); the mass of a diagram and the mass condition of
+Section 1.4 (`MassCondition.lean`); Move machines of Section 3.1 with conditions (Mv1)–(Mv8), setup, move and `C`-move
+computations, moving rules, `I(B)`, `c`-narrow computations and the computational `c`-move condition
+(`MoveMachine.lean`); hypothesis (1) of Theorem 1.2 and "`S` recognizes `R₁` with `TM_S ≼ f₁`" (`Statement.lean`).
+Theorem 1.3 is stated, not proved, as `DehnEmbedding.Theorem_1_3_statement`. Not yet: the move condition of
+Definition 9.14 and Remark 9.16 (it needs bands, trapezia and the machine of Sections 5–6), hence the statement of
+Theorem 1.2; Theorem 1.1 (it needs Turing machines); all proofs. `notes/STATEMENT.md` gives the three statements, the
+Lean name of each ingredient, what is missing, and the discrepancies found in the paper.
+
+Narrowing: presentations are those of `burnside-dehn-lean`, whose relators are cyclically reduced; the paper allows
+reduced relators. The statement of Theorem 1.3 is therefore made for cyclically reduced relators only.
 
 ## Plan
 
