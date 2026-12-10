@@ -168,6 +168,22 @@ which is defined now; this is how Theorem 1.3 follows from Theorem 1.2 (Section 
 The constant `c₀` of Lemmas 5.1 and 5.5(1) is chosen after the others (Section 4); the lemmas are
 stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 
+## Section 5.5 in Lean (`DehnEmbedding/Machines/Historical.lean`, `M2.lean`)
+
+| Paper | Lean | Notes |
+|---|---|---|
+| historical sectors: parts `Q_k, …, Q_N` doubled, left and right historical alphabets, the rules in historical sectors, restricted domains of transition rules | `HistData`, `HistData.hm`, `hrule`, `liftConfig`, `upd`, `hword` (`Historical.lean`) | general construction; `orient p` says which copy multiplies the sector of `Q_p` on the left (item 28) |
+| a computation between lifted configurations is a computation of the old machine, the historical sectors being multiplied by the copies of the history | `HistData.comp_liftConfig`, `comp_liftConfig_of`, `HistOK` | |
+| `M₂`, `Φ⁺_j`, the domains of `σ(12)` and `σ(23)` in historical sectors | `M1Data.hd`, `M2`, `Φp`, `Φs`, `tdom`, `InPh` (`M2.lean`) | `Q′_i` is `pQ' i`, `Q″_i` is `pQ'' i`; `Q′_{i,ℓ}` is `q'ℓ i`, etc. |
+| step history `(1)(2)(3)` | `M1Data.IsMono`, `isMono_of_comp`, `split_phase` | |
+| Lemma 5.11 | `M1Data.lemma_5_11_a`, `lemma_5_11_b` (core: `HistData.not_conj_hist`) | the step histories as histories `σ^{∓1} h σ^{±1}`, `h` a product of rules of `M₂(j)` |
+| `I₂(w, H)`, `A₂(H)` | `M1Data.I2`, `A2`, `histT`, `upd_histT` | |
+| Lemma 5.12(1) | `M1Data.lemma_5_12_1` | item 27 |
+| Lemma 5.12(2) | `M1Data.lemma_5_12_2` (`struct_I2_A2`, `comp_I2_A2`) | item 26 |
+| Lemma 5.13 | `M1Data.lemma_5_13` (core: `HistData.lemma_5_13_core`) | base `Q_{p,ℓ}Q_{p,r}` for every doubled part `p` (all `Q′_i`, `Q″_i`); `c = true`: no copy of a letter of `Φ⁺_j` from the right alphabet in `W₀`, `c = false`: none from the left one; `‖H‖` is the length of the reduced history |
+| Lemma 5.14 | `M1Data.lemma_5_14`, `lemma_5_14_resp` (core: `HistData.lemma_5_14_core`) | stated as `\|W_t\|_a = \|W₀\|_a + 2‖H‖`; the proof uses that an admissible word with base `UU⁻¹` has a nonempty tape word |
+| Lemma 5.15 | not formalized | item 29 |
+
 ## Discrepancies and typos found in v1
 
 1. Section 1.3 describes the `(f, G)`-move condition differently from Section 9.5: there it ranges
@@ -258,3 +274,35 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     `R₁`; part (2) uses neither. When `n = 1` the input sector `Q₀Q₁` of `M₁` is the shared
     `Q_{n−1}Q′₀`-sector; the input letters are then letters of `Y ∪ Z`, which is consistent since
     `Move` then has `X = Y ∪ Z` as the alphabet of its only sector (`e1` covers both cases).
+26. Proof of Lemma 5.12(2): only Lemma 5.11(b) is needed for the step history `(1)(2)(3)`. A
+    computation from `I₂(w, H₁)` (in `M₂(1)`) to `A₂(H₂)` (in `M₂(3)`) that is not of this form
+    leaves `M₂(2)` through `σ(12)⁻¹` right after entering it, or leaves `M₂(3)` through `σ(23)⁻¹`, so
+    it contains `σ(12) h σ(12)⁻¹` with `h` in `M₂(2)` or `σ(23) h σ(23)⁻¹` with `h` in `M₂(3)`
+    (`isMono_of_comp`). `‖H₁‖ ≥ k` comes from Lemma 5.9(2) in its reduced form (item 23), i.e. from
+    the assumption that reduced accepting computations of `S` have length at least `k`. "`w` is
+    uniquely determined by `H₁`" is formalized as: every reduced computation
+    `I₂(w′, H₁) → ⋯ → A₂(H₂′)` has the history of `C`, and `w′ = w`.
+27. Proof of Lemma 5.12(1): it says that the history of the reduced accepting computation given by
+    Lemma 5.9(1) is `H₁ σ(12) H₂ σ(23) H₃` by construction, but Lemma 5.9(1) gives no information on the
+    form of its computation. The formalization builds the computation as in the proof of Lemma 5.9(1)
+    (a computation of `Move` from Lemma 5.1, `σ(12)`, and an accepting computation of `Acc` from
+    Lemma 5.5(1), made reduced and decomposed by Lemma 5.5(2)); it has step history `(1)(2)(3)` and the
+    same length bound. The computation of `M₂` with this history is then made reduced by deleting
+    cancelling pairs of rules; this does not change the word `H_w ∈ F(Φ⁺)` written in the historical
+    sectors, and `‖H_w‖` is at most the length of the history.
+28. Section 5.5, second item on the rules in historical sectors: `Q′_{i′,ℓ}Q′_{i′,r}` should be
+    `Q″_{i,ℓ}Q″_{i,r}`. In these sectors the rule of `θ` multiplies on the left by the inverse of the
+    right copy of `θ` and on the right by the left copy (`orient` is `false` for the parts `Q″_i`); this
+    is what makes `A₂(H)` the end of a computation from `I₂(w, H)` with history writing `H`.
+29. Lemma 5.15 is not formalized. W25 makes the normalization of Lemma 2.1 a standing convention
+    (Section 2.1, after Lemma 2.1: every rule changes each sector by at most one letter on each side),
+    so the lemma is to be stated for machines `S` (and `Move`) whose rules satisfy `‖α_i‖, ‖ω_i‖ ≤ 1`.
+    Without it the lemma fails: if `S` has a rule writing `a¹⁰⁰` in its `Q₀Q₁`-sector followed by a
+    rule erasing it, the computation of `M₂(3)` with base `Q′_{0,r}Q′_{1,ℓ}Q′_{1,r}` from empty tapes
+    has `|W₁|_a = 102` and `|W₂|_a = 4`. The paper's proof views the computation as one of a machine
+    with standard base `Q′_{0,ℓ}Q′_{0,r} ⋯ Q″_{s,ℓ}Q″_{s,r}` and refers to the argument of Lemma 3.12 of
+    [15], which W25 does not reproduce. A proof needs at least: the tape length in each historical
+    sector is a convex function of time along a reduced history (the distance between two geodesics
+    of a tree); a normalized rule changes a working sector by at most two letters; and, when every
+    historical sector of the base is a turn (`UU⁻¹` or `U⁻¹U`), an analysis of histories that stay
+    close to the axis of the conjugations (nearly periodic histories).

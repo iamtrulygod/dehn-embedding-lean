@@ -33,9 +33,16 @@ into phases, padded histories); the machine `M₁`, its submachines `M₁(1)`, `
 computations; Lemma 5.9(2) is proved for reduced accepting computations, and its printed form (any accepting
 computation) is shown false for `k ≥ 3`.
 
+Done (`DehnEmbedding/Machines/`), Section 5.5 with proofs except Lemma 5.15: historical sectors in general
+(`Historical.lean`: a machine with some parts doubled and a historical sector between the two copies, the lifted rules,
+computations between lifted configurations, and the cores of Lemmas 5.11, 5.13 and 5.14); the machine `M₂`, the
+configurations `I₂(w, H)`, `A₂(H)`, and Lemmas 5.11, 5.12, 5.13 and 5.14 (`M2.lean`). Lemma 5.12(2) uses Lemma 5.9(2)
+in its reduced form. Lemma 5.15 is not formalized: its proof in the paper refers to the argument of Lemma 3.12 of
+Ol'shanskii's paper [15] (see `notes/STATEMENT.md`, item 29).
+
 Not yet: the move condition of Definition 9.14 and Remark 9.16 (it needs bands, trapezia and the machine of Sections
-5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Sections 5.5 onwards (the machine
-`M₂` with its historical sectors and Lemmas 5.11–5.15 come next) and the proofs of the theorems. `notes/STATEMENT.md` gives the three statements, the Lean name of each ingredient, what is missing, the
+5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Lemma 5.15, Sections 5.6 onwards
+and the proofs of the theorems. `notes/STATEMENT.md` gives the three statements, the Lean name of each ingredient, what is missing, the
 Lean names of the Section 5 lemmas, and the discrepancies found in the paper.
 
 Narrowing: presentations are those of `burnside-dehn-lean`, whose relators are cyclically reduced; the paper allows

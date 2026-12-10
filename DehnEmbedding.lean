@@ -8,7 +8,9 @@ import DehnEmbedding.Machines.Accept
 import DehnEmbedding.Machines.Basic
 import DehnEmbedding.Machines.Clean
 import DehnEmbedding.Machines.Compose
+import DehnEmbedding.Machines.Historical
 import DehnEmbedding.Machines.M1
+import DehnEmbedding.Machines.M2
 import DehnEmbedding.Machines.Move
 import DehnEmbedding.Machines.Submachine
 import DehnEmbedding.MassCondition
