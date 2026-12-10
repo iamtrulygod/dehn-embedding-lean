@@ -17,6 +17,8 @@ import DehnEmbedding.Machines.M2Lemma515Sector
 import DehnEmbedding.Machines.M2Lemma515
 import DehnEmbedding.Machines.M2bar
 import DehnEmbedding.Machines.M3
+import DehnEmbedding.Machines.M3Lemma520
+import DehnEmbedding.Machines.M4
 import DehnEmbedding.Machines.Move
 import DehnEmbedding.Machines.Submachine
 import DehnEmbedding.Machines.WordMap

@@ -222,7 +222,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Lemma 5.17(1) | `M1Data.lemma_5_17_1` | |
 | Lemma 5.17(2) | `M1Data.lemma_5_17_2` | as Lemma 5.12(2) (item 26) |
 
-## Section 5.7 in Lean (`DehnEmbedding/Machines/M3.lean`)
+## Section 5.7 in Lean (`DehnEmbedding/Machines/M3.lean`, `M3Lemma520.lean`)
 
 | Paper | Lean | Notes |
 |---|---|---|
@@ -231,7 +231,26 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | a subcomputation of a submachine on any word | `IsSubmachine.comp_of_word`; `M1Data.comp_prim` (`M₃(4)` on one block is the primitive machine) | |
 | Lemma 5.18 | `M1Data.lemma_5_18` (core: `not_conj_s34`, `HistData.hword_eq_one_of_sides`) | |
 | Lemma 5.19 | `M1Data.lemma_5_19` (core: `not_conj_s34_inv`; `PrimShape.nil_of_cfg`, `nil_of_cfg_inv`, `nil_of_wR`, `nil_of_wQ`) | item 32 |
-| `I₃(w, H)`, `A₃(H)`, tame configurations, Lemma 5.20 | not yet | item 33 |
+| `I₃(w, H)`, `A₃(H)` | `M1Data.I3`, `A3` (tape words `tI2`, `tA2`: those of `Ī₂(w, H)`, `Ā₂(H)`) | item 48 |
+| tame input and end configurations | `M1Data.IsTameInput`, `IsTameEnd` (`ldom`, `rdom`, `prS`) | item 48 |
+| the standard history of `LR_k` for `u`, with the rules `τ` inverted, is that of `RL_k` for `u⁻¹` | `Twist.map_twS_hist`, `map_twS_histP` | |
+| the primitive machines run in parallel in `M₃(4)` | `M1Data.comp34`, `comp34_std` | |
+| Lemma 5.20(1) | `M1Data.lemma_5_20_1` | |
+| Lemma 5.20(2) | `M1Data.lemma_5_20_2` (core: `core_520`; `split34`, `m2bar_start`, `m2bar_end`, `m34_end`, `HistData.exists_eq_liftW`, `hist_solve`) | corrected form, items 33 and 47 |
+| the printed Lemma 5.20(2) is false | `M1Data.Lemma520Printed`, `not_lemma_5_20_2_printed`, `lemma_5_20_2_printed_false` (the configuration `W3`) | item 33 |
+
+## Section 5.8 in Lean (`DehnEmbedding/Machines/M4.lean`)
+
+| Paper | Lean | Notes |
+|---|---|---|
+| `M₄(5)` | `M1Data.M45` (`rule45`, `α45`, `ω45`, `hl`) | item 49 |
+| `σ(45)`, `M₄` | `M1Data.σ45`, `M4m`, `M4` | `M4 k` has `m = 2k - 1` phases in the primitive machines |
+| `I₄(w, H)` | `M1Data.I4` | |
+| `M₄(5)` erases the tape words of `A₃(H)` | `M1Data.comp45` (history `L` takes the tape words of `A₃(H)` to those of `A₃(H L)`) | |
+| Lemma 5.21 | not yet | |
+| Lemmas 5.22, 5.23 | not yet | item 50 |
+| Lemma 5.24(1) | `M1Data.lemma_5_24_1` | the accepting computation is reduced, of length `(2k + 2)‖H_w‖ + 2k + 3` |
+| Lemma 5.24(2) | not yet | needs Lemma 5.21; uses Lemma 5.20(2) in its corrected form (item 33) |
 
 ## Discrepancies and typos found in v1
 
@@ -390,7 +409,10 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     `P′_iR′_iQ′_{i,r}` needs the `R′_iQ′_{i,r}`-sector of `W_t` to be empty (and likewise the `Q″_{i,ℓ}P″_i`-sector),
     which tameness does not give. The corrected statement adds the hypothesis that the tape words of `W_t` outside
     the `P′R′`- and `P″R″`-sectors are empty; this is what `σ(45)`-admissibility gives where Section 5.8 uses the
-    lemma. Not yet formalized (neither the corrected form nor the counterexample).
+    lemma. Both are formalized: the corrected form is `M1Data.lemma_5_20_2` (item 47); the counterexample is
+    `M1Data.not_lemma_5_20_2_printed` (for any reduced computation `Ī₂(w, H) → ⋯ → Ā₂(H)` of `M̄₂` with `H ≠ 1`, the
+    cut configuration `W3` refutes `Lemma520Printed k` for every `k ≥ 1`), and `lemma_5_20_2_printed_false` gives
+    one whenever `R₁` is nonempty and every accepting computation of `S` has at least one step.
 34. Section 2.3, the rules of `RL(X)` and `LR(X)`: as printed, the moving part and the locked sector are wrong. The
     intended rules: `Q₂` moves; `ξ` locks the `Q₂Q₃`-sector; `τ_s(x) = [q₂ → x₂ q₂ x₃⁻¹]`, `τ_f(x) = [q₂ → x₂⁻¹ q₂ x₃]`.
 35. Lemma 3.4 holds for configurations only; it fails for other words, e.g. with base `Q₁⁻¹Q₁`.
@@ -427,3 +449,21 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     `ω₁ ≠ 1`; `f : ℕ → ℝ` with no monotonicity required; the computational move condition is stated for reduced
     computations; Remark 3.3 is `IsMoveMachine.mono` for `L' ⊆ L` and `C ≤ C'` only (`GrowthEquiv₁` is not monotone
     in `f` without a growth hypothesis).
+47. Lemma 5.20(2) in its corrected form (`M1Data.lemma_5_20_2`, item 33) separates the two uses of `k`: `k ≥ 1` gives the
+    primitive machines `LR_k(Φ⁺)`, `RL_k(Φ⁺)` of `M₃`, and `‖H‖ ≥ k'` holds when every reduced accepting computation of
+    `S` has at least `k'` steps (as in item 26); the paper's statement is the case `k' = k`. It concludes more than
+    the printed lemma, as the proof of Lemma 5.24(2) uses: `t = (2k + 1)‖H‖ + 2k + 2`, and every reduced computation
+    `I₃(w₂, H) → ⋯ → A₃(H₂)` has the history of `C`, `w₂ = w` and `H₂ = H` (so `H` determines `w`). The extra
+    hypothesis `EmptyOffPR` (the tape words of `W_t` outside the `P′R′`- and `P″R″`-sectors are empty) is exactly
+    what `σ(45)`-admissibility adds to tameness in the proof of Lemma 5.24(2).
+48. `I₃(w, H)` has the start letters of `M̄₂` and the tape words of `Ī₂(w, H)`; `A₃(H)` has the end letters of `M₃(4)`
+    (the last phase of the primitive machines) and the tape words of `Ā₂(H)`. A tame input configuration is an input
+    configuration of `M₃` whose `P′R′`- and `P″R″`-sectors are written in the left historical alphabets; a tame end
+    configuration is an end configuration of `M₃` whose `P′R′`- and `P″R″`-sectors are written in the right
+    historical alphabets.
+49. `M₄(5)` (`M1Data.M45`): every rule has the domain `rdom` (the right historical alphabets), whose letters occur only
+    in the `P′R′`- and `P″R″`-sectors, so it locks every other sector. `M₄` is the composition of `M₃` and `M₄(5)`
+    through `σ(45)`, both on the whole standard base (`compose`).
+50. Section 5.8 writes `M₅` for `M₄`: Lemma 5.23 is stated for a computation of `M₅`, with `σ(j, j + 1)` for
+    `j ∈ {1, 2, 3}` as in Lemma 5.22, and the proof of Lemma 5.24(2) speaks of the positive rules of `M₅(5)`; `M₅` is
+    only defined in Section 5.10.

@@ -46,11 +46,15 @@ Done (`DehnEmbedding/Machines/`), Section 5.6 with proofs: computations of a mac
 (`WordMap.lean`: images of words, reflecting computations along a map of rules, inverse words); the machine `M̄₂`, the
 configurations `Ī₂(w, H)`, `Ā₂(H)`, and Lemmas 5.16 and 5.17 (`M2bar.lean`).
 
-Done (`DehnEmbedding/Machines/M3.lean`), Section 5.7 up to Lemma 5.19: the machine `M₃(4)` running `LR_k(Φ⁺)` and
-`RL_k(Φ⁺)` (the primitive machines of `s-machine-emulation-lean`) on the blocks `P'_iR'_iQ'_{i,r}` and
-`Q''_{i,ℓ}P''_iR''_i` in parallel, the rule `σ(34)`, the machine `M₃`, and Lemmas 5.18 and 5.19. Lemma 5.19 uses the
-corrected Lemma 2.7 of `s-machine-emulation-lean`. Not yet: `I₃(w, H)`, `A₃(H)`, tame configurations and Lemma 5.20,
-whose part (2) is false as printed (see `notes/STATEMENT.md`, item 33).
+Done (`DehnEmbedding/Machines/M3.lean`, `M3Lemma520.lean`), Section 5.7 with proofs: the machine `M₃(4)` running
+`LR_k(Φ⁺)` and `RL_k(Φ⁺)` (the primitive machines of `s-machine-emulation-lean`) on the blocks `P'_iR'_iQ'_{i,r}` and
+`Q''_{i,ℓ}P''_iR''_i` in parallel, the rule `σ(34)`, the machine `M₃`, and Lemmas 5.18 and 5.19 (`M3.lean`; Lemma 5.19
+uses the corrected Lemma 2.7 of `s-machine-emulation-lean`); `I₃(w, H)`, `A₃(H)`, tame configurations and Lemma 5.20
+(`M3Lemma520.lean`). Lemma 5.20(2) is false as printed: `M3Lemma520.lean` proves a corrected form and the
+counterexample (see `notes/STATEMENT.md`, item 33).
+
+Done (`DehnEmbedding/Machines/M4.lean`), Section 5.8 in part: the machine `M₄(5)`, the rule `σ(45)`, the machine `M₄`,
+`I₄(w, H)`, the computations of `M₄(5)` that erase `A₃(H)`, and Lemma 5.24(1). Not yet: Lemmas 5.21–5.23 and 5.24(2).
 
 Done (`DehnEmbedding/MoveMachines/`), Sections 3.2 and 3.3 with proofs: the one-letter machines and `Move_{1,X}`, which
 is an `(F(X), n², 0)`-Move machine with the computational 2-move condition (Lemma 3.16,
@@ -69,7 +73,7 @@ in `MoveCore.lean`; restrictions to subwords `Q₁Q₂Q₃`, `Q₃⁻¹Q₂⁻¹
 `MoveMain.lean`.
 
 Not yet: the move condition of Definition 9.14 and Remark 9.16 (it needs bands, trapezia and the machine of Sections
-5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Lemma 5.20, Sections 5.8 onwards
+5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Lemmas 5.21–5.23 and 5.24(2), Sections 5.9 onwards
 and the proofs of the theorems. `notes/STATEMENT.md` gives the three statements, the Lean name of each ingredient, what is missing, the
 Lean names of the Section 5 lemmas, and the discrepancies found in the paper.
 
