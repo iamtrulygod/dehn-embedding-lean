@@ -131,6 +131,28 @@ of height `h` has the same contour label as a reduced diagram `Φ` over `M_Σ(M_
 Lemma 9.17 with Remark 9.18 derives the move condition from the computational `c`-move condition,
 which is defined now; this is how Theorem 1.3 follows from Theorem 1.2 (Section 13).
 
+## Section 5.1–5.3 in Lean (`DehnEmbedding/Machines/`)
+
+| Paper | Lean | Notes |
+|---|---|---|
+| setting of Section 5 (`G`, `X`, `R₁`, `R₂`, `Ω`, `f₁`, `f₂`) | `MachineSetting`, `MachineSetting.R₁`, `R₂`, `Ω` (`Move.lean`) | |
+| Lemma 5.1 | `MachineSetting.lemma_5_1` | from (Mv4), `f₁(n) ≥ n` and monotonicity of `f₁` |
+| Lemma 5.2 | `MoveSMachine.lemma_5_2` | from (Mv7), (Mv8); the conditions of `MoveMachine.lean` suffice as stated |
+| a machine identified with a submachine | `Block`, `IsSubmachine`, `IsSubmachine.comp_lift`, `comp_of_lift`, `run_liftHist` (`Submachine.lean`) | rules lifted to a block of consecutive parts, locking every other sector |
+| Lemma 2.3 for one sector | `lemma_2_3_right_sector`, `lemma_2_3_left_sector` (`Basic.lean`) | computations in the standard base |
+| `Clean(Y, Z)`, `τ₁(y)`, `τ₁(z)` | `cleanHardware`, `cleanRule`, `clean` (`Clean.lean`) | `PQ`-sector alphabet `Y ∪ Z` (item 13 below) |
+| cleaning, clean word | `IsCleaning` | |
+| Lemma 5.3 | `lemma_5_3`, `isCleaning_iff` | the history of `C(v)` is `v` read from right to left |
+| Lemma 5.4 | `lemma_5_4`; `lemma_5_4_as_printed_iff` | see item 15 below |
+| `Acc`, `σ` | `AccData`, `AccData.acc`, `AccData.sigma`, `cleanBlock`, `sBlock` (`Accept.lean`) | `S` with input sector `Q₀Q₁` only (item 17) |
+| `R̃₁`, `r₁(v)` | `Rtilde Z L`, `FreeGroup.mk (bar v)` | for any `L` recognized by `S`; the paper's case is `L = R₁` |
+| Lemma 5.5, language | `AccData.lemma_5_5_language` | `Acc` recognizes `R̃₁` |
+| Lemma 5.5(1) | `AccData.lemma_5_5_1` | |
+| Lemma 5.5(2) | `AccData.lemma_5_5_2`, `AccData.accept_structure` | reduced accepting computations (item 20) |
+
+The constant `c₀` of Lemmas 5.1 and 5.5(1) is chosen after the others (Section 4); the lemmas are
+stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
+
 ## Discrepancies and typos found in v1
 
 1. Section 1.3 describes the `(f, G)`-move condition differently from Section 9.5: there it ranges
@@ -149,7 +171,8 @@ which is defined now; this is how Theorem 1.3 follows from Theorem 1.2 (Section 
 6. Cross-references to lemmas, definitions and remarks are printed as "Theorem": e.g. "Theorem 2.1"
    (Lemma 2.1), "Theorem 9.14" (Definition 9.14) in Remarks 9.15, 9.16, "Theorem 9.16" and
    "Theorem 9.17" in Remark 9.18, "Theorem 13.2", "13.5" in Section 13, "Theorem 3.16", "14.2",
-   "14.3" in Section 14.
+   "14.3" in Section 14, "Theorem 2.3" in Section 5.2 and "Theorem 5.3", "Theorem 5.4" in the proof
+   of Lemma 5.5.
 7. Section 14, last paragraph: the embedding is obtained "by Theorem 14.2"; it comes from
    Theorem 1.3, with Lemma 14.2 giving `n² f₂'(n) ∼ f(n)^{2+ε}`.
 8. Section 14: `L_G`, the positive words equal to `1`, contains the empty word, while Theorems 1.2
@@ -166,3 +189,31 @@ which is defined now; this is how Theorem 1.3 follows from Theorem 1.2 (Section 
     condition (`c` for `c₀`).
 12. Section 2.1: "`ω_{0,θ}` and `α_{N,θ}` are empty" should be `α_{N+1,θ}` (already noted in
     `s-machine-emulation-lean/notes/DEFINITIONS.md`, item 5).
+13. Section 5.2 gives the `PQ`-sector of `Clean(Y, Z)` the tape alphabet `Y`. It must be `Y ∪ Z`: the
+    rules `τ₁(z)` delete a letter `z` there, cleanings start from words over `Y ∪ Z`, and Section 5.3
+    gives the corresponding `PQ₀`-sector of `Acc` the alphabet `Y ∪ Z`.
+14. Section 5.2 applies Lemma 2.3 to reduced computations "with base `QP`"; the base meant is `PQ`
+    (the `PQ`-sector of a computation in the standard base, where every rule multiplies on the right
+    by its own letter).
+15. Lemma 5.4 as printed (a reduced computation in the standard base from `p u q r` to `p v q r` with
+    `u, v ∈ F(Y ∪ Z)` is empty) is false when `Z ≠ ∅`: `τ₁(z)` is a one-step reduced computation from
+    `p z q r` to `p q r`. It holds iff `Z = ∅` (`lemma_5_4_as_printed_iff`). The proof of Lemma 5.5
+    applies it to a computation between two `σ`-admissible words, `p q u r` and `p q v r` with
+    `u, v ∈ F(Y′)`; that statement holds (Lemma 2.3 for the `PQ`-sector) and is the one formalized
+    (`lemma_5_4`, for `p x q u r → p x q v r` with any `x`).
+16. Section 5.3 takes `S` from hypothesis (2) of Theorem 1.2; the S-machine recognizing `R₁` is
+    hypothesis (3).
+17. Section 5.3 makes the `PQ₀`-sector the input sector of `Acc` and lets `σ` write the input of `S`
+    in the `Q₀Q₁`-sector, which assumes that `Q₀Q₁` is the only input sector of `S`. This is not part
+    of hypothesis (3) of Theorem 1.2 (nor of `Theorem_1_3_statement`); here it is the hypothesis
+    `AccData.input_eq`.
+18. Section 5.3 says every part of `Acc` has `ℓ + 1` letters (the letter of `Clean(Y, Z)` and the `ℓ`
+    letters of `S`); the part `P` has no counterpart in `S`. Here `P` has the single letter of
+    `Clean(Y, Z)`, which is its start and its end letter.
+19. Section 5.3 states that every rule of `Acc` locks the `Q_{m+j−1}Q_{m+j}`-sectors for
+    `1 ≤ j ≤ n`; `Acc` has no such sectors (the remark seems to belong to the machine `M₁` of
+    Section 5.4). Not used.
+20. Lemma 5.5(2) is stated for any accepting computation, but its proof (which uses that the history
+    is reduced, through Lemma 5.4) covers reduced accepting computations only; for a non-reduced one
+    the part after `σ` need not be a reduced computation of `S`. Formalized for reduced accepting
+    computations.

@@ -17,10 +17,19 @@ group and the common conclusion of Theorems 1.1–1.3 (`Embedding.lean`); the ma
 Section 1.4 (`MassCondition.lean`); Move machines of Section 3.1 with conditions (Mv1)–(Mv8), setup, move and `C`-move
 computations, moving rules, `I(B)`, `c`-narrow computations and the computational `c`-move condition
 (`MoveMachine.lean`); hypothesis (1) of Theorem 1.2 and "`S` recognizes `R₁` with `TM_S ≼ f₁`" (`Statement.lean`).
-Theorem 1.3 is stated, not proved, as `DehnEmbedding.Theorem_1_3_statement`. Not yet: the move condition of
-Definition 9.14 and Remark 9.16 (it needs bands, trapezia and the machine of Sections 5–6), hence the statement of
-Theorem 1.2; Theorem 1.1 (it needs Turing machines); all proofs. `notes/STATEMENT.md` gives the three statements, the
-Lean name of each ingredient, what is missing, and the discrepancies found in the paper.
+Theorem 1.3 is stated, not proved, as `DehnEmbedding.Theorem_1_3_statement`.
+
+Done (`DehnEmbedding/Machines/`), Sections 5.1–5.3 with proofs: the setting of Section 5 and Lemmas 5.1, 5.2 for a Move
+machine (`Move.lean`); blocks of parts, submachines ("identified with a submachine") and the transfer of computations
+between a submachine and the machine (`Submachine.lean`), with Lemma 2.3 for one sector of a computation in the standard
+base (`Basic.lean`); the machines `Clean(Y, Z)`, cleanings, Lemma 5.3 and Lemma 5.4 (`Clean.lean`); the machine `Acc`,
+`R̃₁` and Lemma 5.5 (`Accept.lean`). Lemma 5.4 is proved in the form used in the proof of Lemma 5.5; as printed it holds
+only when `Z` is empty, and Lemma 5.5(2) is proved for reduced accepting computations (see `notes/STATEMENT.md`).
+
+Not yet: the move condition of Definition 9.14 and Remark 9.16 (it needs bands, trapezia and the machine of Sections
+5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Sections 5.4 onwards and the proofs of
+the theorems. `notes/STATEMENT.md` gives the three statements, the Lean name of each ingredient, what is missing, the
+Lean names of the Section 5 lemmas, and the discrepancies found in the paper.
 
 Narrowing: presentations are those of `burnside-dehn-lean`, whose relators are cyclically reduced; the paper allows
 reduced relators. The statement of Theorem 1.3 is therefore made for cyclically reduced relators only.

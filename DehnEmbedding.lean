@@ -4,6 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: iamtrulygod
 -/
 import DehnEmbedding.Embedding
+import DehnEmbedding.Machines.Accept
+import DehnEmbedding.Machines.Basic
+import DehnEmbedding.Machines.Clean
+import DehnEmbedding.Machines.Move
+import DehnEmbedding.Machines.Submachine
 import DehnEmbedding.MassCondition
 import DehnEmbedding.MoveMachine
 import DehnEmbedding.Statement
