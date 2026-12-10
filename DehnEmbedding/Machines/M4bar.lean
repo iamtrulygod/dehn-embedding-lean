@@ -21,7 +21,9 @@ computations of `M̄₄` (Lemma 5.24(1) for `M̄₄`: `lemma_5_24_1_bar`).
 
 The numbered statements of §5.9 are Lemma 5.25 (the `a`-length along a computation of `M̄₄(j)`
 with faulty base) and Lemma 5.27 (the same for `M̄₄`), with Remark 5.26 in between. They are
-stated here (`Lemma525`, `Lemma527`) and not proved; see `notes/STATEMENT.md`, item 56.
+stated here (`Lemma525`, `Lemma527`). Lemma 5.25 is proved for `j = 5` and reduced to its Cases 2–5
+(`j ≤ 4`) in `DehnEmbedding.Machines.M4barLemma525` (`lemma_5_25_of_cases`); Lemma 5.27 is not
+proved. See `notes/STATEMENT.md`, items 56 and 57.
 
 ## Main definitions
 
@@ -182,7 +184,7 @@ def InStep {m : ℕ} (j : ℕ) (ρ : E.R4 m × Bool) : Prop := E.srcPos ρ = j �
 
 /-- The statement of **W25 Lemma 5.25** for `M̄₄` with the constant `c₀`: along a reduced
 computation `W₀ → ⋯ → W_t` of `M̄₄(j)` with faulty base, `|W_i|_a ≤ c₀(|W₀|_a + |W_t|_a)`.
-(Not proved here.) -/
+(Proved for `j = 5`, and reduced to the cases `j ≤ 4`, in `M4barLemma525.lean`.) -/
 def Lemma525 (k c₀ : ℕ) : Prop :=
   ∀ (j : ℕ) (W W' : Word (Unit ⊕ E.Q4 (2 * k - 1)) E.A2b) (h : List (E.R4 (2 * k - 1) × Bool)),
     (E.M4b k).ReducedComp W h W' → (∀ ρ ∈ h, E.InStep j ρ) →

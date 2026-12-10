@@ -262,7 +262,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | tame input configurations of `M₄` | `M1Data.IsTameInput4` | copies of those of `M₃` |
 | Lemma 5.24(2) | `M1Data.lemma_5_24_2` (reduced computations), `lemma_5_24_2_accepts` (accepted configurations) | items 54, 55; `‖H‖ ≥ k` as `k' ≤ ‖H‖` (item 33); the printed converse is false: `lemma_5_24_2_converse_false` |
 
-## Section 5.9 in Lean (`DehnEmbedding/Machines/M4bar.lean`)
+## Section 5.9 in Lean (`DehnEmbedding/Machines/M4bar.lean`, `M4barSectors.lean`, `M4barLemma525.lean`)
 
 | Paper | Lean | Notes |
 |---|---|---|
@@ -272,7 +272,10 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | revolving and faulty bases | `Hardware.IsRevolving`, `Hardware.IsFaulty` (`s-machine-emulation-lean`) | |
 | `Ī₄(w, H)` and Lemma 5.24(1) for `M̄₄` | `M1Data.I4b`, `lemma_5_24_1_bar` | |
 | `M̄₄(j)` | `M1Data.InStep j` | |
-| Lemma 5.25 | stated: `M1Data.Lemma525 k c₀`; not proved | item 56 |
+| Lemma 5.25 | stated: `M1Data.Lemma525 k c₀`; by step `j`: `Lemma525At k c₀ j` (`lemma525_iff`); from Cases 2–5: `lemma_5_25_of_cases` | items 56, 57; Cases 2–5 (`j ≤ 4`) stated as `Lemma525NoValley k C j`, not proved |
+| Lemma 5.25, reduction to computations without valleys | `M1Data.lemma525At_of_noValley`; for any S-machine `aLen_le_of_noValley`, `le_two_mul_max_of_noValley` | item 57(a) |
+| Lemma 5.25, Case 1 (`j = 5`) | `M1Data.lemma_5_25_five`, `lemma525At_five`, `oneSided_five`; tools `OneSided`, `base_two_kind`, `norm_tapeSeq_le_max`, `aLen_le_of_oneSided` | item 57(b); any base |
+| Lemma 5.25 for `j = 0`, `j ≥ 6` (no rules) | `M1Data.lemma525At_of_not` | item 57(c) |
 | Remark 5.26 | no statement | |
 | Lemma 5.27 | stated: `M1Data.Lemma527 k c₁`; not proved | item 56 |
 
@@ -547,5 +550,20 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     at offset `1`; the hardware is cyclic, the sectors `0` (`Q'_{s,r}{t}`) and `1` (`{t}Q₀`) have no letters, so every
     rule locks them. Lemma 5.24(1) is transferred (`lemma_5_24_1_bar`). Lemmas 5.25 and 5.27 are only stated
     (`Lemma525 k c₀`, `Lemma527 k c₁`, with `M̄₄(j)` as the rules at position `j`, `InStep j`, and the intermediate
-    words `run W (h.take i)`); the paper's claim is that they hold for suitable constants. Their proofs need
-    Theorems 2.3 and 2.5 and the case analysis of the faulty bases of the cyclic machine, and are not formalized.
+    words `run W (h.take i)`); the paper's claim is that they hold for suitable constants. Lemma 5.25 is proved for
+    `j = 5` and reduced to the cases `j ≤ 4` (item 57); Lemma 5.27 is not formalized.
+57. Lemma 5.25 (`M4barSectors.lean`, `M4barLemma525.lean`). (a) The proof starts by splitting the computation at an
+    interior word `W_i` with `|W_i|_a ≤ |W₀|_a` and applying the statement to both parts. With the bound
+    `c₀(|W₀|_a + |W_t|_a)` this does not close: the first part only gives `c₀(|W₀|_a + |W_i|_a) ≤ 2c₀|W₀|_a`, and
+    repeated splitting multiplies the constant. It closes for the bound `c max(|W₀|_a, |W_t|_a)`, by induction on the
+    length (`le_two_mul_max_of_noValley`, `aLen_le_of_noValley`): the bound `C(|W₀|_a + |W_t|_a)` for the computations
+    whose interior words are longer than both ends gives `2C max(|W₀|_a, |W_t|_a) ≤ 2C(|W₀|_a + |W_t|_a)` for all
+    computations (`lemma525At_of_noValley`). So the constant doubles; the statement (some `c₀`) is unchanged.
+    (b) Case 1 (`j = 5`) needs neither the faulty base nor the reduction: a rule of `M₄(5)` writes one letter, on one
+    side, in the `P'_iR'_i`- and `P''_iR''_i`-sectors, injectively in the rule, and nothing elsewhere
+    (`oneSided_five`). On every two-letter subword of the base, cyclic bases included (`base_two_kind`), the tape word
+    is then fixed, multiplied on one side (Lemma 2.3) or conjugated (Lemma 2.5), so it is never longer than at one of
+    the ends (`norm_tapeSeq_le_max`), and `|W_i|_a ≤ |W₀|_a + |W_t|_a` (`lemma_5_25_five`, `c₀ = 1`).
+    (c) There are no rules at the positions `j = 0` and `j ≥ 6`, so the statement holds there with `c₀ ≥ 1`
+    (`lemma525At_of_not`). (d) Not proved: Cases 2–5 (`j ∈ {1, 2, 3, 4}`), stated as `Lemma525NoValley k C j`;
+    `lemma_5_25_of_cases` gives Lemma 5.25 for every large `c₀` from them.

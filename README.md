@@ -63,7 +63,10 @@ Lemma 5.24(1), and Lemma 5.24(2) (with a path argument the
 paper omits, item 54; the printed converse is false, item 55).
 
 Done (`DehnEmbedding/Machines/M4bar.lean`), Section 5.9 in part: the cyclic machine `M̄₄` (the part `t` and `M₄` as a
-submachine) and Lemma 5.24(1) for it. Lemmas 5.25 and 5.27 are stated, not proved (item 56).
+submachine) and Lemma 5.24(1) for it. Lemma 5.25 is proved for `j = 5` (Case 1 of its proof,
+`M4barLemma525.lean`, with two tools in `M4barSectors.lean`: splitting a computation at valleys, and the bound on
+one-sided sectors) and reduced to its Cases 2–5 (`lemma_5_25_of_cases`). Those cases (`j ≤ 4`) and Lemma 5.27 are
+stated, not proved (items 56, 57).
 
 Done (`DehnEmbedding/MoveMachines/`), Sections 3.2 and 3.3 with proofs: the one-letter machines and `Move_{1,X}`, which
 is an `(F(X), n², 0)`-Move machine with the computational 2-move condition (Lemma 3.16,
@@ -82,7 +85,7 @@ in `MoveCore.lean`; restrictions to subwords `Q₁Q₂Q₃`, `Q₃⁻¹Q₂⁻¹
 `MoveMain.lean`.
 
 Not yet: the move condition of Definition 9.14 and Remark 9.16 (it needs bands, trapezia and the machine of Sections
-5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); the proofs of Lemmas 5.25 and 5.27, Sections 5.10 onwards
+5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Cases 2–5 of Lemma 5.25 (`j ≤ 4`) and Lemma 5.27, Sections 5.10 onwards
 and the proofs of the theorems. `notes/STATEMENT.md` gives the three statements, the Lean name of each ingredient, what is missing, the
 Lean names of the Section 5 lemmas, and the discrepancies found in the paper.
 
