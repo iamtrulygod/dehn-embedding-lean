@@ -1,0 +1,11 @@
+/-
+Copyright (c) 2026 iamtrulygod. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: iamtrulygod
+-/
+/-!
+# Quasi-isometric Higman embeddings and the Dehn function
+
+Unofficial Lean 4 formalization of Francis Wagner, *Quasi-isometric Higman embeddings and the Dehn function*, arXiv:2509.17841.
+Modules are added here as they are written; see `README.md` for the plan.
+-/
