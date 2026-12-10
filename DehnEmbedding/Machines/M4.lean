@@ -202,12 +202,12 @@ def b43 (m : ℕ) : Block (E.M3m m).toHardware (E.H44 m) where
   le_N := (zero_add _).le
   fQ := Sum.inl
   fA := id
-  out j := Sum.inl (Sum.inl (E.M2bar.start j))
+  outOf _ j := Sum.inl (Sum.inl (E.M2bar.start j))
   fQ_injective := Sum.inl_injective
   fA_injective := Function.injective_id
   part_fQ _ := (zero_add _).symm
   sec_fA _ := (zero_add _).symm
-  part_out := E.M2bar.part_start
+  part_outOf _ _ := E.M2bar.part_start
   not_cyclic := rfl
 
 /-- `M₄(5)` in `M₄` (on the whole standard base). -/
@@ -216,12 +216,12 @@ def b45 (m : ℕ) : Block E.H5 (E.H44 m) where
   le_N := (zero_add _).le
   fQ := Sum.inr
   fA := id
-  out j := Sum.inr j
+  outOf _ j := Sum.inr j
   fQ_injective := Sum.inr_injective
   fA_injective := Function.injective_id
   part_fQ _ := (zero_add _).symm
   sec_fA _ := (zero_add _).symm
-  part_out _ := rfl
+  part_outOf _ _ _ := rfl
   not_cyclic := rfl
 
 /-- The transition rule `σ(45)` (W25 §5.8): from the end letters of `M₃` to the letters of

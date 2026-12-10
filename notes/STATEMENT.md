@@ -165,13 +165,13 @@ which is defined now; this is how Theorem 1.3 follows from Theorem 1.2 (Section 
 | setting of Section 5 (`G`, `X`, `R₁`, `R₂`, `Ω`, `f₁`, `f₂`) | `MachineSetting`, `MachineSetting.R₁`, `R₂`, `Ω` (`Move.lean`) | |
 | Lemma 5.1 | `MachineSetting.lemma_5_1` | from (Mv4), `f₁(n) ≥ n` and monotonicity of `f₁` |
 | Lemma 5.2 | `MoveSMachine.lemma_5_2` | from (Mv7), (Mv8); the conditions of `MoveMachine.lean` suffice as stated |
-| a machine identified with a submachine | `Block`, `IsSubmachine`, `IsSubmachine.comp_lift`, `comp_of_lift`, `run_liftHist` (`Submachine.lean`) | rules lifted to a block of consecutive parts, locking every other sector |
+| a machine identified with a submachine | `Block`, `IsSubmachine`, `IsSubmachine.comp_lift`, `comp_of_lift`, `run_liftHist` (`Submachine.lean`) | rules lifted to a block of consecutive parts, locking every other sector; outside the block the letters `Block.outOf q j` may depend on the letters `q` of the block (item 21) |
 | Lemma 2.3 for one sector | `lemma_2_3_right_sector`, `lemma_2_3_left_sector` (`Basic.lean`) | computations in the standard base |
 | `Clean(Y, Z)`, `τ₁(y)`, `τ₁(z)` | `cleanHardware`, `cleanRule`, `clean` (`Clean.lean`) | `PQ`-sector alphabet `Y ∪ Z` (item 13 below) |
 | cleaning, clean word | `IsCleaning` | |
 | Lemma 5.3 | `lemma_5_3`, `isCleaning_iff` | the history of `C(v)` is `v` read from right to left |
 | Lemma 5.4 | `lemma_5_4`; `lemma_5_4_as_printed_iff` | see item 15 below |
-| `Acc`, `σ` | `AccData`, `AccData.acc`, `AccData.sigma`, `cleanBlock`, `sBlock` (`Accept.lean`) | `S` with input sector `Q₀Q₁` only (item 17) |
+| `Acc`, `σ` | `AccData`, `AccData.acc`, `AccData.sigma`, `cleanBlock`, `sBlock` (`Accept.lean`) | `S` with input sector `Q₀Q₁` only (item 17); the letters of `P` (item 18) |
 | `R̃₁`, `r₁(v)` | `Rtilde Z L`, `FreeGroup.mk (bar v)` | for any `L` recognized by `S`; the paper's case is `L = R₁` |
 | Lemma 5.5, language | `AccData.lemma_5_5_language` | `Acc` recognizes `R̃₁` |
 | Lemma 5.5(1) | `AccData.lemma_5_5_1` | |
@@ -184,7 +184,7 @@ which is defined now; this is how Theorem 1.3 follows from Theorem 1.2 (Section 
 | submachines of submachines (`M₁(2)`, `M₁(3)` inside `M₁(23)`) | `Block.trans`, `IsSubmachine.trans` (`Compose.lean`) | |
 | two submachines joined by a transition rule | `compose`, `isSubmachine_compose₁`, `isSubmachine_compose₂` | |
 | a computation stays in one submachine until it applies the transition rule | `Separates`, `Separates.comp_phase₁`, `comp_phase₂`, `eq_sigma_of_admits₁`, `eq_sigma_inv_of_admits₂` | |
-| `M₁`, its hardware, `M₁(1)`, `M₁(23)`, `M₁(2)`, `M₁(3)`, `σ(12)` | `M1Data`, `M1Data.M1`, `H1`, `b1`, `b2`, `b2c`, `b3`, `sigma12`, `isSubmachine_M1_1`, `_23`, `_2`, `_3` (`M1.lean`) | `σ(23)` is the rule `σ` of `Acc`; letters outside the blocks: item 21 |
+| `M₁`, its hardware, `M₁(1)`, `M₁(23)`, `M₁(2)`, `M₁(3)`, `σ(12)` | `M1Data`, `M1Data.M1`, `H1`, `b1`, `b2`, `b2c`, `b3`, `sigma12`, `isSubmachine_M1_1`, `_23`, `_2`, `_3` (`M1.lean`) | `σ(23)` is the rule `σ` of `Acc`; three disjoint letter sets on every part: item 21 |
 | `A₁(v)`, `I₂(v)`, `A₁(v)·σ(12) ≡ I₂(v)` | `M1Data.A₁`, `I₂`, `sigma12_apply_A₁`, `eq_A₁_of_admits`, `eq_I₂_of_admits` | |
 | Lemma 5.6 | `M1Data.lemma_5_6` (`mk_bar_eq_of_comp_A₁`) | for every computation of `M₁(1)` (item 22) |
 | Lemma 5.8 | `M1Data.lemma_5_8` | for every computation of `M₁(23)` (item 22) |
@@ -253,10 +253,10 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Theorem 2.1 as used in Lemma 5.22: a normalized rule changes a sector by at most two letters | `sector_norm_le`, `aLen_le_of_sector` | |
 | Lemmas 5.13 and 5.14 on the two-letter bases of Lemma 5.22 | `M1Data.uv_M2` (in `M₂`), `uv_M2bar` (in `M̄₂`, via `reflect_one`) | |
 | Lemma 5.22 | `M1Data.lemma_5_22` (for `M̄₂(j)`), `lemma_5_22_M4` (for its copy `M₄(j)` in `M₄`) | item 52 |
-| positions of state letters (phases `1`–`3` of `M₁`, `4` for `M₃(4)`, `5` for `M₄(5)`), read at a separating part | `M1Data.posQ`, `posR`, `srcPos`, `tgtPos`, `sig4`, `SepAt`, `posAt` (`M4Steps.lean`) | item 53 |
+| positions of state letters (phases `1`–`3` of `M₁`, `4` for `M₃(4)`, `5` for `M₄(5)`), read at any state letter | `M1Data.ph`, `ph_src_at`, `ph_tgt_at`, `posQ`, `posR`, `srcPos`, `tgtPos`, `sig4`, `SepAt`, `posAt` (`M4Steps.lean`); `sig4_admits_eq` | item 53 |
 | the third conclusion of Lemmas 5.13 and 5.14 on the bases of Lemma 5.16(a) | `M1Data.uv_M2_left`, `uv_M2bar_left` | |
 | after a run of `M₄(j)`, `σ(j, j + 1)` does not apply | `M1Data.not_admits_sig4` | |
-| Lemma 5.23 | `M1Data.lemma_5_23` (step history `IsDescent j H`, letters `stepLetter_of_isDescent`), `lemma_5_23_P'` | items 50, 53; counterexample without the separating part: `lemma_5_23_sep_needed` |
+| Lemma 5.23 | `M1Data.lemma_5_23` (step history `IsDescent j H`, letters `stepLetter_of_isDescent`), `lemma_5_23_P'` | items 50, 53; the hypotheses as printed |
 | Lemma 5.24(1) | `M1Data.lemma_5_24_1` | the accepting computation is reduced, of length `(2k + 2)‖H_w‖ + 2k + 3` |
 | step history `(1)(2)(3)(4)(5)` of an accepting computation | `M1Data.decomp_524` (paths `IsPath`, `exists_valley`, `no_valley`, `monotone_split`) | item 54 |
 | tame input configurations of `M₄` | `M1Data.IsTameInput4` | copies of those of `M₃` |
@@ -331,8 +331,12 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     of hypothesis (3) of Theorem 1.2 (nor of `Theorem_1_3_statement`); here it is the hypothesis
     `AccData.input_eq`.
 18. Section 5.3 says every part of `Acc` has `ℓ + 1` letters (the letter of `Clean(Y, Z)` and the `ℓ`
-    letters of `S`); the part `P` has no counterpart in `S`. Here `P` has the single letter of
-    `Clean(Y, Z)`, which is its start and its end letter.
+    letters of `S`); the part `P` has no counterpart in `S`. Here `P` has two letters: the letter of
+    `Clean(Y, Z)` (`inl 0`, its start letter) and one letter of the phase of `S` (`inr none`, its end
+    letter), which `σ` writes and no rule of `S` changes (`sBlock`, `sBlock_liftQ_zero`). Every other
+    part has the letter of `Clean(Y, Z)` and the letters `inr (some q)` of `S`. So every part of `Acc`
+    has disjoint letters for the two phases, as in the paper; one letter suffices for `P` because the
+    rules of `S` lock the `PQ₀`-sector and do not touch `P`.
 19. Section 5.3 states that every rule of `Acc` locks the `Q_{m+j−1}Q_{m+j}`-sectors for
     `1 ≤ j ≤ n`; `Acc` has no such sectors (the remark seems to belong to the machine `M₁` of
     Section 5.4). Not used.
@@ -341,13 +345,20 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     the part after `σ` need not be a reduced computation of `S`. Formalized for reduced accepting
     computations.
 21. Section 5.4 makes each part of `M₁` the disjoint union of three sets of letters, one for each
-    submachine. Here `M₁(23)` is `Acc`, whose letters are those of Section 5.3 (item 18): a part of the
-    block of `Acc` has the letters of `Acc`, a part of the block of `Move` the letters of `Move`, and a
-    part outside a block has one letter for the phases of that block (`Q₁`, the letter of `M₁(1)`
-    outside its block, and `Q₂`, the letter of `M₁(2)` and `M₁(3)` outside the block of `Acc`). The
-    parts `Q_{n-1}` and `Q'₀` belong to both blocks. This is narrower than the paper,
-    which keeps the letters of the three submachines disjoint on every part: computations within one phase are
-    unaffected, but a word may then admit transition rules of two phases (item 53).
+    submachine. So it is here (`M1Data.Q1`). `M₁` is the composition of `Move` (block `b1`) and `Acc`
+    (block `b2`, `M₁(23)`) through `σ(12)`; on the block of `Acc` the letters of `M₁(2)` and `M₁(3)` are
+    the letters of the two phases of `Acc` (item 18). Outside its block a block has letters
+    `Block.outOf q j` that may depend on the letters `q` of the block: `Move` has one letter
+    `inl (inr j)` in each part `j` outside its block, and `Acc` has two, `inr (inr (inl j))` for `M₁(2)`
+    and `inr (inr (inr j))` for `M₁(3)`, chosen by the letter of `Acc` at `P` (the part `Q_{n-1}`). The
+    lift of `σ(23)` therefore switches these letters too. The parts `Q_{n-1}` and `Q'₀` belong to both
+    blocks. Every letter of `M₁` has a phase (`M1Data.ph`), and every rule of `M₁(j)` reads and writes
+    letters of phase `j` in every part (`ph_src_at`, `ph_tgt_at`); this passes to `M₂`, `M̄₂`, `M₃`, `M₄`
+    and `M̄₄`, whose letters are copies of those of `M₁` and new letters of their own (`2k` per part for
+    `M₃(4)`, one per part for `M₄(5)`, the letter `t` of `M̄₄`). `M₁(2)` and `M₁(3)` are the blocks of
+    `Clean(Y, Z)` and `S` in `Acc` lifted by `b2` (`Block.trans`). An earlier version of this
+    formalization had one letter for `M₁(2)` and `M₁(3)` outside the block of `Acc` and at `P`; that
+    narrowing is gone.
     Also, `σ(12)` is said to lock every sector but the "`PQ′₀`-sector"; the `Q_{n−1}Q′₀`-sector is
     meant (`sigma12_locks`).
 22. Lemmas 5.6 and 5.8 are stated for reduced computations; their proofs (Mv6 after reducing the
@@ -511,18 +522,16 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     paper's display writes the other sectors as one word `W′`; the constant `2‖B‖ - 3` comes from applying the bound
     to each of the `‖B‖ - 2` other sectors, as the Lean proof does.
 
-53. In this model Lemma 5.23 (`M1Data.lemma_5_23`) needs a state letter at a *separating* part, a copy of one of the parts
-    `Q'_0, …, Q'_m` of `M₁` (`IsSepPart`), in the base. In the model of `M₁` (item 21) the phases `2` and `3` differ
-    only on these parts: elsewhere `σ(23)` and `σ(34)` read the same letters. So for the bases `P''_iR''_i`,
-    `R''_i⁻¹R''_i` and `P'_iR'_i`, `P'_iP'_i⁻¹` with `i > m` the printed statement fails for this model (not for
-    the paper's machine, whose phases have disjoint letters on every part):
-    `lemma_5_23_sep_needed` gives, for every `i`, a `σ(23)`-admissible word with base `P''_iR''_i` to which `σ(34)`
-    applies, a reduced computation with step history `(34)`. The hypothesis holds for `(P'_iR'_i)^{±1}` and
-    `P'_iP'_i⁻¹` with `i ≤ m` (`lemma_5_23_P'`) and for every configuration. The conclusion is stronger than printed:
-    the step history is a prefix of `(j)(j, j - 1)(j - 1) ⋯ (1)` (`IsDescent j H`).
+53. Lemma 5.23 (`M1Data.lemma_5_23`) is proved with the hypotheses as printed. The proof reads the step of a word
+    (`posAt`: `1`, `2`, `3` for the phases of `M₁`, `4` for `M₃(4)`, `5` for `M₄(5)`) from any of its state letters,
+    which is possible because the five steps have disjoint letters in every part (item 21); in particular a word
+    admits at most one of the rules `σ(j, j + 1)` (`sig4_admits_eq`). The conclusion is stronger than printed: the
+    step history is a prefix of `(j)(j, j - 1)(j - 1) ⋯ (1)` (`IsDescent j H`). `lemma_5_23_P'` is the case of the
+    subwords `(P'_iR'_i)^{±1}` and `P'_iP'_i⁻¹`. (With the earlier, narrower model of item 21 the lemma needed a
+    state letter at a copy of one of the parts `Q'_0, …, Q'_m` in the base.)
 54. Lemma 5.24(2): the paper gets the step history `(1)(2)(3)(4)(5)` of an accepting computation from Lemmas 5.16,
     5.18, 5.19 and 5.21 without further argument; those lemmas only exclude certain factors. The Lean proof
-    (`decomp_524`) adds a path argument: the position of the state letter at a separating part moves by at most one
+    (`decomp_524`) adds a path argument: the position of a state letter moves by at most one
     per rule, from `1` to `5`; if a rule moves it down, the last such rule starts a factor
     `σ(q, q + 1)⁻¹ g σ(q, q + 1)` with `g` at the position `q` (`exists_valley`), excluded by `not_admits_sig4`
     (`q ≤ 3`, the argument of Lemmas 5.16 and 5.18) and by Lemma 5.21 (`q = 4`) (`no_valley`). Lemma 5.19 is not

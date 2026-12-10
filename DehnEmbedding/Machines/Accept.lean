@@ -19,15 +19,17 @@ recognizing a language `L ⊆ F(X)` (in the paper `L = R₁`, and `S` is the mac
 Its standard base is `P Q₀ ⋯ Q_m`, with the `PQ₀`-sector as input sector:
 
 * the state letters of part `j` are `inl j` (the letter of `Clean(X, Z)`, `j ≤ 2`, and the start
-  letters of `Acc`) and, for `j ≥ 1`, `inr q` for `q` in part `j - 1` of `S`; the end letters are
-  `inl 0` in part `P` and the end letters of `S` in the other parts;
+  letters of `Acc`) and the letters of the phase of `S`: for `j ≥ 1`, `inr (some q)` for `q` in
+  part `j - 1` of `S`, and for `P` the letter `inr none`. The end letters are `inr none` in part `P`
+  and the end letters of `S` in the other parts. So every part has disjoint sets of letters for the
+  two phases, as W25 §5.3 says (each part has the letter of `Clean(X, Z)` and the letters of `S`);
 * the tape letters are `inl a` (`a ∈ X ∪ Z`, the `PQ₀`-sector) and `inr a` for the tape letters `a`
   of `S`, sector `i` of `S` becoming sector `i + 1`; the copy `X′` of `X` written by `Clean(X, Z)` in
   the `Q₀Q₁`-sector is the input alphabet of `S`, through the bijection `e`;
 * the positive rules are the rules `τ₁(a)` of `Clean(X, Z)` acting on `P Q₀ Q₁`
   (`DehnEmbedding.AccData.cleanBlock`), the rule `σ`, and the rules of `S` acting on `Q₀ ⋯ Q_m` with
-  the letter of `P` fixed (`DehnEmbedding.AccData.sBlock`); both families lock every other sector
-  (`DehnEmbedding.Block.liftRule`). `Clean(X, Z)` and `S` are submachines of `Acc`
+  the letter `inr none` of `P` fixed (`DehnEmbedding.AccData.sBlock`); both families lock every
+  other sector (`DehnEmbedding.Block.liftRule`). `Clean(X, Z)` and `S` are submachines of `Acc`
   (`DehnEmbedding.AccData.isSubmachine_clean`, `DehnEmbedding.AccData.isSubmachine_S`).
 
 ## Main results
@@ -47,8 +49,8 @@ Its standard base is `P Q₀ ⋯ Q_m`, with the `PQ₀`-sector as input sector:
   is `Q₀Q₁`; here this is the hypothesis `DehnEmbedding.AccData.input_eq`, and `S` is any
   non-cyclic machine with this property.
 * The paper gives every part of `Acc` one letter more than the corresponding part of `S`; the part
-  `P` has no counterpart in `S`, and here it has the single letter of `Clean(X, Z)`, which is both
-  its start and its end letter.
+  `P` has no counterpart in `S`. Here `P` has the letter of `Clean(X, Z)` (its start letter) and one
+  letter for the phase of `S` (its end letter), which no rule of `S` changes.
 * Lemma 5.5(2) is stated in the paper for any accepting computation, and proved for reduced ones;
   it is formalized for reduced ones.
 -/
@@ -237,12 +239,13 @@ theorem mem_of_accepts_sInput {L : Set (FreeGroup X)} (hL : D.S.language = FreeG
 variable (Z : Type v) [Finite X] [Finite Z]
 
 /-- The hardware of `Acc` (W25 §5.3): standard base `P Q₀ ⋯ Q_m` (parts `0, …, m + 1`); part `j`
-has the letter `inl j` and, for `j ≥ 1`, the letters `inr q` of part `j - 1` of `S`; the
+has the letter `inl j` of the phase of `Clean(X, Z)` and the letters of the phase of `S`: for
+`j ≥ 1` the letters `inr (some q)` of part `j - 1` of `S`, for `j = 0` the letter `inr none`; the
 `PQ₀`-sector has the letters `inl a`, `a ∈ X ∪ Z`, and sector `i + 1` the letters `inr a` of sector
 `i` of `S`. -/
-abbrev accHardware : Hardware (Fin (D.S.N + 1 + 1) ⊕ QS) ((X ⊕ Z) ⊕ AS) where
+abbrev accHardware : Hardware (Fin (D.S.N + 1 + 1) ⊕ Option QS) ((X ⊕ Z) ⊕ AS) where
   N := D.S.N + 1
-  part := Sum.elim id fun q => (D.S.part q).succ
+  part := Sum.elim id fun o => o.elim 0 fun q => (D.S.part q).succ
   sec := Sum.elim (fun _ => 1) fun a => (D.S.sec a).succ
   cyclic := false
   finite_Q := by have := D.S.finite_Q; infer_instance
@@ -260,7 +263,7 @@ def cleanBlock : Block (cleanHardware X Z) (D.accHardware Z) where
   le_N := by have := D.one_le_N; show 0 + 2 ≤ D.S.N + 1; omega
   fQ i := Sum.inl (Fin.castLE (by have := D.one_le_N; omega) i)
   fA := Sum.map id D.e
-  out j := Sum.inl j
+  outOf _ j := Sum.inl j
   fQ_injective := Sum.inl_injective.comp (Fin.castLE_injective (by have := D.one_le_N; omega))
   fA_injective := Sum.map_injective.2 ⟨Function.injective_id, D.e_injective⟩
   part_fQ q := by simp
@@ -270,26 +273,30 @@ def cleanBlock : Block (cleanHardware X Z) (D.accHardware Z) where
     · show (((D.S.sec (D.e x)).succ : Fin (D.S.N + 1 + 1)) : ℕ) = 0 + ((2 : Fin 3) : ℕ)
       rw [D.sec_e, Fin.val_succ, D.val_one]
       rfl
-  part_out _ := rfl
+  part_outOf _ _ _ := rfl
   not_cyclic := rfl
 
-/-- `S` on the parts `Q₀ ⋯ Q_m` of `Acc`, the letter of `P` being `inl 0`. -/
+/-- `S` on the parts `Q₀ ⋯ Q_m` of `Acc`, the letter of `P` being its letter `inr none` of the phase
+of `S`. -/
 def sBlock : Block D.S.toHardware (D.accHardware Z) where
   k := 1
   le_N := by show 1 + D.S.N ≤ D.S.N + 1; omega
-  fQ := Sum.inr
+  fQ q := Sum.inr (some q)
   fA := Sum.inr
-  out j := Sum.inl j
-  fQ_injective := Sum.inr_injective
+  outOf _ j := if (j : ℕ) = 0 then Sum.inr none else Sum.inl j
+  fQ_injective := Sum.inr_injective.comp (Option.some_injective _)
   fA_injective := Sum.inr_injective
   part_fQ q := by show ((D.S.part q).succ : ℕ) = 1 + D.S.part q; simp [add_comm]
   sec_fA a := by show ((D.S.sec a).succ : ℕ) = 1 + D.S.sec a; simp [add_comm]
-  part_out _ := rfl
+  part_outOf _ _ j := by
+    split_ifs with h
+    · exact Fin.ext (by simp [h])
+    · rfl
   not_cyclic := D.not_cyclic
 
 /-- The rule `σ` of `Acc` (W25 §5.3): it switches the letters of `Clean(X, Z)` to the start letters
-of `S` (and keeps `inl 0` in `P`), locks every sector but the `Q₀Q₁`-sector, and has domain `X′`
-there. -/
+of `S` (and `inl 0` to `inr none` in `P`), locks every sector but the `Q₀Q₁`-sector, and has domain
+`X′` there. -/
 def sigma : Rule (D.accHardware Z) where
   src j := Sum.inl j
   tgt := (D.sBlock Z).liftQ D.S.start
@@ -309,8 +316,8 @@ def accRule : (X ⊕ Z) ⊕ Option RS → Rule (D.accHardware Z)
   | .inr (some r) => (D.sBlock Z).liftRule (D.S.rule r)
 
 /-- The machine `Acc` of W25 §5.3. Its start letters are the letters of `Clean(X, Z)`, its end
-letters those of `S` (and `inl 0` in `P`), and its input sector is the `PQ₀`-sector. -/
-abbrev acc : RecSMachine (Fin (D.S.N + 1 + 1) ⊕ QS) ((X ⊕ Z) ⊕ AS) ((X ⊕ Z) ⊕ Option RS) where
+letters those of `S` (and `inr none` in `P`), and its input sector is the `PQ₀`-sector. -/
+abbrev acc : RecSMachine (Fin (D.S.N + 1 + 1) ⊕ Option QS) ((X ⊕ Z) ⊕ AS) ((X ⊕ Z) ⊕ Option RS) where
   toHardware := D.accHardware Z
   finite_R := by have := D.S.finite_R; infer_instance
   rule := D.accRule Z
@@ -342,7 +349,7 @@ def yWord (u : FreeGroup X) : FreeGroup ((X ⊕ Z) ⊕ AS) :=
   FreeGroup.map (fun x => Sum.inr (D.e x)) u
 
 /-- The input configuration of `Acc` with input `v ∈ F(X ∪ Z)`. -/
-def accInput (v : FreeGroup (X ⊕ Z)) : Word (Fin (D.S.N + 1 + 1) ⊕ QS) ((X ⊕ Z) ⊕ AS) :=
+def accInput (v : FreeGroup (X ⊕ Z)) : Word (Fin (D.S.N + 1 + 1) ⊕ Option QS) ((X ⊕ Z) ⊕ AS) :=
   (D.acc Z).config (D.acc Z).start (inputTape (FreeGroup.map Sum.inl v))
 
 theorem cleanBlock_liftQ_id : (D.cleanBlock Z).liftQ id = fun j => Sum.inl j := by
@@ -357,13 +364,22 @@ theorem cleanBlock_liftQ_isLeft (q : Fin 3 → Fin 3) (j : Fin (D.S.N + 1 + 1)) 
   unfold Block.liftQ
   split_ifs <;> rfl
 
-theorem sBlock_liftQ_one (q : Fin (D.S.N + 1) → QS) : (D.sBlock Z).liftQ q 1 = Sum.inr (q 0) := by
+theorem sBlock_liftQ_one (q : Fin (D.S.N + 1) → QS) :
+    (D.sBlock Z).liftQ q 1 = Sum.inr (some (q 0)) := by
   have h1 : ((1 : Fin (D.S.N + 1 + 1)) : ℕ) = 1 := Fin.val_one _
   unfold Block.liftQ
   rw [dite_eq_left (by
     show 1 ≤ ((1 : Fin (D.S.N + 1 + 1)) : ℕ) ∧ ((1 : Fin (D.S.N + 1 + 1)) : ℕ) ≤ 1 + D.S.N
     omega)]
-  exact congrArg (fun i => Sum.inr (q i)) (Fin.ext (by simp [sBlock]))
+  exact congrArg (fun i => Sum.inr (some (q i))) (Fin.ext (by simp [sBlock]))
+
+/-- In the phase of `S` the part `P` has the letter `inr none`. -/
+theorem sBlock_liftQ_zero (q : Fin (D.S.N + 1) → QS) : (D.sBlock Z).liftQ q 0 = Sum.inr none := by
+  unfold Block.liftQ
+  rw [dite_eq_right (by
+    show ¬ (1 ≤ ((0 : Fin (D.S.N + 1 + 1)) : ℕ) ∧ ((0 : Fin (D.S.N + 1 + 1)) : ℕ) ≤ 1 + D.S.N)
+    simp)]
+  simp [sBlock]
 
 theorem cleanBlock_liftW (w : Fin 2 → FreeGroup (CleanLetter X Z)) (j : Fin (D.S.N + 1)) :
     (D.cleanBlock Z).liftW w j =
@@ -502,7 +518,7 @@ theorem sigma_admits_tape1 (u : FreeGroup X) :
 
 /-- The configurations to which `σ` or `σ⁻¹` applies have the copy of a word over `X` in the
 `Q₀Q₁`-sector and all other sectors empty. -/
-theorem sigma_admits {b : Bool} {q : Fin (D.S.N + 1 + 1) → Fin (D.S.N + 1 + 1) ⊕ QS}
+theorem sigma_admits {b : Bool} {q : Fin (D.S.N + 1 + 1) → Fin (D.S.N + 1 + 1) ⊕ Option QS}
     {w : Fin (D.S.N + 1) → FreeGroup ((X ⊕ Z) ⊕ AS)}
     (hc : (D.acc Z).IsConfig ((D.acc Z).config q w))
     (h : ((D.acc Z).rl (Sum.inr none, b)).Admits ((D.acc Z).config q w)) :
@@ -532,7 +548,7 @@ theorem sigma_admits {b : Bool} {q : Fin (D.S.N + 1 + 1) → Fin (D.S.N + 1 + 1)
 /-- A computation of `Acc` from a configuration of `Clean(X, Z)` using only rules of
 `Clean(X, Z)` stays in `Clean(X, Z)` (W25 §5.3: it "operates entirely as" `Clean(X, Z)`). -/
 theorem clean_phase {w : Fin 2 → FreeGroup (CleanLetter X Z)} {h : List ((X ⊕ Z) × Bool)}
-    {W : Word (Fin (D.S.N + 1 + 1) ⊕ QS) ((X ⊕ Z) ⊕ AS)}
+    {W : Word (Fin (D.S.N + 1 + 1) ⊕ Option QS) ((X ⊕ Z) ⊕ AS)}
     (c : (D.acc Z).Comp ((D.cleanBlock Z).liftConfig id w) (liftHist Sum.inl h) W)
     (hc : (clean X Z).IsConfig ((clean X Z).config id w)) :
     ∃ w', W = (D.cleanBlock Z).liftConfig id w' ∧

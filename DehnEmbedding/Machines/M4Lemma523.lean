@@ -20,20 +20,17 @@ The Lean statement (`DehnEmbedding.M1Data.lemma_5_23`) says more: the step histo
 `UV`-sector has a letter of the left historical copy of `Φ⁺_j` (the third conclusion of Lemmas 5.13
 and 5.14), so the word is not `σ(j, j + 1)`-admissible, and the next rule is `σ(j - 1, j)⁻¹`.
 
-The positions of `DehnEmbedding.M1Data.posQ` need a state letter at a *separating* part (a copy of
-one of the parts `Q'_0, …, Q'_m` of `M₁`): in the formalization of `M₁` (item 21) the phases `2` and
-`3` share their letters elsewhere. The lemma has this as a hypothesis; it holds for the subwords
-`(P'_iR'_i)^{±1}` and `P'_i(P'_i)⁻¹` with `i ≤ m` (`lemma_5_23_P'`) and for every word with the
-standard base. Without it the statement fails: `lemma_5_23_sep_needed` gives, for every `i`, a
-`σ(23)`-admissible word with base `P''_iR''_i` to which `σ(34)` applies, a step history `(34)`.
+The phase of a word is read from any of its state letters (`DehnEmbedding.M1Data.posAt`): as in
+W25 §5.4, every part of `M₁` has disjoint sets of letters for its three phases, and so every part of
+`M₄` has disjoint sets of letters for its five steps (`notes/STATEMENT.md`, items 21 and 53). In
+particular a word admits at most one of the rules `σ(j, j + 1)` (`sig4_admits_eq`).
 
 ## Main results
 
 * `DehnEmbedding.M1Data.uv_M2bar_left`: the third conclusion of Lemmas 5.13 and 5.14 on the bases of
   Lemma 5.16(a), in `M̄₂`.
 * `DehnEmbedding.M1Data.lemma_5_23`: W25 Lemma 5.23.
-* `DehnEmbedding.M1Data.lemma_5_23_P'`: the case of the subwords at the parts `P'_i`, `i ≤ m`.
-* `DehnEmbedding.M1Data.lemma_5_23_sep_needed`: the separating part is needed in this model.
+* `DehnEmbedding.M1Data.lemma_5_23_P'`: the case of the subwords `(P'_iR'_i)^{±1}`, `P'_i(P'_i)⁻¹`.
 -/
 
 namespace DehnEmbedding
@@ -443,13 +440,21 @@ theorem not_admits_sig4 {m : ℕ} {W W' : Word (E.Q4 m) E.A2b} {h : List (E.R4 m
 
 /-! ### Lemma 5.23 -/
 
+omit [Finite RM] [Finite RS] [DecidableEq X] [DecidableEq Z] [DecidableEq AM] [DecidableEq AS]
+  [DecidableEq RM] [DecidableEq RS] in
+/-- Every word has a state letter at which its position can be read. -/
+theorem exists_sepAt {m : ℕ} (W : Word (E.Q4 m) E.A2b) : ∃ k, E.SepAt W k :=
+  ⟨0, Nat.succ_pos _⟩
+
 omit [DecidableEq AM] [DecidableEq AS] in
-theorem exists_sepAt {m : ℕ} {W : Word (E.Q4 m) E.A2b}
-    (h : ∃ x ∈ (E.M4m m).base W, E.IsSepPart x.1) : ∃ k, E.SepAt W k := by
-  obtain ⟨x, hx, hs⟩ := h
-  simp only [Hardware.base, List.mem_ofFn] at hx
-  obtain ⟨k, rfl⟩ := hx
-  exact ⟨k, k.2, hs⟩
+/-- A word admits at most one of the transition rules `σ(j, j + 1)`, `1 ≤ j ≤ 4`: their letters
+have different positions in every part. -/
+theorem sig4_admits_eq {m : ℕ} {W : Word (E.Q4 m) E.A2b} {j j' : ℕ} (hj1 : 1 ≤ j) (hj4 : j ≤ 4)
+    (hj1' : 1 ≤ j') (hj4' : j' ≤ 4) (hA : ((E.M4m m).rl (E.sig4 j, true)).Admits W)
+    (hA' : ((E.M4m m).rl (E.sig4 j', true)).Admits W) : j = j' := by
+  obtain ⟨k, hk⟩ := E.exists_sepAt W
+  rw [← (E.srcPos_sig_true (m := m) hj1 hj4).1, ← (E.srcPos_sig_true (m := m) hj1' hj4').1,
+    ← E.posAt_of_admits hA hk, ← E.posAt_of_admits hA' hk]
 
 omit [DecidableEq AM] [DecidableEq AS] in
 theorem exists_uv {m : ℕ} {W : Word (E.Q4 m) E.A2b} {i : Fin (E.s + 1)}
@@ -468,13 +473,12 @@ theorem exists_uv {m : ℕ} {W : Word (E.Q4 m) E.A2b} {i : Fin (E.s + 1)}
 theorem step_523 {m : ℕ} {W W' : Word (E.Q4 m) E.A2b} {H : List (E.R4 m × Bool)}
     (C : (E.M4m m).ReducedComp W H W') {j : ℕ} (hj1 : 1 ≤ j) (hj3 : j ≤ 3)
     (hA : ((E.M4m m).rl (E.sig4 j, true)).Admits W) (hH : H.head? ≠ some (E.sig4 j, true))
-    (i : Fin (E.s + 1)) (hB : E.HasUVa i ((E.M4m m).base W))
-    (hsep : ∃ x ∈ (E.M4m m).base W, E.IsSepPart x.1) :
+    (i : Fin (E.s + 1)) (hB : E.HasUVa i ((E.M4m m).base W)) :
     (∀ ρ ∈ H, E.InPh4 j ρ) ∨ ∃ j' h H' W₁, j = j' + 1 ∧ 1 ≤ j' ∧ (∀ ρ ∈ h, E.InPh4 j ρ) ∧
       H = h ++ (E.sig4 j', false) :: H' ∧ (E.M4m m).ReducedComp W₁ H' W' ∧
       ((E.M4m m).rl (E.sig4 j', true)).Admits W₁ ∧ H'.head? ≠ some (E.sig4 j', true) ∧
       (E.M4m m).base W₁ = (E.M4m m).base W := by
-  obtain ⟨k₀, hk⟩ := E.exists_sepAt hsep
+  obtain ⟨k₀, hk⟩ := E.exists_sepAt W
   obtain ⟨i₀, hi, hB'⟩ := E.exists_uv hB
   have hpos : E.posAt W k₀ = j :=
     (E.posAt_of_admits hA hk).trans (E.srcPos_sig_true hj1 (by omega)).1
@@ -520,19 +524,16 @@ theorem step_523 {m : ℕ} {W W' : Word (E.Q4 m) E.A2b} {H : List (E.R4 m × Boo
 /-- **Lemma 5.23** of W25 (for `M₄`, item 50). Let `C : W₀ → ⋯ → W_t` be a reduced computation of
 `M₄` with history `H` and `j ∈ {1, 2, 3}` such that `W₀` is `σ(j, j + 1)`-admissible, the first rule
 of `H` is not `σ(j, j + 1)`, and the base `B` contains a subword `(P'_iR'_i)^{±1}`,
-`(P''_iR''_i)^{±1}`, `P'_i(P'_i)⁻¹` or `(R''_i)⁻¹R''_i`. Suppose also that `B` has a letter at a
-separating part (`IsSepPart`: a copy of a part `Q'_0, …, Q'_m` of `M₁`; needed in this formalization,
-see `lemma_5_23_sep_needed`). Then the step history of `C` is a prefix of `(j)(j, j - 1) ⋯ (1)`,
-hence a subword of `(3)(32)(2)(21)(1)` (`stepLetter_of_isDescent`). -/
+`(P''_iR''_i)^{±1}`, `P'_i(P'_i)⁻¹` or `(R''_i)⁻¹R''_i`. Then the step history of `C` is a prefix of
+`(j)(j, j - 1) ⋯ (1)`, hence a subword of `(3)(32)(2)(21)(1)` (`stepLetter_of_isDescent`). -/
 theorem lemma_5_23 {m : ℕ} {W W' : Word (E.Q4 m) E.A2b} {H : List (E.R4 m × Bool)}
     (C : (E.M4m m).ReducedComp W H W') {j : ℕ} (hj1 : 1 ≤ j) (hj3 : j ≤ 3)
     (hA : ((E.M4m m).rl (E.sig4 j, true)).Admits W) (hH : H.head? ≠ some (E.sig4 j, true))
-    (i : Fin (E.s + 1)) (hB : E.HasUVa i ((E.M4m m).base W))
-    (hsep : ∃ x ∈ (E.M4m m).base W, E.IsSepPart x.1) : E.IsDescent j H := by
+    (i : Fin (E.s + 1)) (hB : E.HasUVa i ((E.M4m m).base W)) : E.IsDescent j H := by
   induction j generalizing W H with
   | zero => omega
   | succ n ih =>
-    rcases E.step_523 C hj1 hj3 hA hH i hB hsep with
+    rcases E.step_523 C hj1 hj3 hA hH i hB with
       hall | ⟨j', h, H', W₁, ej, hj', hh, rfl, C', hA', hH', eB⟩
     · cases n with
       | zero => exact hall
@@ -542,10 +543,9 @@ theorem lemma_5_23 {m : ℕ} {W W' : Word (E.Q4 m) E.A2b} {H : List (E.R4 m × B
       cases j' with
       | zero => omega
       | succ n =>
-        exact Or.inr ⟨h, H', hh, rfl, ih C' (by omega) (by omega) hA' hH' (eB ▸ hB)
-          (eB ▸ hsep)⟩
+        exact Or.inr ⟨h, H', hh, rfl, ih C' (by omega) (by omega) hA' hH' (eB ▸ hB)⟩
 
-/-! ### Separating parts -/
+/-! ### The parts of the subwords of Lemma 5.23 -/
 
 omit [Finite RM] [Finite RS] [DecidableEq X] [DecidableEq Z] [DecidableEq AM] [DecidableEq AS]
   [DecidableEq RM] [DecidableEq RS] in
@@ -583,53 +583,21 @@ theorem oldPart_bR'' (i : Fin (E.s + 1)) : (E.oldPart (E.bR'' i) : ℕ) = E.n + 
   rw [HistData.oldF_pr]
   rfl
 
-omit [Finite RM] [Finite RS] [DecidableEq X] [DecidableEq Z] [DecidableEq AM] [DecidableEq AS]
-  [DecidableEq RM] [DecidableEq RS] in
-theorem isSepPart_bP' {i : Fin (E.s + 1)} (hi : (i : ℕ) ≤ E.m) : E.IsSepPart (E.bP' i) := by
-  unfold IsSepPart IsSep1; rw [oldPart_bP']; omega
-
-omit [Finite RM] [Finite RS] [DecidableEq X] [DecidableEq Z] [DecidableEq AM] [DecidableEq AS]
-  [DecidableEq RM] [DecidableEq RS] in
-theorem isSepPart_bR' {i : Fin (E.s + 1)} (hi : (i : ℕ) ≤ E.m) : E.IsSepPart (E.bR' i) := by
-  unfold IsSepPart IsSep1; rw [oldPart_bR']; omega
-
-/-- **Lemma 5.23** for the subwords `(P'_iR'_i)^{±1}` and `P'_i(P'_i)⁻¹` with `i ≤ m` (the copies of
-parts of the block of `Acc`), where no further hypothesis is needed. -/
+/-- **Lemma 5.23** for the subwords `(P'_iR'_i)^{±1}` and `P'_i(P'_i)⁻¹`. -/
 theorem lemma_5_23_P' {m : ℕ} {W W' : Word (E.Q4 m) E.A2b} {H : List (E.R4 m × Bool)}
     (C : (E.M4m m).ReducedComp W H W') {j : ℕ} (hj1 : 1 ≤ j) (hj3 : j ≤ 3)
     (hA : ((E.M4m m).rl (E.sig4 j, true)).Admits W) (hH : H.head? ≠ some (E.sig4 j, true))
-    (i : Fin (E.s + 1)) (him : (i : ℕ) ≤ E.m)
+    (i : Fin (E.s + 1))
     (hB : [(E.bP' i, true), (E.bR' i, true)] <:+: (E.M4m m).base W ∨
       [(E.bR' i, false), (E.bP' i, false)] <:+: (E.M4m m).base W ∨
       [(E.bP' i, true), (E.bP' i, false)] <:+: (E.M4m m).base W) : E.IsDescent j H := by
-  refine E.lemma_5_23 C hj1 hj3 hA hH i ?_ ?_
-  · rcases hB with hB | hB | hB
-    · exact ⟨_, List.mem_append_left _ List.mem_cons_self, hB⟩
-    · exact ⟨_, List.mem_append_left _ (List.mem_cons_of_mem _ List.mem_cons_self), hB⟩
-    · exact ⟨_, List.mem_append_right _ List.mem_cons_self, hB⟩
-  · rcases hB with hB | hB | hB
-    · exact ⟨(E.bP' i, true), hB.subset List.mem_cons_self, E.isSepPart_bP' him⟩
-    · exact ⟨(E.bP' i, false), hB.subset (List.mem_cons_of_mem _ List.mem_cons_self),
-        E.isSepPart_bP' him⟩
-    · exact ⟨(E.bP' i, true), hB.subset List.mem_cons_self, E.isSepPart_bP' him⟩
+  refine E.lemma_5_23 C hj1 hj3 hA hH i ?_
+  rcases hB with hB | hB | hB
+  · exact ⟨_, List.mem_append_left _ List.mem_cons_self, hB⟩
+  · exact ⟨_, List.mem_append_left _ (List.mem_cons_of_mem _ List.mem_cons_self), hB⟩
+  · exact ⟨_, List.mem_append_right _ List.mem_cons_self, hB⟩
 
-/-! ### The separating part is needed -/
-
-omit [Finite RM] [Finite RS] [DecidableEq X] [DecidableEq Z] [DecidableEq AM] [DecidableEq AS]
-  [DecidableEq RM] [DecidableEq RS] in
-/-- Outside the block of `Acc` (beyond `Q'_m`), `σ(23)` reads the end letter of `M₁`
-(`notes/STATEMENT.md`, item 21: one letter for `M₁(2)` and `M₁(3)` there). -/
-theorem M1_s23_src_eq_stop {y : Fin (E.M1.N + 1)} (hy : E.n + E.m < (y : ℕ)) :
-    (E.M1.rule E.s23).src y = E.M1.stop y := by
-  have h3 := E.one_le_n
-  have hk : ¬ (E.b2.k ≤ (y : ℕ) ∧ (y : ℕ) ≤ E.b2.k + (E.D.acc Z).N) := by
-    rw [b2_k]
-    show ¬ (E.n - 1 ≤ (y : ℕ) ∧ (y : ℕ) ≤ E.n - 1 + (E.D.S.N + 1))
-    have : E.m = E.D.S.N := rfl
-    omega
-  show E.b2.liftQ _ y = E.b2.liftQ _ y
-  unfold Block.liftQ
-  rw [dite_eq_right hk, dite_eq_right hk]
+/-! ### Letters of lifted words -/
 
 omit [Finite RM] [Finite RS] [DecidableEq X] [DecidableEq Z] [DecidableEq AM] [DecidableEq AS]
   [DecidableEq RM] [DecidableEq RS] in
@@ -642,97 +610,6 @@ omit [Finite RM] [Finite RS] [DecidableEq X] [DecidableEq Z] [DecidableEq AM] [D
 theorem hd2_liftQ_congr {f g : Fin (E.M2.N + 1) → E.Q1 ⊕ E.hd.RQ} {x : Fin (E.Nb + 1)}
     (h : f (E.hd2.oldF x) = g (E.hd2.oldF x)) : E.hd2.liftQ f x = E.hd2.liftQ g x := by
   simp only [HistData.liftQ, h]
-
-omit [DecidableEq AM] [DecidableEq AS] in
-/-- At a copy of a part of `M₁` beyond `Q'_m`, `σ(23)` and `σ(34)` read the same letter. -/
-theorem src_sig4_two_eq_three {m : ℕ} {x : Fin (E.Nb + 1)}
-    (hx : E.n + E.m < (E.oldPart x : ℕ)) :
-    ((E.M4m m).rule (E.sig4 2)).src x = ((E.M4m m).rule (E.sig4 3)).src x := by
-  show (E.b43 m).liftQ ((E.b31 m).liftQ (E.hd2.liftQ (E.hd.liftQ (E.M1.rule E.s23).src))) x =
-    (E.b43 m).liftQ (E.σ34 m).src x
-  erw [E.b43_liftQ m _ x, E.b31_liftQ m _ x, E.b43_liftQ m _ x]
-  show Sum.inl (Sum.inl (E.hd2.liftQ (E.hd.liftQ (E.M1.rule E.s23).src) x)) =
-    Sum.inl (Sum.inl (E.hd2.liftQ (E.hd.liftQ E.M1.stop) x))
-  have h1 : E.hd.liftQ (E.M1.rule E.s23).src (E.hd2.oldF x) =
-      E.hd.liftQ E.M1.stop (E.hd2.oldF x) :=
-    E.hd_liftQ_congr (E.M1_s23_src_eq_stop hx)
-  rw [E.hd2_liftQ_congr h1]
-
-omit [DecidableEq AM] [DecidableEq AS] in
-/-- **The separating part is needed** for Lemma 5.23 in this formalization (`notes/STATEMENT.md`,
-item 53). For every `i`, the word `W` of `M₄` with base `P''_iR''_i`, the letters of `σ(23)` and
-an empty tape word is `σ(23)`-admissible, and `σ(34)` applies to it: the reduced computation
-`W → W · σ(34)` satisfies the hypotheses of Lemma 5.23 as printed (`j = 2`), but its step history
-`(34)` is not a subword of `(3)(32)(2)(21)(1)`. In the paper the phases have disjoint letter sets
-in every part, and `W` is not `σ(34)`-admissible. -/
-theorem lemma_5_23_sep_needed (m : ℕ) (i : Fin (E.s + 1)) :
-    ∃ W : Word (E.Q4 m) E.A2b,
-      (E.M4m m).ReducedComp W [(E.sig4 3, true)] (((E.M4m m).rl (E.sig4 3, true)).apply W) ∧
-      ((E.M4m m).rl (E.sig4 2, true)).Admits W ∧
-      ([(E.sig4 3, true)] : List (E.R4 m × Bool)).head? ≠ some (E.sig4 2, true) ∧
-      (E.M4m m).base W = [(E.bP'' i, true), (E.bR'' i, true)] ∧
-      ¬ E.StepLetter ((E.sig4 3, true) : E.R4 m × Bool) := by
-  have hnr := E.n_le_q''ℓ i
-  have hlt := E.q''ℓ_lt i
-  have hsucc : E.bP'' i + 1 = E.bR'' i := by
-    show E.hd2.pr ⟨E.q''ℓ i, hnr⟩ + 1 = E.hd2.pl (E.q''r i)
-    rw [← E.q''ℓ_add_one i]
-    exact E.hd2.pr_add_one hnr hlt
-  have hval : (E.bP'' i : ℕ) < E.Nb := by
-    have hNH : E.hd2.NH = E.M2.N + E.M2.N + 1 - E.hd2.k := rfl
-    have hk := E.hd2.k_le
-    show (E.hd2.pr ⟨E.q''ℓ i, hnr⟩ : ℕ) < E.hd2.NH
-    simp only [HistData.pr, Hist.nr]
-    omega
-  have hc : (E.M4m m).IsConfig ((E.M4m m).config ((E.M4m m).rule (E.sig4 2)).src fun _ => 1) :=
-    ((E.M4m m).isConfig_config_iff _ _).2
-      ⟨fun x => ((E.M4m m).rule (E.sig4 2)).part_src x, fun _ => one_mem _⟩
-  have hAc : ((E.M4m m).rl (E.sig4 2, true)).Admits
-      ((E.M4m m).config ((E.M4m m).rule (E.sig4 2)).src fun _ => 1) :=
-    (admits_config_iff' hc).2 ⟨rfl, fun _ => one_mem _⟩
-  have hj : (E.bP'' i : ℕ) + 1 ≤
-      ((E.M4m m).config ((E.M4m m).rule (E.sig4 2)).src fun _ => 1).s := hval
-  have hA := admits_sub hAc (E.bP'' i) 1 hj
-  have hB : (E.M4m m).base (subword ((E.M4m m).config ((E.M4m m).rule (E.sig4 2)).src
-      fun _ => 1) (E.bP'' i) 1 hj) = [(E.bP'' i, true), (E.bR'' i, true)] := by
-    have := base_sub_config (H := (E.M4m m).toHardware) (q := ((E.M4m m).rule (E.sig4 2)).src)
-      (w := fun _ => 1) (fun x => ((E.M4m m).rule (E.sig4 2)).part_src x) ⟨E.bP'' i, hval⟩
-    refine this.trans ?_
-    rw [← hsucc]
-    rfl
-  have hs : E.s = E.n + E.m := rfl
-  have hA34 : ((E.M4m m).rl (E.sig4 3, true)).Admits (subword ((E.M4m m).config
-      ((E.M4m m).rule (E.sig4 2)).src fun _ => 1) (E.bP'' i) 1 hj) := by
-    refine ⟨hA.1, fun k => ?_, fun k => ?_⟩
-    · have hk := hA.2.1 k
-      have hmem : ((E.M4m m).part ((subword ((E.M4m m).config ((E.M4m m).rule (E.sig4 2)).src
-          fun _ => 1) (E.bP'' i) 1 hj).l k).1,
-          ((subword ((E.M4m m).config ((E.M4m m).rule (E.sig4 2)).src
-          fun _ => 1) (E.bP'' i) 1 hj).l k).2) ∈ (E.M4m m).base (subword ((E.M4m m).config
-          ((E.M4m m).rule (E.sig4 2)).src fun _ => 1) (E.bP'' i) 1 hj) := by
-        simp only [Hardware.base, List.mem_ofFn]
-        exact ⟨k, rfl⟩
-      rw [hB] at hmem
-      have hx : E.n + E.m < (E.oldPart ((E.M4m m).part ((subword ((E.M4m m).config
-          ((E.M4m m).rule (E.sig4 2)).src fun _ => 1) (E.bP'' i) 1 hj).l k).1) : ℕ) := by
-        rcases List.mem_cons.1 hmem with e | e
-        · have e1 := congrArg Prod.fst e
-          dsimp only at e1
-          rw [e1, oldPart_bP'']; omega
-        · rcases List.mem_cons.1 e with e | e
-          · have e1 := congrArg Prod.fst e
-            dsimp only at e1
-            rw [e1, oldPart_bR'']; omega
-          · exact absurd e List.not_mem_nil
-      exact hk.trans (E.src_sig4_two_eq_three hx)
-    · show (1 : FreeGroup E.A2b) ∈ wordsOver _
-      exact one_mem _
-  refine ⟨_, ⟨.cons hA34 (.nil hA34.admissible_apply), by simp [FreeGroup.IsReduced]⟩, hA,
-    ?_, hB, ?_⟩
-  · intro e
-    simp only [List.head?_cons, Option.some.injEq] at e
-    cases e
-  · rintro (⟨r, e, -⟩ | ⟨r, e, -⟩ | ⟨r, e, -⟩ | e | e) <;> cases e
 
 end L523
 

@@ -749,12 +749,12 @@ def b31 (m : ℕ) : Block E.M2bar.toHardware (E.H3 m) where
   le_N := (zero_add _).le
   fQ := Sum.inl
   fA := id
-  out j := Sum.inl (E.M2bar.start j)
+  outOf _ j := Sum.inl (E.M2bar.start j)
   fQ_injective := Sum.inl_injective
   fA_injective := Function.injective_id
   part_fQ _ := (zero_add _).symm
   sec_fA _ := (zero_add _).symm
-  part_out := E.M2bar.part_start
+  part_outOf _ _ := E.M2bar.part_start
   not_cyclic := rfl
 
 /-- `M₃(4)` in `M₃` (on the whole standard base). -/
@@ -763,12 +763,12 @@ def b34 (m : ℕ) : Block (E.M34 m).toHardware (E.H3 m) where
   le_N := (zero_add _).le
   fQ := Sum.inr
   fA := id
-  out j := Sum.inr (j, 0)
+  outOf _ j := Sum.inr (j, 0)
   fQ_injective := Sum.inr_injective
   fA_injective := Function.injective_id
   part_fQ _ := (zero_add _).symm
   sec_fA _ := (zero_add _).symm
-  part_out _ := rfl
+  part_outOf _ _ _ := rfl
   not_cyclic := rfl
 
 /-- The right historical letters of `M₂` (of every historical sector). -/

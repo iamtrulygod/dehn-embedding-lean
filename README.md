@@ -31,7 +31,9 @@ blocks and submachines of submachines, two submachines joined by a transition ru
 into phases, padded histories); the machine `M₁`, its submachines `M₁(1)`, `M₁(2)`, `M₁(3)`, `M₁(23)`, the rule
 `σ(12)`, the configurations `A₁(v)`, `I₂(v)`, and Lemmas 5.6, 5.8 and 5.9 (`M1.lean`). Lemmas 5.6 and 5.8 hold for all
 computations; Lemma 5.9(2) is proved for reduced accepting computations, and its printed form (any accepting
-computation) is shown false for `k ≥ 3`.
+computation) is shown false for `k ≥ 3`. As in the paper, every part of `M₁` has disjoint sets of state letters for
+`M₁(1)`, `M₁(2)` and `M₁(3)`, and every part of `Acc` for its two phases (`notes/STATEMENT.md`, items 18, 21); the
+letters of a lifted submachine outside its block may depend on its phase (`Block.outOf`).
 
 Done (`DehnEmbedding/Machines/`), Section 5.5 with proofs: historical sectors in general
 (`Historical.lean`: a machine with some parts doubled and a historical sector between the two copies, the lifted rules,
@@ -56,8 +58,8 @@ counterexample (see `notes/STATEMENT.md`, item 33).
 Done (`DehnEmbedding/Machines/M4.lean`, `M4Lemma521.lean`, `M4Lemma522.lean`, `M4Steps.lean`, `M4Lemma523.lean`,
 `M4Lemma524.lean`), Section 5.8: the machine `M₄(5)`, the rule `σ(45)`, the machine `M₄`, `I₄(w, H)`, the computations
 of `M₄(5)` that erase `A₃(H)`, Lemma 5.21 (the proof of Lemma 5.19 in the last phase of the primitive machines),
-Lemma 5.22 (with the normalization of Lemma 5.15), Lemma 5.23 (with a state letter at a separating part in the base;
-needed because the model of `M₁` merges the letters of two phases on some parts, which the paper keeps disjoint; items 21, 53), Lemma 5.24(1), and Lemma 5.24(2) (with a path argument the
+Lemma 5.22 (with the normalization of Lemma 5.15), Lemma 5.23 (with the hypotheses as printed; items 50, 53),
+Lemma 5.24(1), and Lemma 5.24(2) (with a path argument the
 paper omits, item 54; the printed converse is false, item 55).
 
 Done (`DehnEmbedding/Machines/M4bar.lean`), Section 5.9 in part: the cyclic machine `M̄₄` (the part `t` and `M₄` as a

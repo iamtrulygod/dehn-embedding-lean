@@ -68,7 +68,7 @@ def b4b (m : ℕ) : Block (E.H44 m) (E.H4b m) where
   le_N := (Nat.add_comm 1 _).le
   fQ := Sum.inr
   fA := id
-  out := Fin.cases (Sum.inl ()) fun i => Sum.inr (Sum.inl (Sum.inl (E.M2bar.start i)))
+  outOf _ := Fin.cases (Sum.inl ()) fun i => Sum.inr (Sum.inl (Sum.inl (E.M2bar.start i)))
   fQ_injective := Sum.inr_injective
   fA_injective := Function.injective_id
   part_fQ q := by
@@ -77,7 +77,7 @@ def b4b (m : ℕ) : Block (E.H44 m) (E.H4b m) where
   sec_fA a := by
     show ((E.M2bar.sec a).succ : ℕ) = 1 + _
     rw [Fin.val_succ, Nat.add_comm]
-  part_out j := by
+  part_outOf _ _ j := by
     refine Fin.cases rfl (fun i => ?_) j
     show ((E.H44 m).part (Sum.inl (Sum.inl (E.M2bar.start i)))).succ = i.succ
     exact congrArg Fin.succ (E.M2bar.part_start i)

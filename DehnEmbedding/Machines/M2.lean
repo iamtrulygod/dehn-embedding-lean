@@ -263,12 +263,13 @@ theorem lemma_5_11_b {W W' : Word (E.Q1 ⊕ E.hd.RQ) (E.A1 ⊕ E.hd.HL)} {H : Li
 
 /-! ### Phases of computations of `M₁` -/
 
-/-- The phase of a state letter of `M₁` in the part `Q'₀` (part `n`): `1` for the letters of
-`Move` (or of the first phase), `2` for those of `Clean(Y, Z)`, `3` for those of `S`. -/
+/-- The phase of a state letter of `M₁`: `1` for the letters of `M₁(1)`, `2` for those of `M₁(2)`,
+`3` for those of `M₁(3)` (W25 §5.4: each part has disjoint sets of letters for the three
+submachines). -/
 def ph : E.Q1 → ℕ
   | .inl _ => 1
   | .inr (.inl y) => if y.isLeft then 2 else 3
-  | .inr (.inr _) => 0
+  | .inr (.inr y) => if y.isLeft then 2 else 3
 
 /-- The part `Q'₀` (part `n`) of `M₁`. -/
 def pn : Fin (E.M1.N + 1) := ⟨E.n, by m2_omega⟩
@@ -295,7 +296,7 @@ theorem b1_liftQ_pn (q : Fin (E.Mv.N + 1) → QM) :
   rw [this, Block.liftQ_toPart]
   rfl
 
-theorem b2_liftQ_pn (q : Fin ((E.D.acc Z).N + 1) → Fin (E.m + 1 + 1) ⊕ QS) :
+theorem b2_liftQ_pn (q : Fin ((E.D.acc Z).N + 1) → Fin (E.m + 1 + 1) ⊕ Option QS) :
     E.b2.liftQ q E.pn = .inr (.inl (q 1)) := by
   have h1 : ((1 : Fin ((E.D.acc Z).N + 1)) : ℕ) = 1 :=
     val_one_of_le (by show 1 ≤ E.D.S.N + 1; omega)

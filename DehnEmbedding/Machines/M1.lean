@@ -30,10 +30,40 @@ The tape alphabets are those of `Move` in `Q₀ ⋯ Q_{n-1} Q'₀`, those of `Ac
 
 ## State letters
 
-Each part of `M₁` has the letters of the submachines placed on it, and one letter for each phase
-whose block does not contain the part. The letters of `Clean(Y, Z)` and `S` outside their blocks
-are those of `Acc` (`Acc` uses one letter of `P` for both, see `notes/STATEMENT.md`), so a part
-outside both blocks has two letters, not three.
+As W25 §5.4 says, every part of `M₁` has three pairwise disjoint sets of letters, one for each of
+`M₁(1)`, `M₁(2)` and `M₁(3)`:
+
+* `M₁(1)`: the letters of `Move` on its block `Q₀ ⋯ Q_{n-1} Q'₀`, and one letter `inl (inr j)` in
+  each other part `j`;
+* `M₁(2)`: the letters of `Clean(Y, Z)` in `Acc` on the block `Q_{n-1} Q'₀ ⋯ Q'_m` of `Acc` (the
+  letters `inr (inl (inl i))`), and one letter `inr (inr (inl j))` in each other part `j`;
+* `M₁(3)`: the letters of the phase of `S` in `Acc` on the block of `Acc` (`inr (inl (inr _))`; on
+  `Q_{n-1}`, playing `P`, the letter `inr (inl (inr none))`), and one letter `inr (inr (inr j))` in
+  each other part `j`.
+
+So the letter of any part of a configuration tells the phase (`DehnEmbedding.M1Data.ph`, defined in
+`M2.lean`).
+
+## Design note
+
+Two constructions give the disjoint letter sets: (a) letters outside a block that depend on the
+phase, or (b) three blocks `Move`, `Clean(Y, Z)`, `S`, with `M₁(23)` identified with `Acc`
+afterwards. This file uses (a). A block has, outside its parts, the letters `outOf q j`
+(`DehnEmbedding.Block.outOf`), a function of the letters `q` on the block. For `Move` and for the
+blocks of `Clean(Y, Z)` and `S` inside `Acc` it is constant. For `Acc`
+(`DehnEmbedding.M1Data.b2`) it reads the letter at `P`, the reference part: the letter of
+`Clean(Y, Z)` gives the letters of `M₁(2)` outside the block, the letter of the phase of `S`
+(`Accept.lean`) those of `M₁(3)`. So the lift of `σ(23)`, the rule `σ` of `Acc`, also switches the
+letters outside the block. `outOf` takes all the letters of the block, not only the one at the
+reference part, so that a block of a block is a block (`DehnEmbedding.Block.trans`) with no
+compatibility condition.
+
+Reasons for (a): `M₁` stays the composition of `Move` and `Acc`, `Acc` stays a submachine of
+`M₁` (`isSubmachine_M1_23`), and `M₁(2)`, `M₁(3)` stay blocks of blocks, so Lemma 5.5 and the
+results on `Acc` apply as before; the positive rules of `M₁` keep their names. The transfer of
+computations between a submachine and the machine (`IsSubmachine.comp_lift`, `comp_of_lift`) never
+used that the letters outside a block are fixed. With (b), the computations of `M₁(23)` would have
+to be identified with those of `Acc` by a second transfer.
 
 ## Main results
 
@@ -95,10 +125,10 @@ abbrev Out1 := {j : Fin (E.N1 + 1) // E.n < (j : ℕ)}
 abbrev Out2 := {j : Fin (E.N1 + 1) // (j : ℕ) + 1 < E.n ∨ E.n + E.m < (j : ℕ)}
 
 /-- The state letters of `M₁`: `inl (inl q)` the letters of `Move`, `inl (inr j)` the letter of the
-first phase in a part `j` outside the block of `Move`, `inr (inl q)` the letters of `Acc`, and
-`inr (inr j)` the letter of the second and third phases in a part `j` outside the block of
-`Acc`. -/
-abbrev Q1 := (QM ⊕ E.Out1) ⊕ ((Fin (E.m + 1 + 1) ⊕ QS) ⊕ E.Out2)
+first phase in a part `j` outside the block of `Move`, `inr (inl q)` the letters of `Acc` (both of
+its phases), and `inr (inr (inl j))`, `inr (inr (inr j))` the letters of the second and of the third
+phase in a part `j` outside the block of `Acc`. -/
+abbrev Q1 := (QM ⊕ E.Out1) ⊕ ((Fin (E.m + 1 + 1) ⊕ Option QS) ⊕ (E.Out2 ⊕ E.Out2))
 
 /-- The tape letters of `M₁`: `inl a` the letters of `Move` outside its last sector, and `inr x` the
 letters of `Acc`; the last sector `Y ∪ Z` of `Move` is the input sector `Y ∪ Z` of `Acc`. -/
@@ -165,7 +195,8 @@ def part1 : E.Q1 → Fin (E.N1 + 1)
   | .inl (.inr j) => j.1
   | .inr (.inl q) => ⟨E.n - 1 + ((E.D.acc Z).part q : ℕ),
       by have := ((E.D.acc Z).part q).isLt; m1_omega⟩
-  | .inr (.inr j) => j.1
+  | .inr (.inr (.inl j)) => j.1
+  | .inr (.inr (.inr j)) => j.1
 
 /-- The sectors of the tape letters of `M₁`: sector `i` is the `Q_{i-1}Q_i`-sector of the standard
 base (with the numbering of parts above). -/
@@ -229,7 +260,7 @@ def b1 : Block E.Mv.toHardware E.H1 where
   le_N := by show 0 + E.Mv.N ≤ E.N1; m1_omega
   fQ q := .inl (.inl q)
   fA := E.fA1
-  out j := if h : E.n < (j : ℕ) then .inl (.inr ⟨j, h⟩)
+  outOf _ j := if h : E.n < (j : ℕ) then .inl (.inr ⟨j, h⟩)
     else .inl (.inl (E.Mv.start ⟨j, by m1_omega⟩))
   fQ_injective := Sum.inl_injective.comp Sum.inl_injective
   fA_injective := E.fA1_injective
@@ -237,7 +268,7 @@ def b1 : Block E.Mv.toHardware E.H1 where
   sec_fA a := by
     show (E.sec1 (E.fA1 a) : ℕ) = 0 + E.Mv.sec a
     rw [E.sec1_fA1]; omega
-  part_out j := by
+  part_outOf _ _ j := by
     split_ifs with h
     · rfl
     · ext
@@ -245,20 +276,24 @@ def b1 : Block E.Mv.toHardware E.H1 where
       rw [E.Mv.part_start]
   not_cyclic := E.Mv.not_cyclic
 
-/-- `M₁(23)`: `Acc` on the parts `Q_{n-1} Q'₀ ⋯ Q'_m` (W25 §5.4), `Q_{n-1}` playing `P`. -/
+/-- `M₁(23)`: `Acc` on the parts `Q_{n-1} Q'₀ ⋯ Q'_m` (W25 §5.4), `Q_{n-1}` playing `P`. Outside the
+block the letter of a part is that of `M₁(2)` or of `M₁(3)`, as the letter of `Acc` at `P` is the
+letter of `Clean(Y, Z)` or the letter of the phase of `S`. -/
 def b2 : Block (E.D.acc Z).toHardware E.H1 where
   k := E.n - 1
   le_N := by show E.n - 1 + (E.D.S.N + 1) ≤ E.N1; m1_omega
   fQ q := .inr (.inl q)
   fA := .inr
-  out j := if h : (j : ℕ) + 1 < E.n ∨ E.n + E.m < (j : ℕ) then .inr (.inr ⟨j, h⟩)
+  outOf q j := if h : (j : ℕ) + 1 < E.n ∨ E.n + E.m < (j : ℕ) then
+      (if (q 0).isLeft then .inr (.inr (.inl ⟨j, h⟩)) else .inr (.inr (.inr ⟨j, h⟩)))
     else .inr (.inl ((E.D.acc Z).start ⟨j - (E.n - 1), by m1_omega⟩))
   fQ_injective := Sum.inr_injective.comp Sum.inl_injective
   fA_injective := Sum.inr_injective
   part_fQ _ := rfl
   sec_fA _ := rfl
-  part_out j := by
+  part_outOf _ _ j := by
     split_ifs with h
+    · rfl
     · rfl
     · ext
       show E.n - 1 + (j - (E.n - 1)) = (j : ℕ)
@@ -277,7 +312,7 @@ theorem b1_liftQ_isLeft (q : Fin (E.n + 1) → QM) (j : Fin (E.N1 + 1)) :
   · show (dite _ _ _ : E.Q1).isLeft = true
     split_ifs <;> rfl
 
-theorem b2_liftQ_isLeft (q : Fin ((E.D.acc Z).N + 1) → Fin (E.m + 1 + 1) ⊕ QS)
+theorem b2_liftQ_isLeft (q : Fin ((E.D.acc Z).N + 1) → Fin (E.m + 1 + 1) ⊕ Option QS)
     (j : Fin (E.N1 + 1)) : (E.b2.liftQ q j).isLeft = false := by
   unfold Block.liftQ
   split_ifs
@@ -542,7 +577,7 @@ theorem eq_A₁_of_admits {q : Fin (E.n + 1) → QM} {w : Fin E.n → FreeGroup 
     omega
 
 /-- A configuration of `M₁(23)` to which `σ(12)⁻¹` applies is `I₂(u)` for some `u` (W25 §5.4). -/
-theorem eq_I₂_of_admits {q : Fin ((E.D.acc Z).N + 1) → Fin (E.m + 1 + 1) ⊕ QS}
+theorem eq_I₂_of_admits {q : Fin ((E.D.acc Z).N + 1) → Fin (E.m + 1 + 1) ⊕ Option QS}
     {w : Fin (E.D.acc Z).N → FreeGroup ((X ⊕ Z) ⊕ AS)}
     (hc : (E.D.acc Z).IsConfig ((E.D.acc Z).config q w))
     (h : E.sigma12⁻¹.Admits (E.b2.liftConfig q w)) :

@@ -15,8 +15,12 @@ Clean(Y, Z) and S"; likewise `M₁`, `M₂`, … in §5.4–§6). A submachine i
 standard base `Q'₀ ⋯ Q'_{N'}` is identified with a subword `Q_k ⋯ Q_{k+N'}` of the standard base
 of `M`: its state letters and tape letters are identified with some letters of the corresponding
 parts and sectors of `M`, and each positive rule of `M'` gives a positive rule of `M` that
-"operates in the analogous way on the subword `Q_k ⋯ Q_{k+N'}` and locks every other sector",
-keeping fixed state letters in the parts outside the subword.
+"operates in the analogous way on the subword `Q_k ⋯ Q_{k+N'}` and locks every other sector".
+In the parts outside the subword the rules have letters of `M` reserved for the submachine. These
+letters may depend on the letters of the block: W25 §5.4 gives every part of `M₁` disjoint sets of
+letters for the phases `M₁(2)` and `M₁(3)` of the submachine `M₁(23)` (identified with `Acc`), so
+the letter of a part outside the block of `Acc` changes with the phase, which is read from the letter
+of a part of the block. A submachine that is not itself composite has one such letter per part.
 
 This file formalizes that notion and its basic property: computations of `M'` in the standard
 base are computations of `M` (`DehnEmbedding.IsSubmachine.comp_lift`), and conversely a
@@ -27,12 +31,13 @@ computation of `M'` (`DehnEmbedding.IsSubmachine.comp_of_lift`).
 
 * `DehnEmbedding.Block H' H`: an identification of the hardware `H'` with the parts
   `Q_k, …, Q_{k+N'}` of `H`: injections `fQ` of state letters and `fA` of tape letters respecting
-  parts and sectors (part `i` of `H'` is part `k + i` of `H`), and a state letter `out j` for each
-  part `j` of `H` (used outside the block). `H'` is not cyclic.
+  parts and sectors (part `i` of `H'` is part `k + i` of `H`), and a state letter `outOf q j` of
+  each part `j` of `H`, used outside the block when the letters of the block are `q`. `H'` is not
+  cyclic.
 * `Block.liftRule θ`: the rule of `H` operating as `θ` on the block and locking every other sector
-  (domain `fA(Y(θ))`), with the letters `out j` outside the block.
+  (domain `fA(Y(θ))`), with the letters `outOf Q(θ)`, `outOf Q'(θ)` outside the block.
 * `Block.liftConfig q w`: the configuration of `H` with the configuration `q, w` of `H'` on the
-  block, the letters `out j` outside it, and all other sectors empty.
+  block, the letters `outOf q j` outside it, and all other sectors empty.
 * `DehnEmbedding.IsSubmachine M' M b fR`: the positive rule `fR r` of `M` is `b.liftRule` of the
   rule `r` of `M'`, and `fR` is injective.
 -/
@@ -49,7 +54,9 @@ variable {Q' : Type u₁} {A' : Type u₂} {Q : Type u₃} {A : Type u₄}
 `Q_k ⋯ Q_{k+N'}` of the hardware `H` (W25 §5.3, "identified with a submachine"): part `i` of `H'`
 is part `k + i` of `H`, the `Q'_{i-1}Q'_i`-sector is the `Q_{k+i-1}Q_{k+i}`-sector; `fQ`, `fA`
 identify the state and tape letters of `H'` with letters of `H` in the corresponding parts and
-sectors; `out j` is a state letter of part `j` of `H`, used for the parts outside the block. -/
+sectors; `outOf q j` is a state letter of part `j` of `H`, used for the parts outside the block
+when the letters of the block are `q` (W25 §5.4: outside its block a submachine has letters of its
+own in every part; for a composite submachine they depend on its phase). -/
 structure Block (H' : Hardware Q' A') (H : Hardware Q A) where
   /-- the offset: part `i` of `H'` is part `k + i` of `H` -/
   k : ℕ
@@ -58,13 +65,13 @@ structure Block (H' : Hardware Q' A') (H : Hardware Q A) where
   fQ : Q' → Q
   /-- the tape letters of `H'` as tape letters of `H` -/
   fA : A' → A
-  /-- a state letter of each part of `H`, kept by the rules of the submachine outside the block -/
-  out : Fin (H.N + 1) → Q
+  /-- the state letter of each part of `H` outside the block, given the letters of the block -/
+  outOf : (Fin (H'.N + 1) → Q') → Fin (H.N + 1) → Q
   fQ_injective : Function.Injective fQ
   fA_injective : Function.Injective fA
   part_fQ : ∀ q, (H.part (fQ q) : ℕ) = k + H'.part q
   sec_fA : ∀ a, (H.sec (fA a) : ℕ) = k + H'.sec a
-  part_out : ∀ j, H.part (out j) = j
+  part_outOf : ∀ q, (∀ i, H'.part (q i) = i) → ∀ j, H.part (outOf q j) = j
   not_cyclic : H'.cyclic = false
 
 namespace Block
@@ -72,9 +79,9 @@ namespace Block
 variable {H' : Hardware Q' A'} {H : Hardware Q A} (b : Block H' H)
 
 /-- The state letters of `H` given by state letters `q i ∈ Q'_i`: `fQ (q i)` in part `k + i`,
-`out j` in the other parts. -/
+`outOf q j` in the other parts. -/
 def liftQ (q : Fin (H'.N + 1) → Q') (j : Fin (H.N + 1)) : Q :=
-  if h : b.k ≤ j ∧ (j : ℕ) ≤ b.k + H'.N then b.fQ (q ⟨j - b.k, by omega⟩) else b.out j
+  if h : b.k ≤ j ∧ (j : ℕ) ≤ b.k + H'.N then b.fQ (q ⟨j - b.k, by omega⟩) else b.outOf q j
 
 /-- Part `k + i` of `H` as an element of `Fin (N + 1)`. -/
 def toPart (i : Fin (H'.N + 1)) : Fin (H.N + 1) := ⟨b.k + i, by have := b.le_N; omega⟩
@@ -90,7 +97,7 @@ theorem liftQ_toPart (q : Fin (H'.N + 1) → Q') (i : Fin (H'.N + 1)) :
   exact congrArg (fun x => b.fQ (q x)) (Fin.ext (by simp [toPart]))
 
 theorem liftQ_of_not {q : Fin (H'.N + 1) → Q'} {j : Fin (H.N + 1)}
-    (h : ¬ (b.k ≤ j ∧ (j : ℕ) ≤ b.k + H'.N)) : b.liftQ q j = b.out j := by
+    (h : ¬ (b.k ≤ j ∧ (j : ℕ) ≤ b.k + H'.N)) : b.liftQ q j = b.outOf q j := by
   rw [liftQ, dite_eq_right h]
 
 theorem part_liftQ {q : Fin (H'.N + 1) → Q'} (hq : ∀ i, H'.part (q i) = i) (j : Fin (H.N + 1)) :
@@ -98,7 +105,7 @@ theorem part_liftQ {q : Fin (H'.N + 1) → Q'} (hq : ∀ i, H'.part (q i) = i) (
   unfold liftQ
   split_ifs with h
   · ext; rw [b.part_fQ, hq]; simp; omega
-  · exact b.part_out j
+  · exact b.part_outOf q hq j
 
 theorem liftQ_injective : Function.Injective b.liftQ := by
   intro q q' h
@@ -151,7 +158,8 @@ theorem liftSec_mem {S : Set A'} {u : Fin (H'.N + 1) → FreeGroup A'}
   · exact one_mem _
 
 /-- The rule of `H` that operates on the parts `Q_k ⋯ Q_{k+N'}` as `θ` operates on `H'`, has the
-letters `out j` in the other parts and locks every sector outside the block (W25 §5.3: "a
+letters `outOf θ.src`, `outOf θ.tgt` in the other parts and locks every sector outside the block
+(W25 §5.3: "a
 corresponding positive rule … which operates in the analogous way on the subword … and locks
 every other sector"). Its domain is the copy `fA(Y(θ))` of the domain of `θ`. -/
 def liftRule (θ : Rule H') : Rule H where
@@ -174,7 +182,7 @@ theorem liftRule_inv (θ : Rule H') : b.liftRule θ⁻¹ = (b.liftRule θ)⁻¹ 
   · funext j; simp only [liftRule, liftSec, Rule.inv_ω]; split_ifs <;> simp
 
 /-- The configuration of `H` with the configuration `q₀ w₁ ⋯ w_{N'} q_{N'}` of `H'` written on the
-block, the letters `out j` in the other parts, and all other sectors empty. -/
+block, the letters `outOf q j` in the other parts, and all other sectors empty. -/
 def liftConfig (q : Fin (H'.N + 1) → Q') (w : Fin H'.N → FreeGroup A') : Word Q A :=
   H.config (b.liftQ q) (b.liftW w)
 
@@ -260,8 +268,8 @@ theorem isReduced_liftHist_iff {fR : R' → R} (hf : Function.Injective fR)
 
 /-- `M'` is *identified with a submachine* of `M` through the block `b` and the injective map
 `fR` of positive rules (W25 §5.3): the positive rule `fR r` of `M` operates on the parts of the
-block as the rule `r` of `M'` does, locks every other sector and keeps the letters `b.out j`
-outside the block (`Block.liftRule`). -/
+block as the rule `r` of `M'` does, locks every other sector and has the letters `b.outOf` outside
+the block (`Block.liftRule`). -/
 structure IsSubmachine (M' : SMachine Q' A' R') (M : SMachine Q A R)
     (b : Block M'.toHardware M.toHardware) (fR : R' → R) : Prop where
   injective : Function.Injective fR

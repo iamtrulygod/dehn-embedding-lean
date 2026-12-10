@@ -13,8 +13,8 @@ of `M₄` that is accepted is `I₄(w, H)` with `w ∈ R₁`, `‖H‖ ≥ k`, `
 reduced accepting computation is unique, of length `(2k + 2)‖H‖ + 2k + 3`.
 
 The paper derives the step history `(1)(2)(3)(4)(5)` of an accepting computation from Lemmas 5.16,
-5.18, 5.19 and 5.21 without further argument. Here this is a path argument on the *position* of the
-state letter at a separating part (`DehnEmbedding.M1Data.posQ`): along a computation of a
+5.18, 5.19 and 5.21 without further argument. Here this is a path argument on the *position* of a
+state letter (`DehnEmbedding.M1Data.posQ`): along a computation of a
 configuration the position moves by at most one per rule, from `1` (start letters) to `5` (end
 letters). If some rule moves it down, the last such rule starts a factor
 `σ(q, q + 1)⁻¹ h σ(q, q + 1)` with `h` a product of rules of `M₄(q)`; such factors are excluded by
@@ -257,7 +257,7 @@ variable [Finite RM] [Finite RS] [DecidableEq X] [DecidableEq Z] [DecidableEq AM
   [DecidableEq RM] [DecidableEq RS]
 
 omit [DecidableEq AM] [DecidableEq AS] in
-/-- Along a computation, the positions at a separating part form a path. -/
+/-- Along a computation, the positions at a state letter form a path. -/
 theorem isPath_of_comp {m : ℕ} {W W' : Word (E.Q4 m) E.A2b} {H : List (E.R4 m × Bool)}
     (C : (E.M4m m).Comp W H W') {k : ℕ} (hk : E.SepAt W k) :
     E.IsPath (E.posAt W k) H (E.posAt W' k) := by
@@ -279,12 +279,9 @@ theorem posAt_config {m : ℕ} (q : Fin (E.Nb + 1) → E.Q4 m) (w : Fin E.Nb →
   rfl
 
 omit [DecidableEq AM] [DecidableEq AS] in
-theorem sepAt_config {m : ℕ} {q : Fin (E.Nb + 1) → E.Q4 m} {w : Fin E.Nb → FreeGroup E.A2b}
-    (hq : ∀ i, (E.H44 m).part (q i) = i) : E.SepAt ((E.M4m m).config q w) (E.bP' 0) := by
-  refine ⟨(E.bP' 0).2, ?_⟩
-  show E.IsSepPart ((E.H44 m).part (q (E.bP' 0)))
-  rw [hq]
-  exact E.isSepPart_bP' (Nat.zero_le _)
+theorem sepAt_config {m : ℕ} {q : Fin (E.Nb + 1) → E.Q4 m} {w : Fin E.Nb → FreeGroup E.A2b} :
+    E.SepAt ((E.M4m m).config q w) (E.bP' 0) :=
+  (E.bP' 0).2
 
 omit [Finite RM] [Finite RS] [DecidableEq X] [DecidableEq Z] [DecidableEq AM] [DecidableEq AS]
   [DecidableEq RM] [DecidableEq RS] in
@@ -386,8 +383,7 @@ theorem decomp_524 {k : ℕ} {W3 : Word (E.Q2b ⊕ (Fin (E.Nb + 1) × Fin (2 * k
   -- the path of positions from `1` to `5`
   have hP : E.IsPath 1 h 5 := by
     have := E.isPath_of_comp C.1 (E.sepAt_config (m := 2 * k - 1)
-      (q := fun j => Sum.inl (Sum.inl (E.M2bar.start j))) (w := w3)
-      fun i => E.M2bar.part_start i)
+      (q := fun j => Sum.inl (Sum.inl (E.M2bar.start j))) (w := w3))
     have e1 : E.posAt ((E.M4m (2 * k - 1)).config
         (fun j => Sum.inl (Sum.inl (E.M2bar.start j))) w3) (E.bP' 0) = 1 :=
       (E.posAt_config _ _ (E.bP' 0)).trans (E.posQ_start _)

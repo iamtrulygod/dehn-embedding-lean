@@ -217,18 +217,19 @@ variable {Q'' : Type u₁} {A'' : Type u₂} {Q' : Type u₃} {A' : Type u₄} {
 
 /-- A block `b'` of `H'` inside a block `b` of `H` is a block of `H`: the parts `Q'_{k'} ⋯` of
 `H'` are the parts `Q_{k + k'} ⋯` of `H`; outside the block its letters are those of `b'` lifted
-by `b` (W25 §5.4: `M₁(2)` and `M₁(3)` operate on subwords of the block of `M₁(23)`). -/
+by `b`, so outside the block of `b` they depend on the letters of `b'` through `b.outOf` (W25 §5.4:
+`M₁(2)` and `M₁(3)` operate on subwords of the block of `M₁(23)`). -/
 def trans (b' : Block H'' H') (b : Block H' H) : Block H'' H where
   k := b.k + b'.k
   le_N := by have := b.le_N; have := b'.le_N; omega
   fQ := b.fQ ∘ b'.fQ
   fA := b.fA ∘ b'.fA
-  out := b.liftQ b'.out
+  outOf q := b.liftQ (b'.liftQ q)
   fQ_injective := b.fQ_injective.comp b'.fQ_injective
   fA_injective := b.fA_injective.comp b'.fA_injective
   part_fQ q := by simp only [Function.comp_apply, b.part_fQ, b'.part_fQ]; omega
   sec_fA a := by simp only [Function.comp_apply, b.sec_fA, b'.sec_fA]; omega
-  part_out := b.part_liftQ b'.part_out
+  part_outOf _ hq := b.part_liftQ (b'.part_liftQ hq)
   not_cyclic := b'.not_cyclic
 
 /-- A tape word of a lifted configuration is empty unless it is the copy of a tape word of the
@@ -267,14 +268,7 @@ theorem liftQ_trans (q : Fin (H''.N + 1) → Q'') :
     rw [hj, liftQ_toPart, toPart_trans, liftQ_toPart, liftQ_toPart]
     rfl
   · rw [liftQ_of_not _ h1]
-    change b.liftQ b'.out j = _
-    simp only [trans] at h1
-    by_cases h2 : b.k ≤ j ∧ (j : ℕ) ≤ b.k + H'.N
-    · have hj : j = b.toPart ⟨j - b.k, by omega⟩ := by ext; simp only [toPart]; omega
-      rw [hj, liftQ_toPart, liftQ_toPart, liftQ_of_not]
-      simp only at h1 ⊢
-      omega
-    · rw [liftQ_of_not _ h2, liftQ_of_not _ h2]
+    rfl
 
 theorem toSec_trans (i : Fin H''.N) : (b'.trans b).toSec i = b.toSec (b'.toSec i) := by
   ext; simp [toSec, trans]; omega
