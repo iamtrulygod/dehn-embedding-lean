@@ -239,7 +239,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Lemma 5.20(2) | `M1Data.lemma_5_20_2` (core: `core_520`; `split34`, `m2bar_start`, `m2bar_end`, `m34_end`, `HistData.exists_eq_liftW`, `hist_solve`) | corrected form, items 33 and 47 |
 | the printed Lemma 5.20(2) is false | `M1Data.Lemma520Printed`, `not_lemma_5_20_2_printed`, `lemma_5_20_2_printed_false` (the configuration `W3`) | item 33 |
 
-## Section 5.8 in Lean (`DehnEmbedding/Machines/M4.lean`, `M4Lemma521.lean`, `M4Lemma522.lean`)
+## Section 5.8 in Lean (`DehnEmbedding/Machines/M4.lean`, `M4Lemma521.lean`, `M4Lemma522.lean`, `M4Steps.lean`, `M4Lemma523.lean`, `M4Lemma524.lean`)
 
 | Paper | Lean | Notes |
 |---|---|---|
@@ -253,9 +253,28 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Theorem 2.1 as used in Lemma 5.22: a normalized rule changes a sector by at most two letters | `sector_norm_le`, `aLen_le_of_sector` | |
 | Lemmas 5.13 and 5.14 on the two-letter bases of Lemma 5.22 | `M1Data.uv_M2` (in `M₂`), `uv_M2bar` (in `M̄₂`, via `reflect_one`) | |
 | Lemma 5.22 | `M1Data.lemma_5_22` (for `M̄₂(j)`), `lemma_5_22_M4` (for its copy `M₄(j)` in `M₄`) | item 52 |
-| Lemma 5.23 | not yet | item 50 |
+| positions of state letters (phases `1`–`3` of `M₁`, `4` for `M₃(4)`, `5` for `M₄(5)`), read at a separating part | `M1Data.posQ`, `posR`, `srcPos`, `tgtPos`, `sig4`, `SepAt`, `posAt` (`M4Steps.lean`) | item 53 |
+| the third conclusion of Lemmas 5.13 and 5.14 on the bases of Lemma 5.16(a) | `M1Data.uv_M2_left`, `uv_M2bar_left` | |
+| after a run of `M₄(j)`, `σ(j, j + 1)` does not apply | `M1Data.not_admits_sig4` | |
+| Lemma 5.23 | `M1Data.lemma_5_23` (step history `IsDescent j H`, letters `stepLetter_of_isDescent`), `lemma_5_23_P'` | items 50, 53; counterexample without the separating part: `lemma_5_23_sep_needed` |
 | Lemma 5.24(1) | `M1Data.lemma_5_24_1` | the accepting computation is reduced, of length `(2k + 2)‖H_w‖ + 2k + 3` |
-| Lemma 5.24(2) | not yet | needs Lemma 5.21; uses Lemma 5.20(2) in its corrected form (item 33) |
+| step history `(1)(2)(3)(4)(5)` of an accepting computation | `M1Data.decomp_524` (paths `IsPath`, `exists_valley`, `no_valley`, `monotone_split`) | item 54 |
+| tame input configurations of `M₄` | `M1Data.IsTameInput4` | copies of those of `M₃` |
+| Lemma 5.24(2) | `M1Data.lemma_5_24_2` (reduced computations), `lemma_5_24_2_accepts` (accepted configurations) | items 54, 55; `‖H‖ ≥ k` as `k' ≤ ‖H‖` (item 33); the printed converse is false: `lemma_5_24_2_converse_false` |
+
+## Section 5.9 in Lean (`DehnEmbedding/Machines/M4bar.lean`)
+
+| Paper | Lean | Notes |
+|---|---|---|
+| the hardware `{t}B₄` of `M̄₄`, cyclic, empty new sectors | `M1Data.H4b`, `Ys_zero_M4b`, `Ys_one_M4b` | item 56 |
+| `M₄` on the parts after `t` | `M1Data.b4b`, `isSubmachine_M4b` | |
+| `M̄₄` | `M1Data.M4bm`, `M4b`, `M4b_cyclic`, `locks_new_M4b` | input sectors those of `M₄`, shifted by `t` |
+| revolving and faulty bases | `Hardware.IsRevolving`, `Hardware.IsFaulty` (`s-machine-emulation-lean`) | |
+| `Ī₄(w, H)` and Lemma 5.24(1) for `M̄₄` | `M1Data.I4b`, `lemma_5_24_1_bar` | |
+| `M̄₄(j)` | `M1Data.InStep j` | |
+| Lemma 5.25 | stated: `M1Data.Lemma525 k c₀`; not proved | item 56 |
+| Remark 5.26 | no statement | |
+| Lemma 5.27 | stated: `M1Data.Lemma527 k c₁`; not proved | item 56 |
 
 ## Discrepancies and typos found in v1
 
@@ -326,7 +345,9 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     block of `Acc` has the letters of `Acc`, a part of the block of `Move` the letters of `Move`, and a
     part outside a block has one letter for the phases of that block (`Q₁`, the letter of `M₁(1)`
     outside its block, and `Q₂`, the letter of `M₁(2)` and `M₁(3)` outside the block of `Acc`). The
-    parts `Q_{n-1}` and `Q'₀` belong to both blocks. Computations of the phases are unaffected.
+    parts `Q_{n-1}` and `Q'₀` belong to both blocks. This is narrower than the paper,
+    which keeps the letters of the three submachines disjoint on every part: computations within one phase are
+    unaffected, but a word may then admit transition rules of two phases (item 53).
     Also, `σ(12)` is said to lock every sector but the "`PQ′₀`-sector"; the `Q_{n−1}Q′₀`-sector is
     meant (`sigma12_locks`).
 22. Lemmas 5.6 and 5.8 are stated for reduced computations; their proofs (Mv6 after reducing the
@@ -489,3 +510,33 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     `|W₀|_a ≤ |W_{t,UV}|_a + Σ_{other sectors} (|W′_t|_a + 2t) ≤ (2‖B‖ - 3)|W_t|_a`, with `t ≤ |W_{t,UV}|_a`. The
     paper's display writes the other sectors as one word `W′`; the constant `2‖B‖ - 3` comes from applying the bound
     to each of the `‖B‖ - 2` other sectors, as the Lean proof does.
+
+53. In this model Lemma 5.23 (`M1Data.lemma_5_23`) needs a state letter at a *separating* part, a copy of one of the parts
+    `Q'_0, …, Q'_m` of `M₁` (`IsSepPart`), in the base. In the model of `M₁` (item 21) the phases `2` and `3` differ
+    only on these parts: elsewhere `σ(23)` and `σ(34)` read the same letters. So for the bases `P''_iR''_i`,
+    `R''_i⁻¹R''_i` and `P'_iR'_i`, `P'_iP'_i⁻¹` with `i > m` the printed statement fails for this model (not for
+    the paper's machine, whose phases have disjoint letters on every part):
+    `lemma_5_23_sep_needed` gives, for every `i`, a `σ(23)`-admissible word with base `P''_iR''_i` to which `σ(34)`
+    applies, a reduced computation with step history `(34)`. The hypothesis holds for `(P'_iR'_i)^{±1}` and
+    `P'_iP'_i⁻¹` with `i ≤ m` (`lemma_5_23_P'`) and for every configuration. The conclusion is stronger than printed:
+    the step history is a prefix of `(j)(j, j - 1)(j - 1) ⋯ (1)` (`IsDescent j H`).
+54. Lemma 5.24(2): the paper gets the step history `(1)(2)(3)(4)(5)` of an accepting computation from Lemmas 5.16,
+    5.18, 5.19 and 5.21 without further argument; those lemmas only exclude certain factors. The Lean proof
+    (`decomp_524`) adds a path argument: the position of the state letter at a separating part moves by at most one
+    per rule, from `1` to `5`; if a rule moves it down, the last such rule starts a factor
+    `σ(q, q + 1)⁻¹ g σ(q, q + 1)` with `g` at the position `q` (`exists_valley`), excluded by `not_admits_sig4`
+    (`q ≤ 3`, the argument of Lemmas 5.16 and 5.18) and by Lemma 5.21 (`q = 4`) (`no_valley`). Lemma 5.19 is not
+    needed. The `M₄(5)`-part is identified by reading it backwards from the accept configuration (`comp45`), which
+    gives the tape words of `A₃(H)` before `σ(45)`, hence the hypotheses of the corrected Lemma 5.20(2); then
+    `tA2_injective` gives `H`. As in Lemma 5.20(2), uniqueness is among reduced computations, and `‖H‖ ≥ k` is
+    `k' ≤ ‖H‖` for any lower bound `k'` of the accepting reduced computations of `S`.
+55. The converse in Lemma 5.24(2) is false: the lemma says a tame input configuration is accepted *if and only if* it
+    is `I₄(w, H)` with `w ∈ R₁`. If every accepting reduced computation of `S` has a rule and `R₁ ≠ ∅`, then
+    `I₄(w, 1)`, `w ∈ R₁`, is a tame input configuration that is not accepted (`lemma_5_24_2_converse_false`; uses
+    `eq_of_tI2_eq`). Only the direction "accepted ⟹ `I₄(w, H)`" is proved, with the moreover part.
+56. Section 5.9 (`M4bar.lean`): `M̄₄` is built with the new part `t` as part `0` (a single letter) and `M₄` as a block
+    at offset `1`; the hardware is cyclic, the sectors `0` (`Q'_{s,r}{t}`) and `1` (`{t}Q₀`) have no letters, so every
+    rule locks them. Lemma 5.24(1) is transferred (`lemma_5_24_1_bar`). Lemmas 5.25 and 5.27 are only stated
+    (`Lemma525 k c₀`, `Lemma527 k c₁`, with `M̄₄(j)` as the rules at position `j`, `InStep j`, and the intermediate
+    words `run W (h.take i)`); the paper's claim is that they hold for suitable constants. Their proofs need
+    Theorems 2.3 and 2.5 and the case analysis of the faulty bases of the cyclic machine, and are not formalized.

@@ -21,6 +21,10 @@ import DehnEmbedding.Machines.M3Lemma520
 import DehnEmbedding.Machines.M4
 import DehnEmbedding.Machines.M4Lemma521
 import DehnEmbedding.Machines.M4Lemma522
+import DehnEmbedding.Machines.M4Steps
+import DehnEmbedding.Machines.M4Lemma523
+import DehnEmbedding.Machines.M4Lemma524
+import DehnEmbedding.Machines.M4bar
 import DehnEmbedding.Machines.Move
 import DehnEmbedding.Machines.Submachine
 import DehnEmbedding.Machines.WordMap
