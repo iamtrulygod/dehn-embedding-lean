@@ -52,16 +52,21 @@ Done (`DehnEmbedding/Machines/M3.lean`), Section 5.7 up to Lemma 5.19: the machi
 corrected Lemma 2.7 of `s-machine-emulation-lean`. Not yet: `I₃(w, H)`, `A₃(H)`, tame configurations and Lemma 5.20,
 whose part (2) is false as printed (see `notes/STATEMENT.md`, item 33).
 
-Done (`DehnEmbedding/MoveMachines/`), Section 3.2 with proofs and Section 3.3 in part: the one-letter machines and
-`Move_{1,X}`. The machines are built from rule kinds (switches, loops, the moving rule) on the hardware `Q₀Q₁Q₂Q₃` with
-tape alphabets `X₁, X₂, X₃` (`Kinds.lean`). `OneMachine X y` is the one-letter machine `One_{X,y}`; its computations are
-analysed through a projection onto `RL(X)`, runs of loops, a valley lemma, and the convexity of sector lengths along
-loops (`Trace.lean`, `Valley.lean`, `Conj.lean`), giving Lemmas 3.4–3.9 (`OneLetter.lean`, `OneLemmas.lean`,
-`OneOther.lean`, `OneFull.lean`, `OneTurn.lean`). The valid full bases are classified as 16 explicit bases
-(`Bases.lean`). `MoveOneMachine X` is `Move_{1,X}` as a Move machine with `Z = ∅`, with (Mv1), (Mv2) and the remark that
-`θ_sf` does not occur in reduced end computations (`MoveOne.lean`); `Relabel.lean` moves computations between `One_{X,y}`
-and `Move_{1,X}` in both directions; `MoveMono.lean` gives the monotonicity of Move machines (Remark 3.3). Not yet:
-Lemmas 3.10–3.16 (that `Move_{1,X}` is an `(F(X), n², 0)`-Move machine with the computational 2-move condition).
+Done (`DehnEmbedding/MoveMachines/`), Sections 3.2 and 3.3 with proofs: the one-letter machines and `Move_{1,X}`, which
+is an `(F(X), n², 0)`-Move machine with the computational 2-move condition (Lemma 3.16,
+`MoveOneMachine.isMoveMachine`, `MoveOneMachine.compMoveCondition`). The machines are built from rule kinds (switches,
+loops, the moving rule) on the hardware `Q₀Q₁Q₂Q₃` with tape alphabets `X₁, X₂, X₃` (`Kinds.lean`). `OneMachine X y` is
+the one-letter machine `One_{X,y}`; its computations are analysed through a projection onto `RL(X)`, runs of loops, a
+valley lemma, and the convexity of sector lengths along loops (`Trace.lean`, `Valley.lean`, `Conj.lean`), giving
+Lemmas 3.4–3.9 (`OneLetter.lean`, `OneLemmas.lean`, `OneOther.lean`, `OneFull.lean`, `OneTurn.lean`; the computation of
+Lemma 3.5(1) is built in `OneExist.lean`). The valid full bases are classified as 16 explicit bases (`Bases.lean`).
+`MoveOneMachine X` is `Move_{1,X}` as a Move machine with `Z = ∅`, with (Mv1), (Mv2) and the remark that `θ_sf` does not
+occur in reduced end computations (`MoveOne.lean`); `Relabel.lean` moves computations between `One_{X,y}` and
+`Move_{1,X}` in both directions; `MoveMono.lean` gives the monotonicity of Move machines (Remark 3.3). Lemmas 3.10–3.14
+and (Mv3)–(Mv6) are in `MoveEnd.lean`, `Std.lean` and `MoveLemmas.lean`; the core of Lemma 3.16 for the base `Q₁Q₂Q₃`
+in `MoveCore.lean`; restrictions to subwords `Q₁Q₂Q₃`, `Q₃⁻¹Q₂⁻¹Q₁⁻¹` and the bookkeeping of input sectors in
+`MoveSectors.lean`; Lemma 3.15 in `MoveGroupT.lean`; (Mv7), (Mv8) and the computational 2-move condition in
+`MoveMain.lean`.
 
 Not yet: the move condition of Definition 9.14 and Remark 9.16 (it needs bands, trapezia and the machine of Sections
 5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Lemma 5.20, Sections 5.8 onwards

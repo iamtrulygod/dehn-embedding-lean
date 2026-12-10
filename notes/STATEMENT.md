@@ -147,7 +147,16 @@ which is defined now; this is how Theorem 1.3 follows from Theorem 1.2 (Section 
 | remark before Lemma 3.10 (no `θ_sf^{±1}` in end computations) | `MoveOneMachine.no_sf` | item 41 |
 | `Move_{1,X}` and `One_{X,y}` | `Hom.comp`, `Hom.pull`, `isReduced_map` (`Relabel.lean`), `MoveOneMachine.petal_hom` | |
 | Remark 3.3 | `IsMoveMachine.mono`, `Mv4.mono` (`MoveMono.lean`) | item 46 |
-| Lemmas 3.10–3.16 | not yet | items 42–45 |
+| Lemma 3.5(1), existence | `OneMachine.comp_histOne`, `isReduced_histOne` (`OneExist.lean`) | |
+| reversal of computations | `KM.wk_invRev`, `KM.mvCount_invRev`, `isReduced_invRev`, `E1_invRev`, `invRev_map_petal` | |
+| Lemma 3.10 | `MoveOneMachine.lemma_3_10`, `first_exc`, `hist10` (`MoveEnd.lean`) | item 42 |
+| Lemmas 3.11, 3.12 | `MoveOneMachine.lemma_3_11`, `lemma_3_12` (`MoveLemmas.lean`) | |
+| Lemmas 3.13, 3.14 | `MoveOneMachine.lemma_3_13`, `lemma_3_14`, `hist13` (`MoveLemmas.lean`; standard base `w0123` in `Std.lean`) | item 43 |
+| (Mv3)–(Mv6) | `MoveOneMachine.mv3`, `mv4`, `mv5`, `mv6` (`MoveLemmas.lean`) | (Mv4) with `g(n) = 2n² + 7n + 1` |
+| Lemma 3.15 | `MoveOneMachine.lemma_3_15`, `after_f`, `no_none`, `fullList_cases` (`MoveGroupT.lean`) | item 44 |
+| Lemma 3.16, base `Q₁Q₂Q₃` | `MoveOneMachine.core_b123` (`MoveCore.lean`) | item 45 |
+| Lemma 3.16, other bases | `KM.restrict_pos`, `restrict_neg`, `MoveOneMachine.iLen_dist` (`MoveSectors.lean`); `MoveOneMachine.main_bounds`, `core_pos`, `core_neg`, `group0` (`MoveMain.lean`) | item 45 |
+| (Mv7), (Mv8), computational 2-move condition, `(F(X), n², 0)`-Move machine | `MoveOneMachine.mv7` (`d = 23`), `mv8` (`k = 11`), `compMoveCondition`, `isMoveMachine` (`MoveMain.lean`) | |
 
 ## Section 5.1–5.3 in Lean (`DehnEmbedding/Machines/`)
 
@@ -397,11 +406,23 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 41. The remark before Lemma 3.10 (no rule of an end computation is `θ_sf^{±1}`) holds for reduced computations, the
     start control `s` being a dead end.
 42. The remark after Lemma 3.10: the printed condition is garbled; the correct one is
-    `¬(y_{i+1} = y_i ∧ ε_{i+1} = −ε_i)`. (Not yet formalized.)
-43. Lemma 3.13: the indexing of the `w_i` is garbled; the length is exactly `2k² + 7k + 1`. (Not yet formalized.)
+    `¬(y_{i+1} = y_i ∧ ε_{i+1} = −ε_i)`, i.e. the word `y_1^{ε_1} ⋯ y_k^{ε_k}` is reduced, with `w_{i+1} = y_i^{ε_i} w_i`.
+    In `lemma_3_10` this is `F` reduced, with last `Q₂Q₃`-tape word `mk(F.reverse) · v`.
+43. Lemma 3.13: the indexing of the `w_i` is garbled. The computation is unique and its length is exactly
+    `2k² + 7k + 1` with `k = ‖w‖` (`lemma_3_13`; for the standard base `lemma_3_14`).
 44. Proof of Lemma 3.15: it shows `max |W|_a ≥ 1`, but narrowness needs `|·|_{NI}`; this holds because the turn sector
-    is non-input and nonempty. (Not yet formalized.)
-45. Proof of Lemma 3.16: the reduction omits the inverse standard base. (Not yet formalized.)
+    is non-input and nonempty (`one_le_niLen`). For the bases of Lemma 3.9 it treats the computation as one of a single
+    one-letter machine, but it can pass once through the end letters `f` (e.g. with base `Q₀Q₁Q₂Q₂⁻¹Q₁⁻¹Q₀⁻¹`, a
+    switch of `One_{X,y}` into `f` followed by a switch of `One_{X,y'}` out of `f`). The bounds still hold: `f` is
+    visited at most once, `|W_i|_a ≤ max(|W₀|_a, |W_t|_a)`, and there is at most one moving rule (`after_f`,
+    `lemma_3_15`).
+45. Proof of Lemma 3.16: the reduction omits the inverse standard base (handled by `core_neg`). The claim that a
+    maximal subword of a full base without an input sector is `Q₁Q₁⁻¹` or `Q₁Q₂Q₂⁻¹Q₁⁻¹` fails for `Q₂Q₂⁻¹Q₁⁻¹Q₁Q₂` and
+    `Q₂⁻¹Q₁⁻¹Q₁Q₂Q₂⁻¹`; the Lean proof does not use it and groups the bases by `fullList_cases`. For the base `Q₁Q₂Q₃`
+    the Lean proof replaces the paper's cases: the product of the two tape words changes only at moving rules, by the
+    moving letter, and these letters form a reduced word, so `|H|_mv ≤ |W₀|_a + |W_t|_a` and
+    `|W_i|_a ≤ |W₀|_a + |W_t|_a` (`core_b123`). The constants obtained are (Mv7) `d = 23`, (Mv8) `k = 11`, and
+    narrowness `c = 2`.
 46. Choices in Section 3.1 (`MoveMachine.lean`): the input sector is `{1}`; (Mv1) is `α₁ = 1`; a rule is moving when
     `ω₁ ≠ 1`; `f : ℕ → ℝ` with no monotonicity required; the computational move condition is stated for reduced
     computations; Remark 3.3 is `IsMoveMachine.mono` for `L' ⊆ L` and `C ≤ C'` only (`GrowthEquiv₁` is not monotone
