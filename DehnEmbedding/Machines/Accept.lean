@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: iamtrulygod
 -/
 import DehnEmbedding.Machines.Clean
+import DehnEmbedding.Machines.Compose
 import DehnEmbedding.Machines.Move
 import SMachineEmulation.SMachine.Time
 
@@ -161,49 +162,6 @@ theorem isInputConfig_iff (h : M.input = {1}) {W : Word Q A} :
 
 end Input
 
-/-! ### Histories -/
-
-section Hist
-
-/-- A list either satisfies `p` everywhere, or has a first element not satisfying `p`. -/
-theorem exists_split_first {α : Type*} (p : α → Prop) (l : List α) :
-    (∀ x ∈ l, p x) ∨ ∃ l₁ x l₂, l = l₁ ++ x :: l₂ ∧ (∀ y ∈ l₁, p y) ∧ ¬ p x := by
-  induction l with
-  | nil => left; simp
-  | cons a l ih =>
-    by_cases ha : p a
-    · rcases ih with h | ⟨l₁, x, l₂, rfl, h1, hx⟩
-      · left
-        intro y hy
-        rcases List.mem_cons.1 hy with rfl | hy
-        exacts [ha, h y hy]
-      · right
-        refine ⟨a :: l₁, x, l₂, rfl, fun y hy => ?_, hx⟩
-        rcases List.mem_cons.1 hy with rfl | hy
-        exacts [ha, h1 y hy]
-    · right
-      exact ⟨[], a, l, rfl, by simp, ha⟩
-
-variable {R' : Type w₁} {R : Type w₂}
-
-/-- A history all of whose rules are in the image of `fR` is the lift of a history. -/
-theorem exists_liftHist {fR : R' → R} {H : List (R × Bool)}
-    (h : ∀ θ ∈ H, θ.1 ∈ Set.range fR) : ∃ h', H = liftHist fR h' := by
-  induction H with
-  | nil => exact ⟨[], rfl⟩
-  | cons θ H ih =>
-    obtain ⟨h', rfl⟩ := ih fun θ' hθ' => h θ' (List.mem_cons_of_mem _ hθ')
-    obtain ⟨r, hr⟩ := h θ List.mem_cons_self
-    exact ⟨(r, θ.2) :: h', by simp [hr]⟩
-
-/-- A history containing a rule followed by its inverse is not reduced. -/
-theorem not_isReduced_cancel {l₁ l₂ : List (R × Bool)} {x : R} :
-    ¬ FreeGroup.IsReduced (l₁ ++ (x, false) :: (x, true) :: l₂) := by
-  intro hr
-  have := FreeGroup.IsReduced.infix (L₁ := [(x, false), (x, true)]) hr ⟨l₁, l₂, by simp⟩
-  simp at this
-
-end Hist
 
 /-! ### The machine Acc -/
 

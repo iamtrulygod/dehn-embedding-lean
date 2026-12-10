@@ -26,9 +26,16 @@ base (`Basic.lean`); the machines `Clean(Y, Z)`, cleanings, Lemma 5.3 and Lemma 
 `R̃₁` and Lemma 5.5 (`Accept.lean`). Lemma 5.4 is proved in the form used in the proof of Lemma 5.5; as printed it holds
 only when `Z` is empty, and Lemma 5.5(2) is proved for reduced accepting computations (see `notes/STATEMENT.md`).
 
+Done (`DehnEmbedding/Machines/`), Section 5.4 with proofs: composite machines in general (`Compose.lean`: blocks of
+blocks and submachines of submachines, two submachines joined by a transition rule, the decomposition of a computation
+into phases, padded histories); the machine `M₁`, its submachines `M₁(1)`, `M₁(2)`, `M₁(3)`, `M₁(23)`, the rule
+`σ(12)`, the configurations `A₁(v)`, `I₂(v)`, and Lemmas 5.6, 5.8 and 5.9 (`M1.lean`). Lemmas 5.6 and 5.8 hold for all
+computations; Lemma 5.9(2) is proved for reduced accepting computations, and its printed form (any accepting
+computation) is shown false for `k ≥ 3`.
+
 Not yet: the move condition of Definition 9.14 and Remark 9.16 (it needs bands, trapezia and the machine of Sections
-5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Sections 5.4 onwards and the proofs of
-the theorems. `notes/STATEMENT.md` gives the three statements, the Lean name of each ingredient, what is missing, the
+5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Sections 5.5 onwards (the machine
+`M₂` with its historical sectors and Lemmas 5.11–5.15 come next) and the proofs of the theorems. `notes/STATEMENT.md` gives the three statements, the Lean name of each ingredient, what is missing, the
 Lean names of the Section 5 lemmas, and the discrepancies found in the paper.
 
 Narrowing: presentations are those of `burnside-dehn-lean`, whose relators are cyclically reduced; the paper allows

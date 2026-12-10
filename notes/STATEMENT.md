@@ -150,6 +150,21 @@ which is defined now; this is how Theorem 1.3 follows from Theorem 1.2 (Section 
 | Lemma 5.5(1) | `AccData.lemma_5_5_1` | |
 | Lemma 5.5(2) | `AccData.lemma_5_5_2`, `AccData.accept_structure` | reduced accepting computations (item 20) |
 
+## Section 5.4 in Lean (`DehnEmbedding/Machines/Compose.lean`, `M1.lean`)
+
+| Paper | Lean | Notes |
+|---|---|---|
+| submachines of submachines (`M₁(2)`, `M₁(3)` inside `M₁(23)`) | `Block.trans`, `IsSubmachine.trans` (`Compose.lean`) | |
+| two submachines joined by a transition rule | `compose`, `isSubmachine_compose₁`, `isSubmachine_compose₂` | |
+| a computation stays in one submachine until it applies the transition rule | `Separates`, `Separates.comp_phase₁`, `comp_phase₂`, `eq_sigma_of_admits₁`, `eq_sigma_inv_of_admits₂` | |
+| `M₁`, its hardware, `M₁(1)`, `M₁(23)`, `M₁(2)`, `M₁(3)`, `σ(12)` | `M1Data`, `M1Data.M1`, `H1`, `b1`, `b2`, `b2c`, `b3`, `sigma12`, `isSubmachine_M1_1`, `_23`, `_2`, `_3` (`M1.lean`) | `σ(23)` is the rule `σ` of `Acc`; letters outside the blocks: item 21 |
+| `A₁(v)`, `I₂(v)`, `A₁(v)·σ(12) ≡ I₂(v)` | `M1Data.A₁`, `I₂`, `sigma12_apply_A₁`, `eq_A₁_of_admits`, `eq_I₂_of_admits` | |
+| Lemma 5.6 | `M1Data.lemma_5_6` (`mk_bar_eq_of_comp_A₁`) | for every computation of `M₁(1)` (item 22) |
+| Lemma 5.8 | `M1Data.lemma_5_8` | for every computation of `M₁(23)` (item 22) |
+| Lemma 5.9, language | `M1Data.lemma_5_9_language` | `M₁` recognizes `R₁` through `e1` (input letters `X` in the `Q₀Q₁`-sector) |
+| Lemma 5.9(1) | `M1Data.lemma_5_9_1` | the computation is moreover reduced |
+| Lemma 5.9(2) | `M1Data.lemma_5_9_2`; `lemma_5_9_2_as_printed_false` | reduced accepting computations (item 23) |
+
 The constant `c₀` of Lemmas 5.1 and 5.5(1) is chosen after the others (Section 4); the lemmas are
 stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 
@@ -217,3 +232,29 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     is reduced, through Lemma 5.4) covers reduced accepting computations only; for a non-reduced one
     the part after `σ` need not be a reduced computation of `S`. Formalized for reduced accepting
     computations.
+21. Section 5.4 makes each part of `M₁` the disjoint union of three sets of letters, one for each
+    submachine. Here `M₁(23)` is `Acc`, whose letters are those of Section 5.3 (item 18): a part of the
+    block of `Acc` has the letters of `Acc`, a part of the block of `Move` the letters of `Move`, and a
+    part outside a block has one letter for the phases of that block (`Q₁`, the letter of `M₁(1)`
+    outside its block, and `Q₂`, the letter of `M₁(2)` and `M₁(3)` outside the block of `Acc`). The
+    parts `Q_{n-1}` and `Q'₀` belong to both blocks. Computations of the phases are unaffected.
+    Also, `σ(12)` is said to lock every sector but the "`PQ′₀`-sector"; the `Q_{n−1}Q′₀`-sector is
+    meant (`sigma12_locks`).
+22. Lemmas 5.6 and 5.8 are stated for reduced computations; their proofs (Mv6 after reducing the
+    computation, and Lemma 5.5 with the inverse computation) work for every computation, and they are
+    formalized so.
+23. Lemma 5.9(2) is stated for any accepting computation. As printed it is false when `k ≥ 3`: from
+    an accepting computation with history `θ₁ ⋯ θ_t`, the history `θ₁ θ₁⁻¹ θ₁ ⋯ θ_t θ_t⁻¹ θ_t` is
+    again accepting, and every reduced subcomputation of it has length at most `2`
+    (`lemma_5_9_2_as_printed_false`, for every `w ∈ R₁`). The proof assumes reduced computations
+    (it uses Lemma 5.5(2), see item 20); formalized for reduced accepting computations, with the
+    assumption of Section 5.3 on `S` (its accepting computations have length at least `k`) used for
+    reduced accepting computations of `S` only.
+24. Proof of Lemma 5.9: "a suffix of the form `σ(23)H₂₃`" should be `σ(12)H₂₃`; "`W″ · H₂⁻¹ ≡ I₂(u)`"
+    should be `H₂₃⁻¹`; "`v ∈ R̄₁`" should be `R̃₁`; "a reduced computation `W_{r+1} → ⋯ → W_t` of
+    `M₁(2)`" should be `M₁(23)`; "Theorem 5.1", "Theorem 5.5", "Theorem 5.6" (in Remarks 5.7, 5.10 and
+    the proofs of Lemmas 5.8, 5.9) are Lemmas.
+25. The first statement of Lemma 5.9 uses (Mv3), (Mv4) and (Mv6) of `Move` and that `S` recognizes
+    `R₁`; part (2) uses neither. When `n = 1` the input sector `Q₀Q₁` of `M₁` is the shared
+    `Q_{n−1}Q′₀`-sector; the input letters are then letters of `Y ∪ Z`, which is consistent since
+    `Move` then has `X = Y ∪ Z` as the alphabet of its only sector (`e1` covers both cases).
