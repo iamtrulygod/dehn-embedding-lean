@@ -292,7 +292,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Cases 2, 4, 6, 7 (world (a)) | `M1Data.chainA`, `middleA`, `block_bound`, `block525` | item 63(b) |
 | Cases 5, 8 (world (b)) | `M1Data.chainB`, `block_of_noTrans` | item 63(c) |
 
-## Sections 5.10–5.11 in Lean (`DehnEmbedding/Machines/M5.lean`, `M5Lemma528.lean`, `M5Lemma530.lean`)
+## Sections 5.10–5.11 in Lean (`DehnEmbedding/Machines/M5.lean`, `M5Lemma528.lean`, `M5Lemma530.lean`, `M5Lemma529.lean`, `M5Lemma530b.lean`, `M5Lemma531.lean`)
 
 | Paper | Lean | Notes |
 |---|---|---|
@@ -302,10 +302,12 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | `M₅` | `M1Data.M5m`, `M5`, `M5_cyclic`; `M₅(0)` and `M₄` in `M₅`: `b50`, `b54`, `isSubmachine_b50`, `comp_M50_of_M5`, `comp_M2bar_of_M5` | item 65 |
 | `I₅(w, H)`, tame input configurations | `M1Data.I5`, `IsTameInput5`, `tameInput_I5` | |
 | Lemma 5.28 | `M1Data.lemma_5_28_a`, `lemma_5_28_b` (cores `not_conj_s01`, `not_conj_s01_inv`, `nil50`) | item 68 |
-| Lemma 5.29 | not yet | |
+| Lemma 5.29 | `M1Data.lemma_5_29` (positions `posAt5`, `srcPos5`, `tgtPos5`; paths `IsPath5`; transitions `trans5`, `transWord`; cores `no_valley5`, `no_peak5`, `isPath5_flat`) | item 71 |
 | Lemma 5.30(1) | `M1Data.lemma_5_30_1`; the primitive machines in parallel: `comp50`, `comp50_I`, `tI2_eq_tape50` | item 69 |
-| Lemma 5.30(2) | not yet | item 70 |
-| Lemmas 5.31–5.35 | not yet | |
+| Lemma 5.30(2) | `M1Data.lemma_5_30_2` (reduced computations), `lemma_5_30_2_accepts` (accepted configurations); step history `decomp_530`, the two parts `split_530`, `M₅(0)`: `m50_hist`, tameness after `σ(01)`: `tame_of_dom01`, `tameInput4_of` | items 70, 72; `‖H‖ ≥ k` as `k' ≤ ‖H‖` (item 33); the printed converse is false: `lemma_5_30_2_converse_false` |
+| Lemma 5.31(a) for `j = 5` | `M1Data.lemma_5_31_a_five` (`t ≤ max(|W₀|_a, |W_t|_a)`); one sector: `length_le_sector5`; the rules: `eq_five5`, `rule55_α`, `rule55_ω`, `rule55_pr` | item 73 |
+| Lemma 5.31(a) for `j ≤ 4`, Lemma 5.31(b) | not yet | item 73 |
+| Lemmas 5.32–5.35 | not yet | |
 
 ## Discrepancies and typos found in v1
 
@@ -713,7 +715,44 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     start and end with the tape words of `Ī₂(w, H_w)` (`tI2_eq_tape50`), so `σ(01)` gives the copy of `I₄(w, H_w)`,
     accepted by Lemma 5.24(1) with the same constant. The statement adds that the accepting computation is reduced, of
     length `(2k + 4)‖H_w‖ + 2k + 5` (`2‖H_w‖ + 1` rules of `M₅(0)`, `σ(01)`, and the computation of Lemma 5.24(1)).
-70. Lemma 5.30(2) is not formalized: its proof uses Lemma 5.29 (the step history of a reduced computation of `M₅`),
-    which is not done. Its "if" direction presumably fails as that of Lemma 5.24(2) does (item 55): `I₅(w, 1)`,
-    `w ∈ R₁`, is a tame input configuration (`tameInput_I5`), and the "only if" direction would give `‖H‖ ≥ k' ≥ 1` for
-    any accepted one; this is not proved here. In the proof, `W ≡ I(w, H)` should read `W ≡ I₅(w, H)`.
+70. Lemma 5.30(2) (`M5Lemma530b.lean`). The "if" direction is false as printed, as that of Lemma 5.24(2) (item 55):
+    `I₅(w, 1)`, `w ∈ R₁`, is a tame input configuration of the printed form (`tameInput_I5`), but an accepted one has
+    `‖H‖ ≥ k'`, and `k' = 1` is allowed when every accepting computation of `S` has positive length
+    (`lemma_5_30_2_converse_false`). The "only if" direction and the "moreover" part are proved as in Lemma 5.24(2)
+    (items 33, 54): `lemma_5_30_2` gives `w ∈ R₁` and `H` with `k' ≤ ‖H‖`, `W = I₅(w, H)`, the length
+    `(2k + 4)‖H‖ + 2k + 5`, and, for every `w₂`, every reduced accepting computation of `I₅(w₂, H)` is the given one
+    and `w₂ = w`. In the proof, `W ≡ I(w, H)` should read `W ≡ I₅(w, H)`, and `I₄(w, H_w)` should read `I₄(w, H)`.
+71. Lemma 5.29 (`M5Lemma529.lean`). Each rule of `M₅` has a source and a target position in `0, …, 5` (`srcPos5`,
+    `tgtPos5`): `σ(j, j + 1)` goes from `j` to `j + 1`, its inverse back, and every other rule of `M₅(j)` stays at
+    `j`; a word is at the position of its state letter in part `1` (`posAt5`). `lemma_5_29` says, for a reduced
+    computation starting with a configuration, that the positions along the history form a path from the position of
+    the first word to that of the last (`IsPath5`), and that its list of transitions (`trans5`) is a factor of
+    `(01)(12)(23)(34)(45)(54)(43)(32)(21)(10)` (`transWord`). This is the printed statement, with W25's convention that
+    a letter `(j)` of a step history may stand for an empty subcomputation. The proof is W25's: the factors
+    `(j + 1, j)(j)(j, j + 1)`, `j ≤ 4`, are excluded by Lemma 5.28(b) (`j = 0`) and the valley lemma of the proof of
+    Lemma 5.24(2) in the copy of `M₄` (`no_valley5`); the factors `(j, j + 1)(j + 1)(j + 1, j)`, `j ≤ 3`, by
+    Lemma 5.28(a) (`j = 0`), Lemma 5.16 in the copy of `M̄₂` (`j = 1, 2`) and Lemma 5.19 in the copy of `M₃` (`j = 3`)
+    (`no_peak5`). The submachines are reached through the blocks `b54`, `b25 = b24 ∘ b54` and `b35 = b43 ∘ b54`
+    (`reducedComp_of_lift5`).
+72. Lemma 5.30(2), the proof (`M5Lemma530b.lean`). A tame input configuration is at position `0` and the accept
+    configuration at position `5`, so by Lemma 5.29 the history of an accepting computation is `h₀ σ(01) h₄` with `h₀`
+    a history of `M₅(0)` and `h₄` one of `M₄` (`decomp_530`; W25 writes `(0)(1)(2)(3)(4)(5)`). The tape words between
+    the two parts lie in the domain of `σ(01)` (item 67), which makes the configuration of `M₄` after `σ(01)` a tame
+    input configuration (`tame_of_dom01`, `tameInput4_of`); W25 states this without argument. Lemma 5.24(2) then gives
+    `w`, `H` and the `M₄`-part. For the `M₅(0)`-part the restriction to the block `Q'_{0,ℓ}P'_0R'_0` is a reduced
+    computation of `RL(Φ⁺)` between `q_s p_s u r_s` and `q_f p_f H r_f`, so Lemma 2.6(3) gives `u = H` and
+    `h₀ = hist(H)`, of length `2‖H‖ + 1` (`m50_hist`); one block suffices, and `W = I₅(w, H)` follows by running the
+    history backwards from the copy of `Ī₂(w, H)` (computations are determined by their histories, `comp50_I`). For
+    uniqueness the same decomposition is applied to the second computation, whose `M₅(0)`-part is then `hist(H)`
+    again.
+73. Lemma 5.31 (`M5Lemma531.lean`). Only (a) for `j = 5` is formalized (`lemma_5_31_a_five`), with the bound
+    `t ≤ max(|W₀|_a, |W_t|_a)`, stronger than the printed `max(|W₀|_a, |W_t|_a) + 2k` (W25's Case 4 gives
+    `t ≤ max(|W₀|_a, |W_t|_a)/(s + 1)`). The rules of `M₅(5)` are those with source and target position `5`
+    (item 71). As in W25, every rule of `M₅(5)` multiplies a `P'_iR'_i`-sector on the right by its letter and a
+    `P''_iR''_i`-sector on the left by the inverse of its letter, so Lemma 2.3 bounds `t` by the lengths of that sector
+    at the two ends (`length_le_sector5`); the two sectors `P'_0R'_0` and `P''_0R''_0` give `2t ≤ |W₀|_a + |W_t|_a`.
+    Not yet: (a) for `j ≤ 4` and (b). For `j ∈ {1, 2, 3}` they need W25 Theorem 2.4 on the `P'_xR'_x`-sectors and
+    Lemma 5.13 (`uv_M2`); for `j = 0` and `j = 4` the time bound of Lemma 2.6 for a reduced computation of a primitive
+    machine in the standard base (`r − ℓ ≤ 2k|W'_r|_a + 2k − 1`), which is not stated in `PrimShape`; and for `j = 4`
+    W25 uses the parameter choice `N ≫ k` to pass from `t ≤ (2k + 1)/(s + 1) · max(|W₀|_a, |W_t|_a) + 2k` to (a), while
+    here `N` is determined by `M₁`.
