@@ -24,7 +24,8 @@ sector has a historical neighbour.
   word is conjugated letter by letter by the history; in both cases its tape words have length at
   most `2(‖u₀‖ + ‖u_t‖)` (`DehnEmbedding.HistData.hist_bound`).
 * The rules are assumed normalized (`‖α_i‖, ‖ω_i‖ ≤ 1`): this hypothesis is implicit in the paper
-  (without it the bound fails: a rule writing `a¹⁰⁰` in one step followed by its inverse).
+  (without it the bound fails: a rule writing `a¹⁰⁰` in one step followed by another rule erasing it;
+  `θ₁θ₂` is reduced, unlike `θθ⁻¹`).
   Then a working sector changes by at most two letters per step. Next to a historical sector with
   few steps this bounds it by `‖u₀‖ + ‖v₀‖ + ‖v_t‖`; next to a turn the history is periodic except
   for at most `(‖v₀‖ + ‖v_t‖)/2` steps, and on a periodic stretch the working sector is
