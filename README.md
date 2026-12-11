@@ -62,13 +62,17 @@ Lemma 5.22 (with the normalization of Lemma 5.15), Lemma 5.23 (with the hypothes
 Lemma 5.24(1), and Lemma 5.24(2) (with a path argument the
 paper omits, item 54; the printed converse is false, item 55).
 
-Done (`DehnEmbedding/Machines/M4bar.lean`), Section 5.9 in part: the cyclic machine `M̄₄` (the part `t` and `M₄` as a
-submachine) and Lemma 5.24(1) for it. Lemma 5.25 is proved for `j = 5` (Case 1 of its proof,
+Done (`DehnEmbedding/Machines/M4bar.lean`), Section 5.9 up to Remark 5.26: the cyclic machine `M̄₄` (the part `t` and
+`M₄` as a submachine), Lemma 5.24(1) for it, and Lemma 5.25. Lemma 5.25 is proved for `j = 5` (Case 1 of its proof,
 `M4barLemma525.lean`, with two tools in `M4barSectors.lean`: splitting a computation at valleys, and the bound on
 one-sided sectors) and reduced to its Cases 2–5 (`lemma_5_25_of_cases`). Case 2 (`j = 4`) is proved with the constant
 `1` for computations without valleys (`M4barCaseFour.lean`, `lemma525NoValley_four`), by a charging argument on the
 letters moved by the primitive machines (`M4barCharge.lean`; item 58), so Lemma 5.25 follows from its Cases 3–5
-(`lemma_5_25_of_low`). Those cases (`j ≤ 3`) and Lemma 5.27 are stated, not proved (items 56–58).
+(`lemma_5_25_of_low`). Cases 3–5 (`j ≤ 3`) are proved in `M4barCaseLow.lean` (`lemma525At_23`, `lemma525At_one`),
+with the copies of `M̄₂`, `M₁` and `Move` in `M̄₄` in `M4barLowMaps.lean` and the bound of a sector against a
+historical sector in `M4barWork.lean`; this gives Lemma 5.25 (`lemma_5_25`, and `lemma_5_25_uniform` with one constant
+for all `k`), assuming the rules of `M₁(1)`, `M₁(2)`, `M₁(3)` normalized (as for Lemma 5.15) and `Move` an
+`(L, f, C)`-Move machine (items 59–61). Lemma 5.27 is stated, not proved.
 
 Done (`DehnEmbedding/MoveMachines/`), Sections 3.2 and 3.3 with proofs: the one-letter machines and `Move_{1,X}`, which
 is an `(F(X), n², 0)`-Move machine with the computational 2-move condition (Lemma 3.16,
@@ -87,7 +91,7 @@ in `MoveCore.lean`; restrictions to subwords `Q₁Q₂Q₃`, `Q₃⁻¹Q₂⁻¹
 `MoveMain.lean`.
 
 Not yet: the move condition of Definition 9.14 and Remark 9.16 (it needs bands, trapezia and the machine of Sections
-5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Cases 3–5 of Lemma 5.25 (`j ≤ 3`) and Lemma 5.27, Sections 5.10 onwards
+5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Lemma 5.27, Sections 5.10 onwards
 and the proofs of the theorems. `notes/STATEMENT.md` gives the three statements, the Lean name of each ingredient, what is missing, the
 Lean names of the Section 5 lemmas, and the discrepancies found in the paper.
 

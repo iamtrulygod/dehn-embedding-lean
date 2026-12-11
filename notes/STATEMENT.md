@@ -262,7 +262,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | tame input configurations of `M₄` | `M1Data.IsTameInput4` | copies of those of `M₃` |
 | Lemma 5.24(2) | `M1Data.lemma_5_24_2` (reduced computations), `lemma_5_24_2_accepts` (accepted configurations) | items 54, 55; `‖H‖ ≥ k` as `k' ≤ ‖H‖` (item 33); the printed converse is false: `lemma_5_24_2_converse_false` |
 
-## Section 5.9 in Lean (`DehnEmbedding/Machines/M4bar.lean`, `M4barSectors.lean`, `M4barLemma525.lean`, `M4barCharge.lean`, `M4barCaseFour.lean`)
+## Section 5.9 in Lean (`DehnEmbedding/Machines/M4bar.lean`, `M4barSectors.lean`, `M4barLemma525.lean`, `M4barCharge.lean`, `M4barCaseFour.lean`, `M4barWork.lean`, `M4barLowMaps.lean`, `M4barCaseLow.lean`)
 
 | Paper | Lean | Notes |
 |---|---|---|
@@ -272,11 +272,15 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | revolving and faulty bases | `Hardware.IsRevolving`, `Hardware.IsFaulty` (`s-machine-emulation-lean`) | |
 | `Ī₄(w, H)` and Lemma 5.24(1) for `M̄₄` | `M1Data.I4b`, `lemma_5_24_1_bar` | |
 | `M̄₄(j)` | `M1Data.InStep j` | |
-| Lemma 5.25 | stated: `M1Data.Lemma525 k c₀`; by step `j`: `Lemma525At k c₀ j` (`lemma525_iff`); from Cases 2–5: `lemma_5_25_of_cases`; from Cases 3–5: `lemma_5_25_of_low` | items 56–58; Cases 3–5 (`j ≤ 3`) stated as `Lemma525NoValley k C j`, not proved |
+| Lemma 5.25 | stated: `M1Data.Lemma525 k c₀`; by step `j`: `Lemma525At k c₀ j` (`lemma525_iff`); from Cases 2–5: `lemma_5_25_of_cases`; from Cases 3–5: `lemma_5_25_of_low`; proved: `M1Data.lemma_5_25` (through `lemma_5_25_of_low`), `lemma_5_25_uniform` (one constant for all `k`) | items 56–61; assumes the rules of `M₁(1)`, `M₁(2)`, `M₁(3)` normalized (`NormalizedPh j`, item 29) and `Move` an `(L, f, C)`-Move machine |
 | Lemma 5.25, reduction to computations without valleys | `M1Data.lemma525At_of_noValley`; for any S-machine `aLen_le_of_noValley`, `le_two_mul_max_of_noValley` | item 57(a) |
 | Lemma 5.25, Case 1 (`j = 5`) | `M1Data.lemma_5_25_five`, `lemma525At_five`, `oneSided_five`; tools `OneSided`, `base_two_kind`, `norm_tapeSeq_le_max`, `aLen_le_of_oneSided` | item 57(b); any base |
 | Lemma 5.25 for `j = 0`, `j ≥ 6` (no rules) | `M1Data.lemma525At_of_not` | item 57(c) |
 | Lemma 5.25, Case 2 (`j = 4`) | `M1Data.lemma525NoValley_four` (constant `1`); no connecting rule: `chain_phase`, `oneSided_four`; a connecting rule: `locks4_iff`, `norm_acc4`, `still4`, and for any S-machine `aLen_le_of_charge`, `charge_sum`, `comp_w_eq_acc`, `sectorOf_of_isSector` | item 58 |
+| Lemma 5.25, Cases 3–5 (`j ≤ 3`) | `M1Data.lemma525At_23` (`c₀ = 1 + 4(Nb + 2)`), `lemma525At_one`, `lemma525NoValley_low` | items 59–61; all computations, no valley reduction |
+| Cases 3 and 5: a reference sector `P_xR_x`, `R_x⁻¹P_x⁻¹`, `P_xP_x⁻¹`, `R_x⁻¹R_x` | `exists_refN`, `pairN_of_admits`, `M1Data.locks_of_lkN`, `exists_M2_of_ref`, `aLen_le_of_ref`; for any machine `HistData.work_bound_gen`, `comp_aLen_le_of_sectors_add`, `length_le_of_isRevolving` | item 59 |
+| Case 4 (letters `Q_i^{±1}` only) | `M1Data.aLen_le_of_Q23` (`j = 2, 3`; `αω_one_23`, `afterB_beforeB_23`), `aLen_le_of_Q1` (`j = 1`; Lemma 5.2) | item 60 |
+| `M̄₂`, `M₁` and `Move` in `M̄₄` | `M1Data.b24`, `isSubmachine_b24`, `comp_M2bar_of_M4b`, `mapsRule_14`, `mapsRule_Mv`, `comp_Mv_of_M4b`, `norm_rl_le`; `MapsRule.comp`, `HistData.mapsRule_pl` | |
 | Remark 5.26 | no statement | |
 | Lemma 5.27 | stated: `M1Data.Lemma527 k c₁`; not proved | item 56 |
 
@@ -549,11 +553,11 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     `I₄(w, 1)`, `w ∈ R₁`, is a tame input configuration that is not accepted (`lemma_5_24_2_converse_false`; uses
     `eq_of_tI2_eq`). Only the direction "accepted ⟹ `I₄(w, H)`" is proved, with the moreover part.
 56. Section 5.9 (`M4bar.lean`): `M̄₄` is built with the new part `t` as part `0` (a single letter) and `M₄` as a block
-    at offset `1`; the hardware is cyclic, the sectors `0` (`Q'_{s,r}{t}`) and `1` (`{t}Q₀`) have no letters, so every
-    rule locks them. Lemma 5.24(1) is transferred (`lemma_5_24_1_bar`). Lemmas 5.25 and 5.27 are only stated
-    (`Lemma525 k c₀`, `Lemma527 k c₁`, with `M̄₄(j)` as the rules at position `j`, `InStep j`, and the intermediate
-    words `run W (h.take i)`); the paper's claim is that they hold for suitable constants. Lemma 5.25 is proved for
-    `j = 5` and `j = 4` and reduced to the cases `j ≤ 3` (items 57, 58); Lemma 5.27 is not formalized.
+    at offset `1`; the hardware is cyclic, the sectors `0` (`Q''_{s,r}{t}`) and `1` (`{t}Q₀`) have no letters, so every
+    rule locks them. Lemma 5.24(1) is transferred (`lemma_5_24_1_bar`). Lemmas 5.25 and 5.27 are stated as
+    `Lemma525 k c₀`, `Lemma527 k c₁` (with `M̄₄(j)` as the rules at position `j`, `InStep j`, and the intermediate
+    words `run W (h.take i)`); the paper's claim is that they hold for suitable constants. Lemma 5.25 is proved
+    (`lemma_5_25`; `j = 5` and `j = 4`: items 57, 58; `j ≤ 3`: items 59–61); Lemma 5.27 is not formalized.
 57. Lemma 5.25 (`M4barSectors.lean`, `M4barLemma525.lean`). (a) The proof starts by splitting the computation at an
     interior word `W_i` with `|W_i|_a ≤ |W₀|_a` and applying the statement to both parts. With the bound
     `c₀(|W₀|_a + |W_t|_a)` this does not close: the first part only gives `c₀(|W₀|_a + |W_i|_a) ≤ 2c₀|W₀|_a`, and
@@ -567,9 +571,8 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     is then fixed, multiplied on one side (Lemma 2.3) or conjugated (Lemma 2.5), so it is never longer than at one of
     the ends (`norm_tapeSeq_le_max`), and `|W_i|_a ≤ |W₀|_a + |W_t|_a` (`lemma_5_25_five`, `c₀ = 1`).
     (c) There are no rules at the positions `j = 0` and `j ≥ 6`, so the statement holds there with `c₀ ≥ 1`
-    (`lemma525At_of_not`). (d) Not proved: Cases 3–5 (`j ∈ {1, 2, 3}`), stated as `Lemma525NoValley k C j`;
-    `lemma_5_25_of_cases` gives Lemma 5.25 for every large `c₀` from Cases 2–5, and `lemma_5_25_of_low` from Cases
-    3–5 (Case 2 is item 58).
+    (`lemma525At_of_not`). (d) Cases 3–5 (`j ∈ {1, 2, 3}`) are items 59–61. `lemma_5_25_of_cases` gives Lemma 5.25
+    for every large `c₀` from Cases 2–5, and `lemma_5_25_of_low` from Cases 3–5 (Case 2 is item 58).
 58. Lemma 5.25, Case 2 (`j = 4`; `M4barCharge.lean`, `M4barCaseFour.lean`), proved for computations without valleys
     with the constant `1` and no further hypothesis (`lemma525NoValley_four`). (a) Without connecting rules the paper
     refers to Case 1. This needs that consecutive rules `τ_i(y)`, `τ_{i'}(y')` have `i = i'` (the phase is read in
@@ -586,3 +589,37 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     `|W_{s+1}|_a = |W_s|_a` (a connecting rule writes nothing) this forces `t ≤ 1`, where the bound is trivial.
     (c) If `Φ⁺` is empty there are only connecting rules; this is covered by (b) (no letter moves) and by (a) (empty
     history).
+59. Lemma 5.25, Cases 3–5 (`j ≤ 3`; `M4barWork.lean`, `M4barLowMaps.lean`, `M4barCaseLow.lean`), proved for all
+    computations, without the valley reduction of item 57(a) (`lemma525At_23`, `lemma525At_one`;
+    `lemma525NoValley_low` drops that hypothesis). The Lean proof divides the bases differently from the paper. If
+    the faulty base `B` has a letter `t^{±1}` or a letter after `Q_{n-1}` (the parts `0` and `> n` of `M̄₄`), a walk
+    along `B` from that letter reaches two consecutive letters `P_xR_x`, `R_x⁻¹P_x⁻¹`, `P_xP_x⁻¹` or `R_x⁻¹R_x`, where
+    `P_xR_x` is one of the pairs `P'_iR'_i`, `P''_iR''_i` (`exists_refN`, a statement about the numbers of the parts).
+    This uses only that `B` starts and ends with the same letter and that every rule of `M̄₄(j)` locks the sector `0`
+    and the `Q'_{i,ℓ}P'_i`-, `R'_iQ'_{i,r}`-, `Q''_{i,ℓ}P''_i`- and `R''_iQ''_{i,r}`-sectors (`locks_of_lkN`). On
+    that subword, `C` is the copy of a reduced computation of `M₂` in a historical sector with the same history
+    (`exists_M2_of_ref`, through `M̄₂` and `HistData.reflect_pair'`). Its tape words `v₀`, `v_t` bound every sector of
+    `B`: a sector whose rules are normalized and determined step by step by the historical sector satisfies
+    `‖u_i‖ ≤ ‖u₀‖ + ‖u_t‖ + 2(‖v₀‖ + ‖v_t‖)` (`HistData.work_bound_gen`, the argument of Lemmas 2.3 and 2.5 used for
+    Lemma 5.15). A revolving base has at most `2N` sectors (`length_le_of_isRevolving`, `N = Nb + 2` the length of
+    the standard base of `M̄₄`), so `|W_i|_a ≤ (1 + 4N)(|W₀|_a + |W_t|_a)` (`aLen_le_of_ref`). The paper factors a
+    cyclic permutation of `B` as `B₁C₁⋯B_mC_mB_{m+1}`, applies Theorem 5.15 to the `B_x` (constant `9`) and treats
+    the junctions `C'_x` by the locking (`j = 3`), Lemma 5.2 (`j = 1`) and Lemmas 2.3 and 2.5 (`j = 2`). The Lean
+    proof covers the paper's Cases 3 and 5 together; its constant `1 + 4N` is allowed by the parameter choice
+    `c₀ ≫ N`. (The paper's argument in Case 3 that `B` has no letter `t^{±1}` is correct: a letter `t^{±1}` cannot
+    be part of a turn, since both sectors next to `t` are locked, so it is next to `Q₀^{±1}`.)
+60. Lemma 5.25, Case 4 (all letters of `B` are `Q_i^{±1}`, `i ≤ n - 1`; `M4barCaseLow.lean`). (a) For `j = 2, 3`
+    the paper says that every rule locks the `Q_{i-1}Q_i`-sectors and reduces to `j = 1`. The sector after `Q_{n-1}`
+    (the input sector of `Acc`, `Q_{n-1}Q'_{0,ℓ}` in `M₂`) is not locked by the rules of `M₁(2)`, and it can occur
+    in `B` in a turn `Q_{n-1}Q_{n-1}⁻¹`. The gap is filled by `αω_one_23`: the rules of `M̄₄(2)`, `M̄₄(3)` write
+    nothing next to the letters `Q₀, …, Q_{n-1}`, so every tape word is fixed and
+    `|W_i|_a ≤ |W₀|_a + |W_t|_a` (`aLen_le_of_Q23`). (b) For `j = 1` the computation is the copy of a reduced
+    computation of `Move` (`comp_Mv_of_M4b`; the tape words are copies, since the sectors next to the letters `Q_i`
+    only carry letters of `Move`: `mem_range_fyMv`) with faulty, hence full, base, and Lemma 5.2 gives
+    `|W_i|_a ≤ c max(|W₀|_a, |W_t|_a)` (`aLen_le_of_Q1`).
+61. Lemma 5.25, hypotheses and constants. (a) The rules of `M₁(1)`, `M₁(2)`, `M₁(3)` are assumed normalized
+    (`NormalizedPh j`; W25's standing convention, item 29), as for Lemma 5.15; it is used for the reference sector
+    of item 59, for every `j ≤ 3`. (b) `Move` is assumed an `(L, f, C)`-Move machine, for Lemma 5.2 in item 60(b).
+    (c) The constants: `1 + 4N` for `j = 2, 3`, `c + 1 + 4N` for `j = 1` (`c` from Lemma 5.2), `2` for `j = 4` and `1`
+    for `j = 5`. None depends on `k`, so `lemma_5_25_uniform` gives one constant for all `k`; the paper chooses `k`
+    before `c₀`, so `lemma_5_25` (a constant for each `k`, through `lemma_5_25_of_low`) is the paper's statement.

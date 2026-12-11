@@ -10,7 +10,7 @@ import DehnEmbedding.Machines.M4Lemma524
 
 Wagner (arXiv:2509.17841, cited as W25), Section 5.9. The standard base of `M̄₄` is `{t}B₄`, with
 `B₄` the standard base of `M₄` and `t` a new part with a single letter, and `M̄₄` is *cyclic*: its
-standard base closes up into a circle, with an extra `Q'_{s,r}{t}`-sector. The new sectors (the
+standard base closes up into a circle, with an extra `Q''_{s,r}{t}`-sector. The new sectors (the
 `{t}Q₀`-sector and the extra one) have empty tape alphabets. The positive rules are those of `M₄`
 on the copy of the hardware of `M₄` (`DehnEmbedding.M1Data.b4b`), locking the new sectors, and the
 input sectors are those of `M₄`.
@@ -24,7 +24,10 @@ with faulty base) and Lemma 5.27 (the same for `M̄₄`), with Remark 5.26 in be
 stated here (`Lemma525`, `Lemma527`). Lemma 5.25 is proved for `j = 5` and reduced to its Cases 2–5
 (`j ≤ 4`) in `DehnEmbedding.Machines.M4barLemma525` (`lemma_5_25_of_cases`); Case 2 (`j = 4`) is
 proved in `DehnEmbedding.Machines.M4barCaseFour`, which reduces Lemma 5.25 to its Cases 3–5
-(`j ≤ 3`, `lemma_5_25_of_low`). Lemma 5.27 is not proved. See `notes/STATEMENT.md`, items 56–58.
+(`j ≤ 3`, `lemma_5_25_of_low`); these are proved in `DehnEmbedding.Machines.M4barCaseLow`, which
+gives Lemma 5.25 (`lemma_5_25`, `lemma_5_25_uniform`) for normalized rules of `M₁(1)`, `M₁(2)`,
+`M₁(3)` and a Move machine `Move`. Lemma 5.27 is not proved. See `notes/STATEMENT.md`,
+items 56–61.
 
 ## Main definitions
 
@@ -54,7 +57,7 @@ variable [Finite X] [Finite Z] [Finite RM] [Finite RS] [DecidableEq X] [Decidabl
   [DecidableEq AM] [DecidableEq AS] [DecidableEq RM] [DecidableEq RS]
 
 /-- The hardware of `M̄₄`: the new part `t` (the letter `Sum.inl ()`, part `0`) followed by the
-parts of `M₄`; cyclic, with empty tape alphabets in the new sectors `0` (`Q'_{s,r}{t}`) and `1`
+parts of `M₄`; cyclic, with empty tape alphabets in the new sectors `0` (`Q''_{s,r}{t}`) and `1`
 (`{t}Q₀`). -/
 abbrev H4b (m : ℕ) : Hardware (Unit ⊕ E.Q4 m) E.A2b where
   N := E.Nb + 1
@@ -116,7 +119,7 @@ theorem isSubmachine_M4b (m : ℕ) : IsSubmachine (E.M4m m) (E.M4bm m) (E.b4b m)
 
 omit [Finite RM] [Finite RS] [DecidableEq X] [DecidableEq Z] [DecidableEq AM] [DecidableEq AS]
   [DecidableEq RM] [DecidableEq RS] in
-/-- The `Q'_{s,r}{t}`-sector of `M̄₄` has no letters. -/
+/-- The `Q''_{s,r}{t}`-sector of `M̄₄` has no letters. -/
 theorem Ys_zero_M4b (m : ℕ) : (E.H4b m).Ys 0 = ∅ :=
   Set.eq_empty_of_forall_notMem fun a (ha : (E.M2bar.sec a).succ = 0) => Fin.succ_ne_zero _ ha
 
@@ -185,8 +188,8 @@ def InStep {m : ℕ} (j : ℕ) (ρ : E.R4 m × Bool) : Prop := E.srcPos ρ = j �
 
 /-- The statement of **W25 Lemma 5.25** for `M̄₄` with the constant `c₀`: along a reduced
 computation `W₀ → ⋯ → W_t` of `M̄₄(j)` with faulty base, `|W_i|_a ≤ c₀(|W₀|_a + |W_t|_a)`.
-(Proved for `j = 5` in `M4barLemma525.lean` and for `j = 4` in `M4barCaseFour.lean`; the cases
-`j ≤ 3` are open here.) -/
+(Proved for `j = 5` in `M4barLemma525.lean`, for `j = 4` in `M4barCaseFour.lean`, and for
+`j ≤ 3`, with normalized rules of `M₁(j)` and a Move machine `Move`, in `M4barCaseLow.lean`.) -/
 def Lemma525 (k c₀ : ℕ) : Prop :=
   ∀ (j : ℕ) (W W' : Word (Unit ⊕ E.Q4 (2 * k - 1)) E.A2b) (h : List (E.R4 (2 * k - 1) × Bool)),
     (E.M4b k).ReducedComp W h W' → (∀ ρ ∈ h, E.InStep j ρ) →
