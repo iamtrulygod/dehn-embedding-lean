@@ -81,6 +81,14 @@ computation goes down after a transition down and up before a transition up (the
 (`M4barBase527.lean`), where there is no peak by the third conclusion of Lemma 5.14; each block is bounded by Lemmas
 5.22 and 5.25 (`M4barLemma527.lean`, with the transition rules and inverse computations in `M4barTrans.lean`).
 
+Done (`DehnEmbedding/Machines/M5.lean`, `M5Lemma528.lean`, `M5Lemma530.lean`), Section 5.10 and part of Section 5.11:
+the cyclic machine `M₅` (`M₅(0)`, which runs `RL(Φ⁺)` on the subwords `Q'_{i,ℓ}P'_iR'_i` and `LR(Φ⁺)` on the
+subwords `P''_iR''_iQ''_{i,r}` in parallel with the `Q₀Q₁`-sector unlocked, composed with `M₄` through `σ(01)`, with
+the part `t`), `I₅(w, H)` and tame input configurations (`tameInput_I5`); Lemma 5.28 (`lemma_5_28_a`, as Lemma 5.11(b)
+through `HistData.hword_eq_one_of_sides`; `lemma_5_28_b`, as Lemma 5.21 through `PrimShape`), and Lemma 5.30(1)
+(`lemma_5_30_1`, with the reduced accepting computation of length `(2k + 4)‖H_w‖ + 2k + 5`; the primitive machines run
+in parallel in `M₅(0)`, `comp50`). Choices W25 leaves open are recorded in `notes/STATEMENT.md` (items 65–70).
+
 Done (`DehnEmbedding/MoveMachines/`), Sections 3.2 and 3.3 with proofs: the one-letter machines and `Move_{1,X}`, which
 is an `(F(X), n², 0)`-Move machine with the computational 2-move condition (Lemma 3.16,
 `MoveOneMachine.isMoveMachine`, `MoveOneMachine.compMoveCondition`). The machines are built from rule kinds (switches,
@@ -98,8 +106,8 @@ in `MoveCore.lean`; restrictions to subwords `Q₁Q₂Q₃`, `Q₃⁻¹Q₂⁻¹
 `MoveMain.lean`.
 
 Not yet: the move condition of Definition 9.14 and Remark 9.16 (it needs bands, trapezia and the machine of Sections
-5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Sections 5.10 onwards
-and the proofs of the theorems. `notes/STATEMENT.md` gives the three statements, the Lean name of each ingredient, what is missing, the
+5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Lemma 5.29, Lemma 5.30(2)
+and Lemmas 5.31 onwards of Section 5.11, the later sections, and the proofs of the theorems. `notes/STATEMENT.md` gives the three statements, the Lean name of each ingredient, what is missing, the
 Lean names of the Section 5 lemmas, and the discrepancies found in the paper.
 
 Narrowing: presentations are those of `burnside-dehn-lean`, whose relators are cyclically reduced; the paper allows

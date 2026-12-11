@@ -37,6 +37,9 @@ import DehnEmbedding.Machines.M4barEntry4
 import DehnEmbedding.Machines.M4barBase527
 import DehnEmbedding.Machines.M4barUV
 import DehnEmbedding.Machines.M4barLemma527
+import DehnEmbedding.Machines.M5
+import DehnEmbedding.Machines.M5Lemma528
+import DehnEmbedding.Machines.M5Lemma530
 import DehnEmbedding.Machines.Move
 import DehnEmbedding.Machines.Submachine
 import DehnEmbedding.Machines.WordMap

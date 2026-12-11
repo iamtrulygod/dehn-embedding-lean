@@ -292,6 +292,21 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Cases 2, 4, 6, 7 (world (a)) | `M1Data.chainA`, `middleA`, `block_bound`, `block525` | item 63(b) |
 | Cases 5, 8 (world (b)) | `M1Data.chainB`, `block_of_noTrans` | item 63(c) |
 
+## Sections 5.10–5.11 in Lean (`DehnEmbedding/Machines/M5.lean`, `M5Lemma528.lean`, `M5Lemma530.lean`)
+
+| Paper | Lean | Notes |
+|---|---|---|
+| the hardware `{t}B₄` of `M₅`, cyclic | `M1Data.H5c` | item 65 |
+| `M₅(0)` | `M1Data.M50`, `par0`; blocks `blk0`, letters `emb0`; on one block: `mapsRule_M50`, `comp_prim0` | item 66 |
+| `σ(01)` | `M1Data.σ01` (domain `dom01`), as a rule of `M₅`: `s01`, `step_σ01` | item 67 |
+| `M₅` | `M1Data.M5m`, `M5`, `M5_cyclic`; `M₅(0)` and `M₄` in `M₅`: `b50`, `b54`, `isSubmachine_b50`, `comp_M50_of_M5`, `comp_M2bar_of_M5` | item 65 |
+| `I₅(w, H)`, tame input configurations | `M1Data.I5`, `IsTameInput5`, `tameInput_I5` | |
+| Lemma 5.28 | `M1Data.lemma_5_28_a`, `lemma_5_28_b` (cores `not_conj_s01`, `not_conj_s01_inv`, `nil50`) | item 68 |
+| Lemma 5.29 | not yet | |
+| Lemma 5.30(1) | `M1Data.lemma_5_30_1`; the primitive machines in parallel: `comp50`, `comp50_I`, `tI2_eq_tape50` | item 69 |
+| Lemma 5.30(2) | not yet | item 70 |
+| Lemmas 5.31–5.35 | not yet | |
+
 ## Discrepancies and typos found in v1
 
 1. Section 1.3 describes the `(f, G)`-move condition differently from Section 9.5: there it ranges
@@ -668,3 +683,37 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     entry conditions (no left copies of `Φ⁺_j` after `σ(j, j + 1)^{±1}`, no right copies of `Φ⁺_{j+1}` after
     `σ(j, j + 1)^{±1}`, `j ≤ 2`) come from the domains of the transition rules (`left_not_mem_dom_sig4b`,
     `right_not_mem_dom_sig4b`).
+65. Section 5.10 (`M5.lean`). `M₅` is built like `M̄₄` (item 56): the part `t` is part `0` (one letter), and `M₅(0)`
+    and `M₄` are blocks at offset `1` (`b50`, `b54`), composed through `σ(01)`; the hardware is cyclic and the sectors
+    `0` and `1` have no letters. The part `j` of `M̄₂` and of `M₄` is the part `j + 1` of `M₅`, so Lemma 5.28 is stated
+    with the parts `(E.bP' i).succ` etc. The rules of `M₅` are `.inl ℓ` (`M₅(0)`), `.inr none` (`σ(01)`) and
+    `.inr (some ρ)` (the copy of `M₄`, which gives `M₅(1)`, …, `M₅(5)` with their transition rules).
+66. `M₅(0)` (`M5.lean`). The blocks are `Q'_{i,ℓ}P'_iR'_i` (orientation `true`, `RL(Φ⁺)`) and `P''_iR''_iQ''_{i,r}`
+    (orientation `false`, `LR(Φ⁺)`). The rule `ℓ` acts on the block of `Q_p` as the signed rule
+    `pθ p ℓ = twIf (orient p) (ℓ, true)` of its primitive machine, as in `M₃(4)`: the `LR`-blocks run the twisted
+    history, so one history runs `RL` for `H` and `LR` for `H⁻¹` together, and the `P''_iR''_i`-sectors keep
+    `(P'_iR'_i)⁻¹`. W25 does not say which copies of `Φ⁺` are used in the `Q'_{i,ℓ}P'_i`- and `R''_iQ''_{i,r}`-sectors;
+    the left copies of `M̄₂` are used (`emb0`). The `Q₀Q₁`-sector is unlocked with its whole alphabet as domain and
+    `α = ω = 1` there, as W25 says.
+67. `σ(01)` (`M5.lean`). W25 only says which sectors it does not lock. Its domain here is the tape alphabet of the
+    `Q₀Q₁`-sector together with the left historical alphabets (`dom01`). This is what the proof of Lemma 5.30 uses
+    (`σ(01)` applied to the end of `M₅(0)` gives the copy of a tame input configuration of `M₄`), and the proof of
+    Lemma 5.28(a) uses that the words before and after `σ(01)^{±1}` have no right historical letters.
+68. Lemma 5.28 (`M5Lemma528.lean`). "Step history `(01)(1)(10)`" is read as: the history is `σ(01) h σ(01)⁻¹` with `h`
+    a word in the rules of `M₅(1)` (the first phase of `M₁`, `InPh 1`); "`(10)(0)(01)`" as `σ(01)⁻¹ h σ(01)` with `h` a
+    word in the rules of `M₅(0)`. (a) is proved as Lemma 5.11(b): the restriction to the two-letter subword is the
+    copy of a computation of `M̄₂`, hence of `M₂` (`HistData.reflect_pair'`), whose first and last words lie in the
+    domain of `σ(01)`; `HistData.hword_eq_one_of_sides` (right side) makes `h` empty, against reducedness.
+    (b) is proved as Lemma 5.21: the restriction to the subword is the copy of a computation of the primitive machine of
+    the block (`comp_prim0`) in its last phase, empty by Lemma 2.6(4) and the corrected Lemma 2.7 (`PrimShape`). The
+    restriction uses only sectors inside a block (`hLs_of`): for `n = 1` the sector to the left of the block of
+    `Q'_{0,ℓ}` is the `Q₀Q₁`-sector, which `M₅(0)` does not lock.
+69. Lemma 5.30(1) (`M5Lemma530.lean`), as in W25: `comp50` runs the primitive machines in parallel in `M₅(0)` (like
+    `comp34`, the `Q₀Q₁`-sector keeping its word); the standard computations of `RL` for `H_w` and of `LR` for `H_w⁻¹`
+    start and end with the tape words of `Ī₂(w, H_w)` (`tI2_eq_tape50`), so `σ(01)` gives the copy of `I₄(w, H_w)`,
+    accepted by Lemma 5.24(1) with the same constant. The statement adds that the accepting computation is reduced, of
+    length `(2k + 4)‖H_w‖ + 2k + 5` (`2‖H_w‖ + 1` rules of `M₅(0)`, `σ(01)`, and the computation of Lemma 5.24(1)).
+70. Lemma 5.30(2) is not formalized: its proof uses Lemma 5.29 (the step history of a reduced computation of `M₅`),
+    which is not done. Its "if" direction presumably fails as that of Lemma 5.24(2) does (item 55): `I₅(w, 1)`,
+    `w ∈ R₁`, is a tame input configuration (`tameInput_I5`), and the "only if" direction would give `‖H‖ ≥ k' ≥ 1` for
+    any accepted one; this is not proved here. In the proof, `W ≡ I(w, H)` should read `W ≡ I₅(w, H)`.
