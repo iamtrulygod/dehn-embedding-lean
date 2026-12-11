@@ -32,6 +32,11 @@ import DehnEmbedding.Machines.M4barCaseFour
 import DehnEmbedding.Machines.M4barWork
 import DehnEmbedding.Machines.M4barLowMaps
 import DehnEmbedding.Machines.M4barCaseLow
+import DehnEmbedding.Machines.M4barTrans
+import DehnEmbedding.Machines.M4barEntry4
+import DehnEmbedding.Machines.M4barBase527
+import DehnEmbedding.Machines.M4barUV
+import DehnEmbedding.Machines.M4barLemma527
 import DehnEmbedding.Machines.Move
 import DehnEmbedding.Machines.Submachine
 import DehnEmbedding.Machines.WordMap

@@ -262,7 +262,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | tame input configurations of `M₄` | `M1Data.IsTameInput4` | copies of those of `M₃` |
 | Lemma 5.24(2) | `M1Data.lemma_5_24_2` (reduced computations), `lemma_5_24_2_accepts` (accepted configurations) | items 54, 55; `‖H‖ ≥ k` as `k' ≤ ‖H‖` (item 33); the printed converse is false: `lemma_5_24_2_converse_false` |
 
-## Section 5.9 in Lean (`DehnEmbedding/Machines/M4bar.lean`, `M4barSectors.lean`, `M4barLemma525.lean`, `M4barCharge.lean`, `M4barCaseFour.lean`, `M4barWork.lean`, `M4barLowMaps.lean`, `M4barCaseLow.lean`)
+## Section 5.9 in Lean (`DehnEmbedding/Machines/M4bar.lean`, `M4barSectors.lean`, `M4barLemma525.lean`, `M4barCharge.lean`, `M4barCaseFour.lean`, `M4barWork.lean`, `M4barLowMaps.lean`, `M4barCaseLow.lean`, `M4barTrans.lean`, `M4barEntry4.lean`, `M4barBase527.lean`, `M4barUV.lean`, `M4barLemma527.lean`)
 
 | Paper | Lean | Notes |
 |---|---|---|
@@ -282,7 +282,15 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Case 4 (letters `Q_i^{±1}` only) | `M1Data.aLen_le_of_Q23` (`j = 2, 3`; `αω_one_23`, `afterB_beforeB_23`), `aLen_le_of_Q1` (`j = 1`; Lemma 5.2) | item 60 |
 | `M̄₂`, `M₁` and `Move` in `M̄₄` | `M1Data.b24`, `isSubmachine_b24`, `comp_M2bar_of_M4b`, `mapsRule_14`, `mapsRule_Mv`, `comp_Mv_of_M4b`, `norm_rl_le`; `MapsRule.comp`, `HistData.mapsRule_pl` | |
 | Remark 5.26 | no statement | |
-| Lemma 5.27 | stated: `M1Data.Lemma527 k c₁`; not proved | item 56 |
+| Lemma 5.27 | stated: `M1Data.Lemma527 k c₁`; from Lemma 5.25: `lemma_5_27_of_525` (`c₁ = 2 C527 c₀`); proved: `M1Data.lemma_5_27` (`k ≥ 1`), `lemma_5_27_uniform` (one constant for all `k ≥ 1`) | items 56, 62–64; same hypotheses as Lemma 5.25 |
+| Lemma 5.27 without valleys | `M1Data.lemma527NoValley`; bounds on sequences `chain_bound`, `sandwich` | item 62 |
+| the transition rules keep the `a`-length; positions; inverse computations | `M1Data.aLen_apply_of_ne`, `eq_sig_of_ne`, `pos_chain`, `aLen_apply_of_noMv`; `reducedComp_invRev`, `run_invRev_take`, `getElem_invRev` | item 62 |
+| Cases 1 and 3 (a moving letter: no `σ(34)^{±1}`, `σ(45)^{±1}`) | `M1Data.entry4_bound`, `no_tau_block`, `zeta_locks_rdom`, `exists_unlocked_of_not_isReduced` | item 63(a) |
+| the base at a transition rule | `M1Data.uv_of_trans` (`HasUVa4`, `HasUVb4`, `liftB4`), `locks_sig4`, `uv_of_refN` | item 63(c) |
+| Lemmas 5.22, 5.23 in `M̄₄` | `M1Data.exists_M2bar_of_M4b`, `aLen_le_block`, `not_admits_sig4b`, `left_not_mem_dom_sig4b` | item 64 |
+| Lemma 5.14, third conclusion, right letters, in `M̄₂` and `M̄₄` | `M1Data.uv_M2bar_right`, `not_admits_sig4b_right`, `right_not_mem_dom_sig4b` | item 63(c) |
+| Cases 2, 4, 6, 7 (world (a)) | `M1Data.chainA`, `middleA`, `block_bound`, `block525` | item 63(b) |
+| Cases 5, 8 (world (b)) | `M1Data.chainB`, `block_of_noTrans` | item 63(c) |
 
 ## Discrepancies and typos found in v1
 
@@ -557,7 +565,8 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     rule locks them. Lemma 5.24(1) is transferred (`lemma_5_24_1_bar`). Lemmas 5.25 and 5.27 are stated as
     `Lemma525 k c₀`, `Lemma527 k c₁` (with `M̄₄(j)` as the rules at position `j`, `InStep j`, and the intermediate
     words `run W (h.take i)`); the paper's claim is that they hold for suitable constants. Lemma 5.25 is proved
-    (`lemma_5_25`; `j = 5` and `j = 4`: items 57, 58; `j ≤ 3`: items 59–61); Lemma 5.27 is not formalized.
+    (`lemma_5_25`; `j = 5` and `j = 4`: items 57, 58; `j ≤ 3`: items 59–61); Lemma 5.27 is proved from it
+    (items 62–64).
 57. Lemma 5.25 (`M4barSectors.lean`, `M4barLemma525.lean`). (a) The proof starts by splitting the computation at an
     interior word `W_i` with `|W_i|_a ≤ |W₀|_a` and applying the statement to both parts. With the bound
     `c₀(|W₀|_a + |W_t|_a)` this does not close: the first part only gives `c₀(|W₀|_a + |W_i|_a) ≤ 2c₀|W₀|_a`, and
@@ -623,3 +632,39 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     (c) The constants: `1 + 4N` for `j = 2, 3`, `c + 1 + 4N` for `j = 1` (`c` from Lemma 5.2), `2` for `j = 4` and `1`
     for `j = 5`. None depends on `k`, so `lemma_5_25_uniform` gives one constant for all `k`; the paper chooses `k`
     before `c₀`, so `lemma_5_25` (a constant for each `k`, through `lemma_5_25_of_low`) is the paper's statement.
+62. Lemma 5.27 (`M4barTrans.lean`, `M4barEntry4.lean`, `M4barBase527.lean`, `M4barUV.lean`, `M4barLemma527.lean`)
+    is proved from Lemma 5.25 (`lemma_5_27_of_525`: `Lemma525 k c₀` gives `Lemma527 k c₁` with
+    `c₁ = 2(c₀ + 2)(4c₀(N̄ + 2) + 1)⁴`, `N̄ = Nb`), so under the hypotheses of item 61 (`lemma_5_27`, and
+    `lemma_5_27_uniform` with one constant for all `k`). It assumes `k ≥ 1`, as `lemma_5_24_1_bar` does (Claim A uses
+    that the primitive machines have at least one phase step, `2k - 1 ≥ 1`); `k = 0` is not covered. As in the paper the
+    proof first passes to computations whose interior words are longer than both ends (`aLen_le_of_noValley`); the
+    transition rules write nothing (`aLen_apply_of_ne`), so the first and last rules are not transitions; consecutive
+    rules meet at the same position (`pos_chain`; a base with only letters `t` has no tape letters,
+    `aLen_eq_zero_of_parts`); everything before a transition up is bounded through the inverse computation
+    (`reducedComp_invRev`, `run_invRev_take`).
+63. Lemma 5.27, the cases. The eight cases of W25 are regrouped. (a) Cases 1 and 3: if the base has a moving letter of
+    `M̄₄(4)` (`Mv4`; the letters `R'_i`, `P''_i`), a rule `σ(34)` or `σ(45)⁻¹` at position `y` gives
+    `|W_{y+1}|_a ≤ |W_t|_a` (`entry4_bound`): after it only rules `τ` of the entry phase can come, since a connecting
+    rule `ζ_0` or `ζ_{2k-2}⁻¹` locks the sector of the turn of the faulty base, and leaving `M̄₄(4)` again would either
+    cancel or write a nonempty word into a locked sector (`no_tau_block`); the bound itself is the charging argument of
+    item 58 (`aLen_le_of_charge`) in place of the paper's Theorems 2.6 and 2.7. With no valley, no `σ(34)^{±1}`,
+    `σ(45)^{±1}` occurs at all. (b) World (a) (Cases 2, 4, 6, 7): the base has a subword `UV` of Lemma 5.22(a). After
+    `σ(j, j + 1)⁻¹`, `j ≤ 3`, the computation only goes down (`not_admits_sig4b`) and every later word is at most
+    `D⁴|W_t|_a`, `D = 4c₀(N̄ + 2) + 1`, by Lemmas 5.22(a) and 5.25 in each block (`block_bound`, `chainA`); before
+    `σ(j, j + 1)` symmetrically; in between there is one block (Lemma 5.25) or, without moving letters, a run at the
+    positions `4`, `5` with `σ(45)^{±1}`, which keeps the `a`-length (`middleA`, `aLen_apply_of_noMv`, `still5`).
+    (c) World (b) (Cases 5, 8): otherwise every transition rule admits a word whose base has a turn `(R'_i)⁻¹R'_i` or
+    `P''_i(P''_i)⁻¹` and a moving letter (`uv_of_trans`: the transition rules lock the sectors `≤ n` and the `LkN`
+    sectors, and an all-`Q` base would be reduced), so by (a) all transitions are `σ(12)^{±1}`, `σ(23)^{±1}`. After
+    `σ(j, j + 1)`, `j ≤ 2`, the computation only goes up: a nonempty run of `M̄₄(j + 1)` from and to
+    `σ(j, j + 1)⁻¹`-admissible words is impossible, since its turn gets a right copy of a letter of `Φ⁺_{j+1}` (the third
+    conclusion of Lemma 5.14, `uv_M2bar_right`, `not_admits_sig4b_right`), which `σ(12)`, `σ(23)` do not have in their
+    domains (`right_not_mem_dom_sig4b`). The blocks are bounded by Lemmas 5.22(b) and 5.25 (`chainB`), the stretch
+    between the last transition down and the first transition up is one block.
+64. Lemmas 5.22 and 5.23 in `M̄₄` (`M4barUV.lean`). W25 applies them to `M̄₄` without comment. Here a two-letter subword
+    `UV` (no letter `t`) of a computation of `M̄₄(j)`, `j ≤ 3`, is the copy of a computation of `M̄₂`
+    (`exists_M2bar_of_M4b`), so the one-sector statements of `M4Lemma522.lean` and `M4Lemma523.lean` transfer:
+    `aLen_le_block` (Lemma 5.22, `|W₀|_a ≤ (2s - 1)|W_t|_a`) and `not_admits_sig4b` (the core of Lemma 5.23). The
+    entry conditions (no left copies of `Φ⁺_j` after `σ(j, j + 1)^{±1}`, no right copies of `Φ⁺_{j+1}` after
+    `σ(j, j + 1)^{±1}`, `j ≤ 2`) come from the domains of the transition rules (`left_not_mem_dom_sig4b`,
+    `right_not_mem_dom_sig4b`).

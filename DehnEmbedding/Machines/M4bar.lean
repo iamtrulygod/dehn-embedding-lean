@@ -26,8 +26,9 @@ stated here (`Lemma525`, `Lemma527`). Lemma 5.25 is proved for `j = 5` and reduc
 proved in `DehnEmbedding.Machines.M4barCaseFour`, which reduces Lemma 5.25 to its Cases 3–5
 (`j ≤ 3`, `lemma_5_25_of_low`); these are proved in `DehnEmbedding.Machines.M4barCaseLow`, which
 gives Lemma 5.25 (`lemma_5_25`, `lemma_5_25_uniform`) for normalized rules of `M₁(1)`, `M₁(2)`,
-`M₁(3)` and a Move machine `Move`. Lemma 5.27 is not proved. See `notes/STATEMENT.md`,
-items 56–61.
+`M₁(3)` and a Move machine `Move`. Lemma 5.27 is proved from Lemma 5.25 in
+`DehnEmbedding.Machines.M4barLemma527` (`lemma_5_27`, `lemma_5_27_uniform`, for `k ≥ 1`). See
+`notes/STATEMENT.md`, items 56–64.
 
 ## Main definitions
 
@@ -197,8 +198,8 @@ def Lemma525 (k c₀ : ℕ) : Prop :=
         ((E.M4b k).run W (h.take i)).aLen ≤ c₀ * (W.aLen + W'.aLen)
 
 /-- The statement of **W25 Lemma 5.27** with the constant `c₁`: along a reduced computation
-`W₀ → ⋯ → W_t` of `M̄₄` with faulty base, `|W_i|_a ≤ c₁ max(|W₀|_a, |W_t|_a)`. (Not proved
-here.) -/
+`W₀ → ⋯ → W_t` of `M̄₄` with faulty base, `|W_i|_a ≤ c₁ max(|W₀|_a, |W_t|_a)`. (Proved in
+`DehnEmbedding.Machines.M4barLemma527`.) -/
 def Lemma527 (k c₁ : ℕ) : Prop :=
   ∀ (W W' : Word (Unit ⊕ E.Q4 (2 * k - 1)) E.A2b) (h : List (E.R4 (2 * k - 1) × Bool)),
     (E.M4b k).ReducedComp W h W' → Hardware.IsFaulty ((E.M4b k).base W) → ∀ i ≤ h.length,

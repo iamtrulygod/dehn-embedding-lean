@@ -72,7 +72,14 @@ letters moved by the primitive machines (`M4barCharge.lean`; item 58), so Lemma 
 with the copies of `M̄₂`, `M₁` and `Move` in `M̄₄` in `M4barLowMaps.lean` and the bound of a sector against a
 historical sector in `M4barWork.lean`; this gives Lemma 5.25 (`lemma_5_25`, and `lemma_5_25_uniform` with one constant
 for all `k`), assuming the rules of `M₁(1)`, `M₁(2)`, `M₁(3)` normalized (as for Lemma 5.15) and `Move` an
-`(L, f, C)`-Move machine (items 59–61). Lemma 5.27 is stated, not proved.
+`(L, f, C)`-Move machine (items 59–61). Lemma 5.27 is proved from Lemma 5.25 for `k ≥ 1` (`M4barLemma527.lean`:
+`lemma_5_27`, and `lemma_5_27_uniform` with one constant for all `k`), under the same hypotheses (items 62–64). The
+cases of its proof are regrouped: with a moving letter of `M̄₄(4)` in the base, no transition `σ(34)^{±1}`,
+`σ(45)^{±1}` occurs (Claim A, `M4barEntry4.lean`, by charging); if the base has a subword `UV` of Lemma 5.22(a), the
+computation goes down after a transition down and up before a transition up (the core of Lemma 5.23 in `M̄₄`,
+`M4barUV.lean`), and otherwise every transition gives a turn `(R'_i)⁻¹R'_i` or `P''_i(P''_i)⁻¹` and a moving letter
+(`M4barBase527.lean`), where there is no peak by the third conclusion of Lemma 5.14; each block is bounded by Lemmas
+5.22 and 5.25 (`M4barLemma527.lean`, with the transition rules and inverse computations in `M4barTrans.lean`).
 
 Done (`DehnEmbedding/MoveMachines/`), Sections 3.2 and 3.3 with proofs: the one-letter machines and `Move_{1,X}`, which
 is an `(F(X), n², 0)`-Move machine with the computational 2-move condition (Lemma 3.16,
@@ -91,7 +98,7 @@ in `MoveCore.lean`; restrictions to subwords `Q₁Q₂Q₃`, `Q₃⁻¹Q₂⁻¹
 `MoveMain.lean`.
 
 Not yet: the move condition of Definition 9.14 and Remark 9.16 (it needs bands, trapezia and the machine of Sections
-5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Lemma 5.27, Sections 5.10 onwards
+5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Sections 5.10 onwards
 and the proofs of the theorems. `notes/STATEMENT.md` gives the three statements, the Lean name of each ingredient, what is missing, the
 Lean names of the Section 5 lemmas, and the discrepancies found in the paper.
 
