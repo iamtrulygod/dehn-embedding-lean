@@ -262,7 +262,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | tame input configurations of `M₄` | `M1Data.IsTameInput4` | copies of those of `M₃` |
 | Lemma 5.24(2) | `M1Data.lemma_5_24_2` (reduced computations), `lemma_5_24_2_accepts` (accepted configurations) | items 54, 55; `‖H‖ ≥ k` as `k' ≤ ‖H‖` (item 33); the printed converse is false: `lemma_5_24_2_converse_false` |
 
-## Section 5.9 in Lean (`DehnEmbedding/Machines/M4bar.lean`, `M4barSectors.lean`, `M4barLemma525.lean`)
+## Section 5.9 in Lean (`DehnEmbedding/Machines/M4bar.lean`, `M4barSectors.lean`, `M4barLemma525.lean`, `M4barCharge.lean`, `M4barCaseFour.lean`)
 
 | Paper | Lean | Notes |
 |---|---|---|
@@ -272,10 +272,11 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | revolving and faulty bases | `Hardware.IsRevolving`, `Hardware.IsFaulty` (`s-machine-emulation-lean`) | |
 | `Ī₄(w, H)` and Lemma 5.24(1) for `M̄₄` | `M1Data.I4b`, `lemma_5_24_1_bar` | |
 | `M̄₄(j)` | `M1Data.InStep j` | |
-| Lemma 5.25 | stated: `M1Data.Lemma525 k c₀`; by step `j`: `Lemma525At k c₀ j` (`lemma525_iff`); from Cases 2–5: `lemma_5_25_of_cases` | items 56, 57; Cases 2–5 (`j ≤ 4`) stated as `Lemma525NoValley k C j`, not proved |
+| Lemma 5.25 | stated: `M1Data.Lemma525 k c₀`; by step `j`: `Lemma525At k c₀ j` (`lemma525_iff`); from Cases 2–5: `lemma_5_25_of_cases`; from Cases 3–5: `lemma_5_25_of_low` | items 56–58; Cases 3–5 (`j ≤ 3`) stated as `Lemma525NoValley k C j`, not proved |
 | Lemma 5.25, reduction to computations without valleys | `M1Data.lemma525At_of_noValley`; for any S-machine `aLen_le_of_noValley`, `le_two_mul_max_of_noValley` | item 57(a) |
 | Lemma 5.25, Case 1 (`j = 5`) | `M1Data.lemma_5_25_five`, `lemma525At_five`, `oneSided_five`; tools `OneSided`, `base_two_kind`, `norm_tapeSeq_le_max`, `aLen_le_of_oneSided` | item 57(b); any base |
 | Lemma 5.25 for `j = 0`, `j ≥ 6` (no rules) | `M1Data.lemma525At_of_not` | item 57(c) |
+| Lemma 5.25, Case 2 (`j = 4`) | `M1Data.lemma525NoValley_four` (constant `1`); no connecting rule: `chain_phase`, `oneSided_four`; a connecting rule: `locks4_iff`, `norm_acc4`, `still4`, and for any S-machine `aLen_le_of_charge`, `charge_sum`, `comp_w_eq_acc`, `sectorOf_of_isSector` | item 58 |
 | Remark 5.26 | no statement | |
 | Lemma 5.27 | stated: `M1Data.Lemma527 k c₁`; not proved | item 56 |
 
@@ -436,13 +437,14 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 32. Proof of Lemma 5.19. After `σ(34)` the `R′Q′_r`- and `Q″_ℓP″`-sectors are empty (`σ(34)` locks them), so on each
     of the bases of the lemma the subcomputation is a computation of `LR_k` or `RL_k` in phase `0` whose first and
     last words have no letters in the sector the machine empties. For the bases `(QPR)^{±1}` Lemma 2.6(4) gives an
-    empty history. For the turns `R⁻¹P⁻¹PR` (in `LR_k`) and `QPP⁻¹Q⁻¹` (in `RL_k`) the printed Lemma 2.7 is false
-    (`s-machine-emulation-lean`, `notes/DEFINITIONS.md`, items 22–27); the proof uses its corrected form
+    empty history. For the turns `R⁻¹P⁻¹PR` (in `LR_k`) and `QPP⁻¹Q⁻¹` (in `RL_k`) the printed Lemma 2.7 is false for `k ≥ 2`
+    (`LRk.lemma_2_7_index_false`, `RLk.lemma_2_7_index_false`; for `k = 1` it holds on these bases,
+    `LR.lemma_2_7_R`, `RL.lemma_2_7_Q`; `s-machine-emulation-lean`, `notes/DEFINITIONS.md`, items 22–27); the proof uses its corrected form
     (`turn_structure`, `outer_tau`): a reduced computation on such a base with empty outer sector consists of rules
     `τ` only, possibly after one connecting rule `ζ_j` with `movesLeft j` equal to the side of the turn, and in phase
     `0` that side is the wrong one; with rules `τ` only, the outer sector at the end has length `‖h‖`, so `h` is empty.
 33. Lemma 5.20(2) is false as printed whenever `R₁` is nonempty: stop the computation of Lemma 5.20(1) just after the
-    connecting rule `ζ_{2k-2}` of the primitive machines. All state letters are then end letters (the last phase), and
+    connecting rule `ζ_{2k-2}` (0-based; the paper's `ζ_{2k−1}`) of the primitive machines. All state letters are then end letters (the last phase), and
     the `P′R′`- and `P″R″`-sectors are empty (the primitive machines have just moved the copies of `H` into the
     `R′Q′_r`- and `Q″_ℓP″`-sectors), so the configuration is a tame end configuration, but it is not `A₃(H)` since
     `‖H‖ ≥ k ≥ 1`. The step of the proof that applies Lemma 2.8 to the restriction of `W_{s+1} → ⋯ → W_t` to
@@ -551,7 +553,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     rule locks them. Lemma 5.24(1) is transferred (`lemma_5_24_1_bar`). Lemmas 5.25 and 5.27 are only stated
     (`Lemma525 k c₀`, `Lemma527 k c₁`, with `M̄₄(j)` as the rules at position `j`, `InStep j`, and the intermediate
     words `run W (h.take i)`); the paper's claim is that they hold for suitable constants. Lemma 5.25 is proved for
-    `j = 5` and reduced to the cases `j ≤ 4` (item 57); Lemma 5.27 is not formalized.
+    `j = 5` and `j = 4` and reduced to the cases `j ≤ 3` (items 57, 58); Lemma 5.27 is not formalized.
 57. Lemma 5.25 (`M4barSectors.lean`, `M4barLemma525.lean`). (a) The proof starts by splitting the computation at an
     interior word `W_i` with `|W_i|_a ≤ |W₀|_a` and applying the statement to both parts. With the bound
     `c₀(|W₀|_a + |W_t|_a)` this does not close: the first part only gives `c₀(|W₀|_a + |W_i|_a) ≤ 2c₀|W₀|_a`, and
@@ -565,5 +567,22 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     is then fixed, multiplied on one side (Lemma 2.3) or conjugated (Lemma 2.5), so it is never longer than at one of
     the ends (`norm_tapeSeq_le_max`), and `|W_i|_a ≤ |W₀|_a + |W_t|_a` (`lemma_5_25_five`, `c₀ = 1`).
     (c) There are no rules at the positions `j = 0` and `j ≥ 6`, so the statement holds there with `c₀ ≥ 1`
-    (`lemma525At_of_not`). (d) Not proved: Cases 2–5 (`j ∈ {1, 2, 3, 4}`), stated as `Lemma525NoValley k C j`;
-    `lemma_5_25_of_cases` gives Lemma 5.25 for every large `c₀` from them.
+    (`lemma525At_of_not`). (d) Not proved: Cases 3–5 (`j ∈ {1, 2, 3}`), stated as `Lemma525NoValley k C j`;
+    `lemma_5_25_of_cases` gives Lemma 5.25 for every large `c₀` from Cases 2–5, and `lemma_5_25_of_low` from Cases
+    3–5 (Case 2 is item 58).
+58. Lemma 5.25, Case 2 (`j = 4`; `M4barCharge.lean`, `M4barCaseFour.lean`), proved for computations without valleys
+    with the constant `1` and no further hypothesis (`lemma525NoValley_four`). (a) Without connecting rules the paper
+    refers to Case 1. This needs that consecutive rules `τ_i(y)`, `τ_{i'}(y')` have `i = i'` (the phase is read in
+    the state letter of any part other than `t`, and a base cannot have two letters `t^{±1}` next to each other:
+    `chain_phase`, `exists_part_ne_zero`); then every sector is one-sided (`oneSided_four`). (b) With a connecting
+    rule the paper takes the last one, `χ`, applied to `W_s`, and shows `|W_s|_a ≤ |W_t|_a` on the active subwords of
+    a cyclic permutation of the base with Lemmas 2.6(5) and 2.7, which contradicts the absence of valleys. The Lean
+    proof replaces the active subwords by a charging argument valid for any connecting rule `χ` in the history and
+    any later rules of `M̄₄(4)`: every rule writes `g` on the left and `g⁻¹` on the right of each moving letter
+    (`R'_i`, `P''_i`) with the same word `g` (`norm_acc4`) and nothing elsewhere (`still4`); `χ` locks exactly one of
+    the two sectors next to each moving letter (`locks4_iff`), and those sectors are empty in `W_s`. Summing over the
+    sectors of the base with signs `±1` (locked or not), the letters taken from the free sectors are at most those put
+    into the locked ones (`charge_sum`, `aLen_le_of_charge`; the base only needs equal first and last letters). With
+    `|W_{s+1}|_a = |W_s|_a` (a connecting rule writes nothing) this forces `t ≤ 1`, where the bound is trivial.
+    (c) If `Φ⁺` is empty there are only connecting rules; this is covered by (b) (no letter moves) and by (a) (empty
+    history).

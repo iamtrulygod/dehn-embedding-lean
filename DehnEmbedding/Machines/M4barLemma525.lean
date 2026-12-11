@@ -92,6 +92,7 @@ omit [Finite RM] [Finite RS] [DecidableEq X] [DecidableEq Z] [DecidableEq AM] [D
 theorem of_inv_eq (a : E.A2b) : (FreeGroup.of a)⁻¹ = FreeGroup.mk [(a, false)] := by
   rw [FreeGroup.of, FreeGroup.inv_mk]; rfl
 
+omit [DecidableEq AM] [DecidableEq AS] in
 /-- **The rules of `M̄₄(5)` are one-sided** on every sector of `M̄₄`: on the `P'_iR'_i`-sectors
 they write their letter on the right, on the `P''_iR''_i`-sectors its inverse on the left, and
 they lock the tape words of the other sectors in place. -/
