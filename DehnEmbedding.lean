@@ -43,7 +43,10 @@ import DehnEmbedding.Machines.M5Lemma529
 import DehnEmbedding.Machines.M5Lemma530
 import DehnEmbedding.Machines.M5Lemma530b
 import DehnEmbedding.Machines.M5Lemma531
+import DehnEmbedding.Machines.M5Lemma531Blocks
+import DehnEmbedding.Machines.M5Lemma531a
 import DehnEmbedding.Machines.Move
+import DehnEmbedding.Machines.PrimTime
 import DehnEmbedding.Machines.Submachine
 import DehnEmbedding.Machines.WordMap
 import DehnEmbedding.MassCondition

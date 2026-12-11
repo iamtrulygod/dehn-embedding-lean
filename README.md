@@ -92,8 +92,11 @@ through `HistData.hword_eq_one_of_sides`; `lemma_5_28_b`, as Lemma 5.21 through 
 in parallel in `M₅(0)`, `comp50`); Lemma 5.29 (`lemma_5_29`: the step history of a reduced computation in the standard
 base, as a path of positions whose transitions form a factor of `(01)(12)(23)(34)(45)(54)(43)(32)(21)(10)`) and
 Lemma 5.30(2) (`lemma_5_30_2`, the "only if" direction with the uniqueness and length statements; the printed "if"
-direction is false, `lemma_5_30_2_converse_false`), and Lemma 5.31(a) for `j = 5` (`lemma_5_31_a_five`, with the
-bound `t ≤ max(|W₀|_a, |W_t|_a)`). Choices W25 leaves open are recorded in `notes/STATEMENT.md` (items 65–73).
+direction is false, `lemma_5_30_2_converse_false`), and Lemma 5.31(a) (`lemma_5_31_a`, for `k ≥ 1` and W25's
+parameter choice `N ≫ k` in the form `18k + 9 ≤ N`; stronger bounds for `j ≠ 4`: `t ≤ max(|W₀|_a, |W_t|_a) + 1` for
+`j = 0`, `t ≤ max(|W₀|_a, |W_t|_a)` for `j ∈ {1, 2, 3, 5}`), with the time bound of a primitive machine derived from
+the proof of Lemma 2.6 (`prim_length_le`) and Lemma 2.4(c) for one sector (`lemma_2_4_sector`). Choices W25 leaves
+open are recorded in `notes/STATEMENT.md` (items 65–78).
 
 Done (`DehnEmbedding/MoveMachines/`), Sections 3.2 and 3.3 with proofs: the one-letter machines and `Move_{1,X}`, which
 is an `(F(X), n², 0)`-Move machine with the computational 2-move condition (Lemma 3.16,
@@ -112,8 +115,8 @@ in `MoveCore.lean`; restrictions to subwords `Q₁Q₂Q₃`, `Q₃⁻¹Q₂⁻¹
 `MoveMain.lean`.
 
 Not yet: the move condition of Definition 9.14 and Remark 9.16 (it needs bands, trapezia and the machine of Sections
-5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Lemma 5.31 for `j ≤ 4`, Lemma 5.31(b)
-and Lemmas 5.32 onwards of Section 5.11, the later sections, and the proofs of the theorems. `notes/STATEMENT.md` gives the three statements, the Lean name of each ingredient, what is missing, the
+5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Lemma 5.31(b) and Lemmas 5.32 onwards
+of Section 5.11; the padding lemma giving `N ≫ k` by locked sectors (item 75 of `notes/STATEMENT.md`); the later sections, and the proofs of the theorems. `notes/STATEMENT.md` gives the three statements, the Lean name of each ingredient, what is missing, the
 Lean names of the Section 5 lemmas, and the discrepancies found in the paper.
 
 Narrowing: presentations are those of `burnside-dehn-lean`, whose relators are cyclically reduced; the paper allows

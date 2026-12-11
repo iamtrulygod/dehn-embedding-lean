@@ -292,7 +292,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Cases 2, 4, 6, 7 (world (a)) | `M1Data.chainA`, `middleA`, `block_bound`, `block525` | item 63(b) |
 | Cases 5, 8 (world (b)) | `M1Data.chainB`, `block_of_noTrans` | item 63(c) |
 
-## Sections 5.10–5.11 in Lean (`DehnEmbedding/Machines/M5.lean`, `M5Lemma528.lean`, `M5Lemma530.lean`, `M5Lemma529.lean`, `M5Lemma530b.lean`, `M5Lemma531.lean`)
+## Sections 5.10–5.11 in Lean (`DehnEmbedding/Machines/M5.lean`, `M5Lemma528.lean`, `M5Lemma530.lean`, `M5Lemma529.lean`, `M5Lemma530b.lean`, `M5Lemma531.lean`, `PrimTime.lean`, `M5Lemma531Blocks.lean`, `M5Lemma531a.lean`)
 
 | Paper | Lean | Notes |
 |---|---|---|
@@ -306,8 +306,14 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Lemma 5.30(1) | `M1Data.lemma_5_30_1`; the primitive machines in parallel: `comp50`, `comp50_I`, `tI2_eq_tape50` | item 69 |
 | Lemma 5.30(2) | `M1Data.lemma_5_30_2` (reduced computations), `lemma_5_30_2_accepts` (accepted configurations); step history `decomp_530`, the two parts `split_530`, `M₅(0)`: `m50_hist`, tameness after `σ(01)`: `tame_of_dom01`, `tameInput4_of` | items 70, 72; `‖H‖ ≥ k` as `k' ≤ ‖H‖` (item 33); the printed converse is false: `lemma_5_30_2_converse_false` |
 | Lemma 5.31(a) for `j = 5` | `M1Data.lemma_5_31_a_five` (`t ≤ max(|W₀|_a, |W_t|_a)`); one sector: `length_le_sector5`; the rules: `eq_five5`, `rule55_α`, `rule55_ω`, `rule55_pr` | item 73 |
-| Lemma 5.31(a) for `j ≤ 4`, Lemma 5.31(b) | not yet | item 73 |
-| Lemmas 5.32–5.35 | not yet | |
+| Lemma 5.31(a) | `M1Data.lemma_5_31_a` (all `j`, for `k ≥ 1` and `18k + 9 ≤ N`, `N = E.Nb + 1`) | items 74–77 |
+| Lemma 5.31(a) for `j = 0` | `M1Data.lemma_5_31_a_zero` (`t ≤ max(|W₀|_a, |W_t|_a) + 1`); one block: `block50_length_le`, `blk50_range`, `sum_blkLen50_le` | item 74 |
+| Lemma 5.31(a) for `j ∈ {1, 2, 3}` | `M1Data.lemma_5_31_a_mid` (`t ≤ max(|W₀|_a, |W_t|_a)`); Lemma 2.4(c) on one sector: `lemma_2_4_sector`; the `P'_iR'_i`-sector of `M̄₂`: `M2bar_rule_bR'`, `M2bar_two_mul_length_le` | item 76 |
+| Lemma 5.31(a) for `j = 4` | `M1Data.lemma_5_31_a_four` (`t ≤ max(|W₀|_a, |W_t|_a) + 2k − 1` for `18k + 9 ≤ N`); `M₃(4)` in `M₅`: `b345`, `isSubmachine_b345`, `eq_r345_of_flat`; one block: `block34_length_le`, `blk34_range`, `sum_blkLen34_le`; the summation: `length_le_of_blocks` | items 74, 75 |
+| time bound of a primitive machine (from the proof of Lemma 2.6) | `prim_length_le` (`t ≤ (m + 1) max(|W₀|_a, |W_t|_a) + m`), `length_le_of_okRun`, `two_mul_length_tau_le` | item 74 |
+| transfer to a submachine keeping the last word | `M1Data.reducedComp_of_lift5'`, `Block.aLen_liftConfig` | |
+| Lemma 5.31(b) | not yet | item 78 |
+| Lemmas 5.32–5.35 | not yet | item 78 |
 
 ## Discrepancies and typos found in v1
 
@@ -745,14 +751,55 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     history backwards from the copy of `Ī₂(w, H)` (computations are determined by their histories, `comp50_I`). For
     uniqueness the same decomposition is applied to the second computation, whose `M₅(0)`-part is then `hist(H)`
     again.
-73. Lemma 5.31 (`M5Lemma531.lean`). Only (a) for `j = 5` is formalized (`lemma_5_31_a_five`), with the bound
+73. Lemma 5.31 (`M5Lemma531.lean`). Part (a) for `j = 5` (`lemma_5_31_a_five`) has the bound
     `t ≤ max(|W₀|_a, |W_t|_a)`, stronger than the printed `max(|W₀|_a, |W_t|_a) + 2k` (W25's Case 4 gives
     `t ≤ max(|W₀|_a, |W_t|_a)/(s + 1)`). The rules of `M₅(5)` are those with source and target position `5`
     (item 71). As in W25, every rule of `M₅(5)` multiplies a `P'_iR'_i`-sector on the right by its letter and a
     `P''_iR''_i`-sector on the left by the inverse of its letter, so Lemma 2.3 bounds `t` by the lengths of that sector
     at the two ends (`length_le_sector5`); the two sectors `P'_0R'_0` and `P''_0R''_0` give `2t ≤ |W₀|_a + |W_t|_a`.
-    Not yet: (a) for `j ≤ 4` and (b). For `j ∈ {1, 2, 3}` they need W25 Theorem 2.4 on the `P'_xR'_x`-sectors and
-    Lemma 5.13 (`uv_M2`); for `j = 0` and `j = 4` the time bound of Lemma 2.6 for a reduced computation of a primitive
-    machine in the standard base (`r − ℓ ≤ 2k|W'_r|_a + 2k − 1`), which is not stated in `PrimShape`; and for `j = 4`
-    W25 uses the parameter choice `N ≫ k` to pass from `t ≤ (2k + 1)/(s + 1) · max(|W₀|_a, |W_t|_a) + 2k` to (a), while
-    here `N` is determined by `M₁`.
+    (a) for `j ≤ 4` is in items 74–77; (b) is not yet formalized (item 78).
+74. Lemma 5.31(a) for `j = 0` and `j = 4` (`PrimTime.lean`, `M5Lemma531Blocks.lean`). W25 bounds each block through
+    Lemma 2.6(1) (the maximal subcomputation of constant length) and the time bound `r − ℓ ≤ 2k|W'_r|_a + 2k − 1` of
+    Lemma 2.6. Neither the time bound nor the parts of Lemma 2.6(1) used here are stated in `PrimShape`; they are
+    derived from the proofs of Lemmas 2.6 and 2.8 in `PrimTime.lean`: a reduced computation of a primitive machine with
+    `m + 1` states between configurations has `t ≤ (m + 1) max(|W₀|_a, |W_t|_a) + m` (`prim_length_le`), so
+    `t ≤ 2k max(…) + 2k − 1` for `LR_k`, `RL_k` (`m = 2k − 1`; W25: `(2k + 1) max(…) + 2k − 1`) and
+    `t ≤ 2 max(…) + 1` for `LR`, `RL`. A reduced computation of `M₅(4)` (resp. `M₅(0)`) in the standard base is the
+    copy of one of `M₃(4)` (resp. `M₅(0)`) between configurations (`reducedComp_of_lift5'`, which keeps the last word);
+    on the block of each of the `2(s + 1)` doubled parts it is the copy of a reduced computation of the primitive
+    machine in the standard base (`block34_length_le`, `block50_length_le`; the tape words of a block are copies of
+    words of the primitive machine because the domains of the rules only contain such copies, `blk34_range`,
+    `blk50_range`). The blocks have disjoint sectors, so summing `t ≤ A(|W'_0|_a + |W'_t|_a) + B` over the blocks gives
+    `t ≤ max(|W₀|_a, |W_t|_a) + B` once `2A ≤ 2(s + 1)` (`length_le_of_blocks`). For `j = 0` (`A = 2`, `B = 1`, and
+    `s ≥ 1`) this is `t ≤ max(|W₀|_a, |W_t|_a) + 1` with no parameter condition (W25: `t ≤ 3/(s + 1) · max(…) + 2`,
+    then the parameter choices).
+75. Lemma 5.31(a) for `j = 4`, the parameter `N ≫ k`. W25 passes from `t ≤ (2k + 1)/(s + 1) · max(|W₀|_a, |W_t|_a) +
+    2k` and `N = 8s + n + 8 ≤ 9(s + 1)` to `t ≤ (18k + 9)/N · max(…) + 2k`, then to (a) by the parameter choice
+    `N ≫ k`. Here `N = E.Nb + 1 = n + 8s + 8` (the length of the standard base of `M₄`) is determined by `M₁`, so
+    `lemma_5_31_a_four` and `lemma_5_31_a` assume `18 * k + 9 ≤ E.Nb + 1`, which is W25's coefficient `(18k + 9)/N` at
+    most `1` (it gives `2k ≤ s`, used as `2 · 2k ≤ 2(s + 1)`). W25 achieves `N ≫ k` by the choice of parameters; in the
+    construction this is padding the standard base with locked sectors. The padding lemma (adding locked sectors keeps
+    the statements of Sections 5.1–5.11) is not formalized and remains to be done; until then the hypothesis is
+    explicit. The conclusion is `t ≤ max(|W₀|_a, |W_t|_a) + 2k − 1`.
+76. Lemma 5.31(a) for `j ∈ {1, 2, 3}` (`M5Lemma531a.lean`). The computation is the copy of a reduced computation of
+    `M̄₂` between configurations with rules of `M₁(j)`, which are labelled (`isSome_of_inPh`). Each labelled rule
+    multiplies the `P'_iR'_i`-sector of `M̄₂` (the copy of the historical sector of `Q'_i` of `M₂`) on the left by the
+    inverse of the copy `(!orient, φ)` of its label and on the right by the copy `(orient, φ)` (`M2bar_rule_bR'`);
+    different rules have different labels, and the two copies are disjoint, so Lemma 2.4(c) (`lemma_2_4_sector`)
+    gives `2t ≤ |W'_0|_a + |W'_t|_a` (`M2bar_two_mul_length_le`). One sector (`i = 0`) suffices:
+    `t ≤ max(|W₀|_a, |W_t|_a)`, as in W25.
+77. Lemma 5.31(a), all `j` (`lemma_5_31_a`). The bounds above give `t ≤ max(|W₀|_a, |W_t|_a) + 2k` for every `j` when
+    `k ≥ 1` (a standing choice) and `18k + 9 ≤ N` (item 75); for `j > 5` there are no rules of `M₅(j)`
+    (`pos5_bounds`), so the history is empty.
+78. Not yet: Lemma 5.31(b), Lemmas 5.32–5.35. Plan. (b) for `j = 0` and `j = 4`: from `σ(01)`-, `σ(43)`- or
+    `σ(45)`-admissibility (or a tame input configuration) one sector of each block is empty (for `j = 0` this extends
+    `block_of_dom01` from `Q'_0` to every doubled part, through `tame_of_dom01`); then the word form of Lemma 2.6(5)
+    (`lemma_2_6_5`) gives `|W'_0|_a ≤ |W'_t|_a` on each block, the `Q₀Q₁`-sector is unchanged by `M₅(0)` (its rules
+    have `α = ω = 1` there) and the other sectors are empty, so `|W₀|_a ≤ |W_t|_a`. (b) for `j ∈ {1, 2, 3}`: Lemma 5.13
+    (`uv_M2bar`) on every `P'_xR'_x`- and `P''_xR''_x`-sector, and Theorem 2.1 (`‖u_i‖ ≤ ‖u_{i+1}‖ + 2`) on the other
+    unlocked sectors, at most `s + 1` of them (the block of `M₁(j)` in `M₁`); the historical sectors of `M̄₂` and the
+    old sectors outside that block have `α = ω = 1`. Lemma 5.32: by Lemma 5.29 the history splits at at most four
+    transition rules into histories of `M₅(j)`, and (a), (b) give `t ≤ 128 max(…) + 10k + 4` and `|W₀|_a ≤ 32|W_t|_a`.
+    Lemma 5.33: Lemma 5.32 on the two sides of the maximal factor in `(45)(5)(54)` and Lemma 2.3 on a `P'_iR'_i`-sector
+    inside; it needs `10k + 4 ≤ 128N` (again `N ≫ k`, item 75) and `c₀` large. Lemmas 5.34, 5.35 need Theorem 2.2 and
+    the rest of Lemma 2.6.
