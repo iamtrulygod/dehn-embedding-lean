@@ -83,7 +83,7 @@ computation goes down after a transition down and up before a transition up (the
 
 Done (`DehnEmbedding/Machines/M5.lean`, `M5Lemma528.lean`, `M5Lemma529.lean`, `M5Lemma530.lean`, `M5Lemma530b.lean`,
 `M5Lemma531.lean`, `M5Lemma531Blocks.lean`, `M5Lemma531a.lean`, `M5Lemma531b.lean`, `M5Lemma532.lean`,
-`M5Lemma533.lean`),
+`M5Lemma533.lean`, `M5Lemma534.lean`, `M5Lemma534Model.lean`, `M5Lemma534Std.lean`, with `Locked.lean` and `PrimControlled.lean`),
 Section 5.10 and part of Section 5.11:
 the cyclic machine `M₅` (`M₅(0)`, which runs `RL(Φ⁺)` on the subwords `Q'_{i,ℓ}P'_iR'_i` and `LR(Φ⁺)` on the
 subwords `P''_iR''_iQ''_{i,r}` in parallel with the `Q₀Q₁`-sector unlocked, composed with `M₄` through `σ(01)`, with
@@ -102,7 +102,12 @@ the proof of Lemma 2.6 (`prim_length_le`) and Lemma 2.4(c) for one sector (`lemm
 sectors `P'_xR'_x`, `P''_xR''_x`); Lemma 5.32 (`lemma_5_32`, induction on the number of transition rules, with
 `18k + 9 ≤ N`); and Lemma 5.33 (`lemma_5_33`, for every `c₀ ≥ 8224` under the same hypotheses; the history is split as
 `A P G S B` by `decomp_touch`, with `A`, `B` free of the position `5`, `P`, `S` at most one transition rule and `G` at
-the position `5`). Choices W25 leaves open are recorded in `notes/STATEMENT.md` (items 65–81).
+the position `5`); and Lemma 5.34 (`lemma_5_34_base`: for a computation of `M₅` with a controlled history, every sector is locked
+by `ζ_{2i}` or `ζ_{2i+1}`, so the base is reduced and the words are determined by the history and the base;
+`lemma_5_34_std`: a reduced computation in the standard base with a controlled history is the standard computation for
+a word `G`, `‖H‖ = 2‖G‖ + 3`, all words have the same `a`-length and are accepted configurations; the primitive
+machine of one block in `PrimControlled.lean`, the standard computation lifted from `M₃(4)` to `M₅` in
+`M5Lemma534Model.lean`). Choices W25 leaves open are recorded in `notes/STATEMENT.md` (items 65–83).
 
 Done (`DehnEmbedding/MoveMachines/`), Sections 3.2 and 3.3 with proofs: the one-letter machines and `Move_{1,X}`, which
 is an `(F(X), n², 0)`-Move machine with the computational 2-move condition (Lemma 3.16,
@@ -121,7 +126,7 @@ in `MoveCore.lean`; restrictions to subwords `Q₁Q₂Q₃`, `Q₃⁻¹Q₂⁻¹
 `MoveMain.lean`.
 
 Not yet: the move condition of Definition 9.14 and Remark 9.16 (it needs bands, trapezia and the machine of Sections
-5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Lemmas 5.34 and 5.35 and the lemmas from 5.36 on
+5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Lemma 5.35 and the lemmas from 5.36 on
 of Section 5.11; the padding lemma giving `N ≫ k` by locked sectors (item 75 of `notes/STATEMENT.md`); the later sections, and the proofs of the theorems. `notes/STATEMENT.md` gives the three statements, the Lean name of each ingredient, what is missing, the
 Lean names of the Section 5 lemmas, and the discrepancies found in the paper.
 

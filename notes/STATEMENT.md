@@ -315,7 +315,9 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Lemma 5.31(b) | `M1Data.lemma_5_31_b` (all `j ≠ 5`, `|W₀|_a ≤ 2|W_t|_a`); `j ∈ {0, 4}`: `lemma_5_31_b_zero'`, `lemma_5_31_b_four'` (`|W₀|_a ≤ |W_t|_a`; one block: `block50_aLen_le`, `block34_aLen_le`); `j ∈ {1, 2, 3}`: `lemma_5_31_b_mid'` (sectors `secPr`, `secM`; `uv_secPr`, `M2bar_aLen_le_two_mul`) | item 79; assumes the rules of `M₁(1)`, `M₁(2)`, `M₁(3)` normalized (`NormalizedPh j`, item 29) |
 | Lemma 5.32 | `M1Data.lemma_5_32` (`k ≥ 1`, `18k + 9 ≤ N`, normalized rules); the hypothesis of (b): `Good5`; induction on the number of transitions: `good_bound` | item 80 |
 | Lemma 5.33 | `M1Data.lemma_5_33` (every `c₀ ≥ 8224`; same hypotheses as Lemma 5.32), `lemma_5_33_aux` (`t ≤ 8224 max(|W₀|_a, |W_t|_a) + 20k + 10`); the shape of the history: `decomp_touch` | item 81 |
-| Lemmas 5.34, 5.35 | not yet | item 82 |
+| Lemma 5.34, first part | `M1Data.lemma_5_34_base` (the base is reduced, the words are determined by the history and the base); the connecting rules `zeta5`, `IsConnecting5`, the histories `ctlHist`, `IsControlled5`; locking: `locks5_zeta_even`, `locks5_zeta_odd`, `exists_lock_controlled`; any S-machine: `isReduced_base_of_locked`, `eq_of_locked` | item 83 |
+| Lemma 5.34, second part | `M1Data.lemma_5_34_std` (`G`, the words `Ā₂(G)`, `‖H‖ = 2‖G‖ + 3`, equal `a`-lengths, accepted configurations); the standard computation: `ctl_model`, `X5`, `accepts_Xd`, `goodW_seg`; the controlled computation is the standard one: `std_forward`, `block_ctl`, `flat_of_path`, `ctl_prim` (primitive machine) | item 83 |
+| Lemma 5.35 | not yet | item 82 |
 
 ## Discrepancies and typos found in v1
 
@@ -825,10 +827,34 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     max(|W₀|_a, |W_t|_a)`, so W25's `+ 2` is not needed there), `A` by Lemma 5.32 applied to its inverse computation
     (`reducedComp_invRev`) and `B` by Lemma 5.32; the words before `P` and after `S` are admissible for transition
     rules, so `|W_r|_a ≤ 32|W₀|_a` and `|W_s|_a ≤ 32|W_t|_a`, giving `t ≤ 8224 max(|W₀|_a, |W_t|_a) + 20k + 10`.
-82. Not yet: Lemmas 5.34, 5.35. Plan. Lemma 5.34 needs Theorem 2.2 (locking, the base of a computation with a
-    controlled history is reduced, admissible words determined by the history) and the rest of Lemma 2.6 for the
-    primitive machine running in parallel; its second part (the copies of `H₁`, `‖H‖ = 2‖H₁‖ + 3`, accepted
-    configurations) needs the identification of the historical sectors and `lemma_5_30_2_accepts`. Lemma 5.35 is a
+82. Not yet: Lemma 5.35 (Lemma 5.34 is item 83). Lemma 5.35 is a
     statement about computations in a subword base `Q'_{i,ℓ}P'_iR'_iQ'_{i,r}` (resp. `Q''_{i,ℓ}P''_iR''_iQ''_{i,r}`),
     which needs admissible words over subwords of the standard base and Lemmas 5.16, 5.19, 5.28 for them, not only
     over the full base as in Lemmas 5.29–5.33.
+83. Lemma 5.34 (`Locked.lean`, `PrimControlled.lean`, `M5Lemma534.lean`, `M5Lemma534Model.lean`,
+    `M5Lemma534Std.lean`). The connecting rules are `ζ₀ = σ(34)` (`sig5 3`), `ζ_x = r345 (inr (x − 1))` for
+    `1 ≤ x ≤ m = 2k − 1` and `ζ_{2k} = σ(45)` (`sig5 4`), `zeta5 m x`; a history is controlled
+    (`IsControlled5`) if it or its inverse is `ζ_{2i} H′ ζ_{2i+1} H″ ζ_{2i+2}`, `0 ≤ i ≤ k − 1`, with no connecting
+    rule in `H′`, `H″` (as printed; the signs of the `ζ`'s are positive, those of `H′`, `H″` arbitrary). The first
+    part (`lemma_5_34_base`) is for any computation (reducedness of the history is not needed): `ζ_x` with `x` even
+    locks every sector that is not historical (`σ(34)`, `σ(45)` have right historical letters as domain; `ζ_x`, `x ≥ 2`,
+    empties the sector next to the historical one in every block), `ζ_x` with `x` odd locks every historical sector and
+    every sector outside the blocks, so every sector is locked by `ζ_{2i}` or `ζ_{2i+1}`. The base is reduced by
+    Lemma 2.2 (`isReduced_base_of_locked`). Uniqueness is proved directly (`eq_of_locked`): at the locking rule the
+    tape word of the sector is empty (`Rule.Admits.w_eq_one_of_locks`), so the first word of the computation, hence
+    all words, are determined by the base and the history; W25 quotes Theorem 2.6 here. The second part
+    (`lemma_5_34_std`) is for a reduced computation starting with a configuration (`IsConfig`, the standard base),
+    and says: there is `G ∈ F(Φ⁺)` with `W₀` equal to the copy of the configuration with tape words `Ā₂(G)` (`tA2 G`:
+    `G` over the right historical letters in the `P'_iR'_i`-sectors, `G⁻¹` in the `P''_iR''_i`-sectors, every other
+    sector empty), `‖H‖ = 2‖G‖ + 3`, and every word `W_i` has the `a`-length of `W₀`, is a configuration and is
+    accepted. If `H` is the inverse of `ζ_{2i} H′ ζ_{2i+1} H″ ζ_{2i+2}` the statement is for `G` read off the
+    reversed computation, `W₀` being the end of the model. Proof: by Lemma 5.29 (`isPath5_of_comp`) the rules of `H′`,
+    `H″` and `ζ_{2i+1}` have source and target position `4`, so they are rules of `M₃(4)` (`flat_of_path`,
+    `eq_r345_of_flat`); on the block of `Q'_0` the computation is a reduced computation of the primitive machine
+    `LR_k` whose `PR`-sector is empty at both ends (locks of `ζ_{2i}`, `ζ_{2i+2}`, `block_ctl`), hence is the window
+    of the standard computation for some `u = G` (`ctl_prim`, W25 Lemmas 2.3 and 2.6 for `LR_k`); the model
+    (`ctl_model`) runs the primitive machines of all blocks in parallel in `M₃(4)` (`comp34_run`) and lifts it to `M₅`;
+    by the first part `W₀` is the first word of the model. The word `G` is the same for every block (`block_ctl` is
+    used on the block `Q'_0` only, the other blocks follow by uniqueness, which is why no hypothesis of the form
+    `N ≫ k` is needed). The conclusion `‖H‖ = 2‖G‖ + 3` counts the three connecting rules and `‖G‖` rules in each of
+    the two phases. No `k ≥ 1` beyond `1 ≤ k` is assumed.

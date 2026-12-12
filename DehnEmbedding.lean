@@ -11,6 +11,7 @@ import DehnEmbedding.Machines.Basic
 import DehnEmbedding.Machines.Clean
 import DehnEmbedding.Machines.Compose
 import DehnEmbedding.Machines.Historical
+import DehnEmbedding.Machines.Locked
 import DehnEmbedding.Machines.M1
 import DehnEmbedding.Machines.M2
 import DehnEmbedding.Machines.M2Lemma515Sector
@@ -48,7 +49,11 @@ import DehnEmbedding.Machines.M5Lemma531a
 import DehnEmbedding.Machines.M5Lemma531b
 import DehnEmbedding.Machines.M5Lemma532
 import DehnEmbedding.Machines.M5Lemma533
+import DehnEmbedding.Machines.M5Lemma534
+import DehnEmbedding.Machines.M5Lemma534Model
+import DehnEmbedding.Machines.M5Lemma534Std
 import DehnEmbedding.Machines.Move
+import DehnEmbedding.Machines.PrimControlled
 import DehnEmbedding.Machines.PrimTime
 import DehnEmbedding.Machines.Submachine
 import DehnEmbedding.Machines.WordMap
