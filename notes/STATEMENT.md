@@ -312,8 +312,10 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Lemma 5.31(a) for `j = 4` | `M1Data.lemma_5_31_a_four` (`t ≤ max(|W₀|_a, |W_t|_a) + 2k − 1` for `18k + 9 ≤ N`); `M₃(4)` in `M₅`: `b345`, `isSubmachine_b345`, `eq_r345_of_flat`; one block: `block34_length_le`, `blk34_range`, `sum_blkLen34_le`; the summation: `length_le_of_blocks` | items 74, 75 |
 | time bound of a primitive machine (from the proof of Lemma 2.6) | `prim_length_le` (`t ≤ (m + 1) max(|W₀|_a, |W_t|_a) + m`), `length_le_of_okRun`, `two_mul_length_tau_le` | item 74 |
 | transfer to a submachine keeping the last word | `M1Data.reducedComp_of_lift5'`, `Block.aLen_liftConfig` | |
-| Lemma 5.31(b) | not yet | item 78 |
-| Lemmas 5.32–5.35 | not yet | item 78 |
+| Lemma 5.31(b) | `M1Data.lemma_5_31_b` (all `j ≠ 5`, `|W₀|_a ≤ 2|W_t|_a`); `j ∈ {0, 4}`: `lemma_5_31_b_zero'`, `lemma_5_31_b_four'` (`|W₀|_a ≤ |W_t|_a`; one block: `block50_aLen_le`, `block34_aLen_le`); `j ∈ {1, 2, 3}`: `lemma_5_31_b_mid'` (sectors `secPr`, `secM`; `uv_secPr`, `M2bar_aLen_le_two_mul`) | item 79; assumes the rules of `M₁(1)`, `M₁(2)`, `M₁(3)` normalized (`NormalizedPh j`, item 29) |
+| Lemma 5.32 | `M1Data.lemma_5_32` (`k ≥ 1`, `18k + 9 ≤ N`, normalized rules); the hypothesis of (b): `Good5`; induction on the number of transitions: `good_bound` | item 80 |
+| Lemma 5.33 | `M1Data.lemma_5_33` (every `c₀ ≥ 8224`; same hypotheses as Lemma 5.32), `lemma_5_33_aux` (`t ≤ 8224 max(|W₀|_a, |W_t|_a) + 20k + 10`); the shape of the history: `decomp_touch` | item 81 |
+| Lemmas 5.34, 5.35 | not yet | item 82 |
 
 ## Discrepancies and typos found in v1
 
@@ -791,15 +793,42 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 77. Lemma 5.31(a), all `j` (`lemma_5_31_a`). The bounds above give `t ≤ max(|W₀|_a, |W_t|_a) + 2k` for every `j` when
     `k ≥ 1` (a standing choice) and `18k + 9 ≤ N` (item 75); for `j > 5` there are no rules of `M₅(j)`
     (`pos5_bounds`), so the history is empty.
-78. Not yet: Lemma 5.31(b), Lemmas 5.32–5.35. Plan. (b) for `j = 0` and `j = 4`: from `σ(01)`-, `σ(43)`- or
-    `σ(45)`-admissibility (or a tame input configuration) one sector of each block is empty (for `j = 0` this extends
-    `block_of_dom01` from `Q'_0` to every doubled part, through `tame_of_dom01`); then the word form of Lemma 2.6(5)
-    (`lemma_2_6_5`) gives `|W'_0|_a ≤ |W'_t|_a` on each block, the `Q₀Q₁`-sector is unchanged by `M₅(0)` (its rules
-    have `α = ω = 1` there) and the other sectors are empty, so `|W₀|_a ≤ |W_t|_a`. (b) for `j ∈ {1, 2, 3}`: Lemma 5.13
-    (`uv_M2bar`) on every `P'_xR'_x`- and `P''_xR''_x`-sector, and Theorem 2.1 (`‖u_i‖ ≤ ‖u_{i+1}‖ + 2`) on the other
-    unlocked sectors, at most `s + 1` of them (the block of `M₁(j)` in `M₁`); the historical sectors of `M̄₂` and the
-    old sectors outside that block have `α = ω = 1`. Lemma 5.32: by Lemma 5.29 the history splits at at most four
-    transition rules into histories of `M₅(j)`, and (a), (b) give `t ≤ 128 max(…) + 10k + 4` and `|W₀|_a ≤ 32|W_t|_a`.
-    Lemma 5.33: Lemma 5.32 on the two sides of the maximal factor in `(45)(5)(54)` and Lemma 2.3 on a `P'_iR'_i`-sector
-    inside; it needs `10k + 4 ≤ 128N` (again `N ≫ k`, item 75) and `c₀` large. Lemmas 5.34, 5.35 need Theorem 2.2 and
-    the rest of Lemma 2.6.
+78. (Superseded: Lemma 5.31(b) and Lemmas 5.32, 5.33 are items 79–81, what remains of Section 5.11 is item 82.)
+79. Lemma 5.31(b) (`M5Lemma531b.lean`). Statement: `lemma_5_31_b`: for `j ≠ 5`, a reduced computation `C` of
+    `M₅` whose history consists of rules with source and target position `j`, from a configuration `W₀` which is
+    admissible for `σ(j, j + 1)` (as `rl (sig5 j, true)`), or for `σ(j, j − 1)` (`j ≥ 1`), or is a tame input
+    configuration, has `|W₀|_a ≤ 2|W_t|_a`. (a) The rules of `M₁(1)`, `M₁(2)`, `M₁(3)` are assumed normalized
+    (`NormalizedPh j`, item 29), as in Lemma 5.15; `k ≥ 1` and `18k + 9 ≤ N` are not needed. (b) For `j ∈ {0, 4}` the
+    proof gives the stronger `|W₀|_a ≤ |W_t|_a`: for `σ(01)`, `σ(43)`, `σ(45)` and tame inputs one of the two sectors
+    of every block of the primitive machines is empty, and Lemma 2.6(5) (`lemma_2_6_5`) bounds the block; the other
+    sectors keep their words (`comp_config_w_eq`). (c) For `j ∈ {1, 2, 3}` the factor 2 is W25's: Lemma 5.13
+    (`uv_M2bar`) on each of the `2(s + 1)` sectors `P'_xR'_x`, `P''_xR''_x` gives `|w_x| ≤ |w'_x|` and `t ≤ |w'_x|`;
+    the `≤ s` further unlocked sectors of `M₁(j)` have norm at most `|w'| + 2t` (Theorem 2.1, `sector_norm_le`); and
+    `2t · |A| ≤ t · card DP ≤ Σ|w'_x|`, so that the total is at most `2|W_t|_a`. The side of the letter in the domain
+    of `σ(j, j + 1)` is `c = false` and for `σ(j, j − 1)` it is `c = true`. (d) A tame input configuration is at the
+    position `0`, so for `j ≠ 0` the history is empty (`nil_of_tame`).
+80. Lemma 5.32 (`M5Lemma532.lean`). The hypothesis "the step history contains no letter `(5)`, `(45)`, `(54)`" is
+    formalized as: no rule of the history has source or target position `5`. The hypothesis of (b) is `Good5 k W`:
+    `W` is admissible for a rule that changes the position (a transition rule), or `W` is a tame input
+    configuration. The proof is an induction on the number `ℓ` of transition rules (`good_bound`: `|W₀|_a ≤
+    2^{ℓ+1}|W_t|_a` and `t + 1 + 2|W_t|_a ≤ 2^{ℓ+2}|W_t|_a + (2k + 1)(ℓ + 1)`), instead of the sum over the factors
+    `H_j` in W25; the word after a transition rule is admissible for its inverse, a transition rule. At most four
+    transition rules occur (`trans5_length_le`). The hypotheses are those of Lemma 5.31(a) (`k ≥ 1`, `18k + 9 ≤ N`)
+    and of (b) (normalized rules).
+81. Lemma 5.33 (`M5Lemma533.lean`). W25 takes `c₀ ≫ N ≫ k`; the constant is explicit here: `t ≤ c₀ max(‖W₀‖, ‖W_t‖)`
+    for every `c₀ ≥ 8224`, where `‖W‖ = |W|_q + |W|_a` is `Word.len` and `|W|_q = N + 1 = Nb + 2` on `M₅`; this uses
+    `20k + 10 ≤ 8224 (N + 1)`, a consequence of `18k + 9 ≤ N`. W25's maximal factor in `(45)(5)(54)` is not built;
+    instead the history is split as `A P G S B` (`decomp_touch`): `A`, `B` contain no rule touching the position `5`,
+    `P`, `S` are empty or one rule `σ(45)`, `σ(54)`, and every rule of `G` has source and target `5`. This needs
+    only the path of positions (`IsPath5`) and that `(54)` is not followed by `(45)` in `transWord`
+    (`not_up_after_down`). The factor `G` is bounded by Lemma 5.31(a) for `j = 5` (`lemma_5_31_a_five`, `t ≤
+    max(|W₀|_a, |W_t|_a)`, so W25's `+ 2` is not needed there), `A` by Lemma 5.32 applied to its inverse computation
+    (`reducedComp_invRev`) and `B` by Lemma 5.32; the words before `P` and after `S` are admissible for transition
+    rules, so `|W_r|_a ≤ 32|W₀|_a` and `|W_s|_a ≤ 32|W_t|_a`, giving `t ≤ 8224 max(|W₀|_a, |W_t|_a) + 20k + 10`.
+82. Not yet: Lemmas 5.34, 5.35. Plan. Lemma 5.34 needs Theorem 2.2 (locking, the base of a computation with a
+    controlled history is reduced, admissible words determined by the history) and the rest of Lemma 2.6 for the
+    primitive machine running in parallel; its second part (the copies of `H₁`, `‖H‖ = 2‖H₁‖ + 3`, accepted
+    configurations) needs the identification of the historical sectors and `lemma_5_30_2_accepts`. Lemma 5.35 is a
+    statement about computations in a subword base `Q'_{i,ℓ}P'_iR'_iQ'_{i,r}` (resp. `Q''_{i,ℓ}P''_iR''_iQ''_{i,r}`),
+    which needs admissible words over subwords of the standard base and Lemmas 5.16, 5.19, 5.28 for them, not only
+    over the full base as in Lemmas 5.29–5.33.

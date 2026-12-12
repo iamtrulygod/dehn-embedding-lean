@@ -45,6 +45,9 @@ import DehnEmbedding.Machines.M5Lemma530b
 import DehnEmbedding.Machines.M5Lemma531
 import DehnEmbedding.Machines.M5Lemma531Blocks
 import DehnEmbedding.Machines.M5Lemma531a
+import DehnEmbedding.Machines.M5Lemma531b
+import DehnEmbedding.Machines.M5Lemma532
+import DehnEmbedding.Machines.M5Lemma533
 import DehnEmbedding.Machines.Move
 import DehnEmbedding.Machines.PrimTime
 import DehnEmbedding.Machines.Submachine

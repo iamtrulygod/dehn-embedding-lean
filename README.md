@@ -82,7 +82,8 @@ computation goes down after a transition down and up before a transition up (the
 5.22 and 5.25 (`M4barLemma527.lean`, with the transition rules and inverse computations in `M4barTrans.lean`).
 
 Done (`DehnEmbedding/Machines/M5.lean`, `M5Lemma528.lean`, `M5Lemma529.lean`, `M5Lemma530.lean`, `M5Lemma530b.lean`,
-`M5Lemma531.lean`),
+`M5Lemma531.lean`, `M5Lemma531Blocks.lean`, `M5Lemma531a.lean`, `M5Lemma531b.lean`, `M5Lemma532.lean`,
+`M5Lemma533.lean`),
 Section 5.10 and part of Section 5.11:
 the cyclic machine `M₅` (`M₅(0)`, which runs `RL(Φ⁺)` on the subwords `Q'_{i,ℓ}P'_iR'_i` and `LR(Φ⁺)` on the
 subwords `P''_iR''_iQ''_{i,r}` in parallel with the `Q₀Q₁`-sector unlocked, composed with `M₄` through `σ(01)`, with
@@ -95,8 +96,13 @@ Lemma 5.30(2) (`lemma_5_30_2`, the "only if" direction with the uniqueness and l
 direction is false, `lemma_5_30_2_converse_false`), and Lemma 5.31(a) (`lemma_5_31_a`, for `k ≥ 1` and W25's
 parameter choice `N ≫ k` in the form `18k + 9 ≤ N`; stronger bounds for `j ≠ 4`: `t ≤ max(|W₀|_a, |W_t|_a) + 1` for
 `j = 0`, `t ≤ max(|W₀|_a, |W_t|_a)` for `j ∈ {1, 2, 3, 5}`), with the time bound of a primitive machine derived from
-the proof of Lemma 2.6 (`prim_length_le`) and Lemma 2.4(c) for one sector (`lemma_2_4_sector`). Choices W25 leaves
-open are recorded in `notes/STATEMENT.md` (items 65–78).
+the proof of Lemma 2.6 (`prim_length_le`) and Lemma 2.4(c) for one sector (`lemma_2_4_sector`); Lemma 5.31(b)
+(`lemma_5_31_b`, for every `j ≠ 5`, for normalized rules of `M₁(1)`, `M₁(2)`, `M₁(3)`; for `j ∈ {0, 4}` the stronger
+`|W₀|_a ≤ |W_t|_a`, by Lemma 2.6(5) on every block, and for `j ∈ {1, 2, 3}` through Lemma 5.13 on the `2(s + 1)`
+sectors `P'_xR'_x`, `P''_xR''_x`); Lemma 5.32 (`lemma_5_32`, induction on the number of transition rules, with
+`18k + 9 ≤ N`); and Lemma 5.33 (`lemma_5_33`, for every `c₀ ≥ 8224` under the same hypotheses; the history is split as
+`A P G S B` by `decomp_touch`, with `A`, `B` free of the position `5`, `P`, `S` at most one transition rule and `G` at
+the position `5`). Choices W25 leaves open are recorded in `notes/STATEMENT.md` (items 65–81).
 
 Done (`DehnEmbedding/MoveMachines/`), Sections 3.2 and 3.3 with proofs: the one-letter machines and `Move_{1,X}`, which
 is an `(F(X), n², 0)`-Move machine with the computational 2-move condition (Lemma 3.16,
@@ -115,7 +121,7 @@ in `MoveCore.lean`; restrictions to subwords `Q₁Q₂Q₃`, `Q₃⁻¹Q₂⁻¹
 `MoveMain.lean`.
 
 Not yet: the move condition of Definition 9.14 and Remark 9.16 (it needs bands, trapezia and the machine of Sections
-5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Lemma 5.31(b) and Lemmas 5.32 onwards
+5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Lemmas 5.34 and 5.35 and the lemmas from 5.36 on
 of Section 5.11; the padding lemma giving `N ≫ k` by locked sectors (item 75 of `notes/STATEMENT.md`); the later sections, and the proofs of the theorems. `notes/STATEMENT.md` gives the three statements, the Lean name of each ingredient, what is missing, the
 Lean names of the Section 5 lemmas, and the discrepancies found in the paper.
 
