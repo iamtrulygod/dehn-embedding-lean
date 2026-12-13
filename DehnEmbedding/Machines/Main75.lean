@@ -142,7 +142,8 @@ theorem half_start {Lg : Set (FreeGroup X)} {f : ℕ → ℝ} {CM : ℕ}
     (hbig : c₀ * Y.aLen < Y₀.aLen) :
     ∃ w ∈ Lg, ∃ G : FreeGroup E.Φp, Y₀ = E.compI L k w G j ∧
       (E.M5 k).Accepts (E.I5 (2 * k - 1) w G) ∧ E.AcceptsOne L k false (E.IM L k w G) ∧
-      E.AcceptsOne L k true (E.JM L k w G) ∧ (Cc - 1) * g.length ≤ Cc * E.blockCount g := by
+      E.AcceptsOne L k true (E.JM L k w G) ∧ (Cc - 1) * g.length ≤ Cc * E.blockCount g ∧
+      k < g.length := by
   classical
   obtain ⟨hC1, hred⟩ := c
   obtain ⟨cs, cp⟩ := SMachine.comp_append_iff.1 hC1
@@ -184,7 +185,7 @@ theorem half_start {Lg : Set (FreeGroup X)} {f : ℕ → ℝ} {CM : ℕ}
   have hw' : w' = (E.b50 (2 * k - 1)).liftW (E.tI2 w G) := (config_injective hWe).2
   have hacc5' : (E.M5 k).Accepts (E.I5 (2 * k - 1) w G) := by rw [← hWe]; exact hacc5
   obtain ⟨h1, h2, -⟩ := E.acceptedInput_of_M5 (L := L) hacc5'
-  exact ⟨w, hwL, G, by rw [E.compI_eq_startW, hw'], hacc5', h1, h2, hcnt⟩
+  exact ⟨w, hwL, G, by rw [E.compI_eq_startW, hw'], hacc5', h1, h2, hcnt, hkg⟩
 
 /-- **W25 Lemma 6.17 for two pieces.** Let `C : V₀ → ⋯ → V_t` be a reduced computation in the base
 `{t(j)}B₄(j)`, `j ≠ 0`, whose history is `A B` with `A`, `B` nonempty one-machine histories of the
@@ -309,13 +310,13 @@ theorem lemma_6_17_two {Lg : Set (FreeGroup X)} {f : ℕ → ℝ} {CM : ℕ}
   have hresB : g2 ≠ [] → ∃ w ∈ Lg, ∃ G : FreeGroup E.Φp, Vs = E.compI L k w G j ∧
       E.AcceptsOne L k false (E.IM L k w G) ∧ E.AcceptsOne L k true (E.JM L k w G) ∧
       (Cc - 1) * g2.length ≤ Cc * E.blockCount g2 := fun hg => by
-    obtain ⟨w, hw, G, h1, -, h3, h4, h5⟩ := E.half_start L hMv hS hk' hk hkk' hN hnorm hC hc₀
+    obtain ⟨w, hw, G, h1, -, h3, h4, h5, -⟩ := E.half_start L hMv hS hk' hk hkk' hN hnorm hC hc₀
       m' j (Or.inr hj) rB' hbVs hg hbigB
     exact ⟨w, hw, G, h1, h3, h4, h5⟩
   have hresA : g1 ≠ [] → ∃ w ∈ Lg, ∃ G : FreeGroup E.Φp, Vs = E.compI L k w G j ∧
       E.AcceptsOne L k false (E.IM L k w G) ∧ E.AcceptsOne L k true (E.JM L k w G) ∧
       (Cc - 1) * g1.length ≤ Cc * E.blockCount g1 := fun hg => by
-    obtain ⟨w, hw, G, h1, -, h3, h4, h5⟩ := E.half_start L hMv hS hk' hk hkk' hN hnorm hC hc₀
+    obtain ⟨w, hw, G, h1, -, h3, h4, h5, -⟩ := E.half_start L hMv hS hk' hk hkk' hN hnorm hC hc₀
       m j (Or.inr hj) rA' hbVs hg hbigA
     exact ⟨w, hw, G, h1, h3, h4, h5⟩
   have cntB : (Cc - 1) * g2.length ≤ Cc * E.blockCount g2 := by

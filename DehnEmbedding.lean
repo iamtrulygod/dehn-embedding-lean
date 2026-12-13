@@ -103,6 +103,7 @@ import DehnEmbedding.Machines.Main72
 import DehnEmbedding.Machines.Main73
 import DehnEmbedding.Machines.Main74
 import DehnEmbedding.Machines.Main75
+import DehnEmbedding.Machines.Main76
 import DehnEmbedding.Machines.MainComp
 import DehnEmbedding.Machines.MainCount
 import DehnEmbedding.Machines.MainFirst
