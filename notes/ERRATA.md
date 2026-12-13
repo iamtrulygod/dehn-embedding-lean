@@ -430,7 +430,7 @@ of W25 and is named where used.
 * Corrected form: none in Lean.
 * Effect: Section 14 derives Theorem 1.1 from Theorem 1.3 with this lemma (see the Section 14 rows of (C)).
 
-### B23. Lemma 5.39, proof (items 98, 99)
+### B23. Lemma 5.39, proof (items 98–101)
 
 * Printed: after "it suffices to assume `|W_i|_a > max(|W₀|_a, |W_t|_a)` for all `0 < i < t`" and "`H` contains a letter
   `σ(01)^{±1}`", "perhaps passing to the inverse computation, there is a nonempty maximal subcomputation `C₀ : W_r → ⋯ → W_s` with
@@ -447,14 +447,23 @@ of W25 and is named where used.
   the moving letters (which sectors `σ(01)` locks, Lemma 2.2); for a base whose moving letters are all `(P′_i)⁻¹` or `R″_i` the
   subwords are `(R′_i)⁻¹(P′_i)⁻¹(Q′_{i,ℓ})⁻¹` and `P″_iR″_iQ″_{i,r}`. (4) The classification of the bases without a moving letter and the
   tape-word identities of the stages `C₁`, `C₂`, `C₃` (the conjugations by `v₁`, `v₁v₂`, `v₁v₂v₃`, and the dead end at `σ(34)`) are not
-  proved in the printed text beyond the sketch.
-* Lean: `DehnEmbedding.M1Data.lemma_5_39` (`M5Lemma539Bases.lean`) with the reduction `hill_length_le_one`, `hill_case`
-  (`M5Lemma539Hill.lean`), what `σ(01)` locks (`locks_s01`, `aLen_le_of_s01`, `M5Lemma539Sig.lean`), Lemma 5.27 on the `M₄`-part of
-  `M₅` (`lemma_5_27_M5`, `M5Lemma539Tr.lean`) and case (a) (`caseI`: no valley when the base has a moving letter). No counterexample.
+  proved in the printed text beyond the sketch. (5) "`u′_{s+1}` and `u″_{s+1}` must both be nonempty words over the corresponding left
+  historical alphabets" does not follow from `σ(10)`-admissibility of `W_{s+1}` (an admitted word may have empty tape words); the Lean proof
+  treats empty and nonempty tape words alike (an empty one cannot get shorter). (6) The printed classification of the bases ("a cyclic
+  permutation of `(R′_s)⁻¹R′_s ⋯`") is not proved in W25; what the Lean proof shows (`classify_base`) is that every sector with a nonempty
+  tape word is a turn `(R′_i)⁻¹R′_i` or `P″_i(P″_i)⁻¹` for some `i ≤ s`, which is all that the stages need. (7) W25 needs `Φ⁺ ≠ ∅` (for
+  `Φ⁺ = ∅` no part is a moving part of `M₅(0)` and the classification of the bases is not available), and does not say so.
+* Lean: `DehnEmbedding.M1Data.lemma_5_39` (`M5Lemma539Case.lean`, with `hΦ : Nonempty E.Φp`) from the reduction `hill_length_le_one`,
+  `hill_case` (`M5Lemma539Hill.lean`), what `σ(01)` locks (`locks_s01`, `aLen_le_of_s01`, `M5Lemma539Sig.lean`), Lemma 5.27 on the
+  `M₄`-part of `M₅` (`lemma_5_27_M5`, `M5Lemma539Tr.lean`), case (a) (`caseI`: no valley when the base has a moving letter,
+  `M5Lemma539Bases.lean`) and case (b) (`caseII`: `cls_abstract` in `M5Lemma539Cls.lean`, `classify_base` in `M5Lemma539Good.lean`,
+  `step_turn` in `M5Lemma539Turn.lean`, `conj_run` in `M5Lemma539Run.lean`, `aLen_le_of_turns` and `caseII` in `M5Lemma539Case.lean`).
+  The conditional form `lemma_5_39_of_caseII` (with `CaseII k` as a hypothesis, no `hΦ`) is kept. No counterexample.
 * Corrected form: Lemma 5.39 as printed (`|W_i|_a ≤ c₁ max(|W₀|_a, |W_t|_a)`, `k ≥ 1`, normalized phases, the Move machine of
-  Lemma 5.27), **with the extra hypothesis `CaseII k`** (case (b); `M5Lemma539Hill.lean`, docstring and item 98 of
-  `notes/STATEMENT.md`), which is not proved in Lean.
-* Effect: everything that uses Lemma 5.39 (Section 5.13 and after) inherits the hypothesis `CaseII k` until case (b) is formalized.
+  Lemma 5.27), **with the extra hypothesis `Φ⁺ ≠ ∅`** (items 100, 101 of `notes/STATEMENT.md`). The proof of case (b) differs from the printed
+  one: it shows `|V|_a ≤ |V'|_a` for the part of the history after `σ(01)` (the hill hypothesis is used at the first word only) by an
+  invariant along the history, rule by rule, instead of the maximal subcomputations `C₁`, `C₂`, `C₃`.
+* Effect: none beyond the hypothesis `Φ⁺ ≠ ∅` in the uses of Lemma 5.39 (Section 5.13 and after).
 
 ## (C) Typos, wrong cross-references, numbering, wrong citations
 

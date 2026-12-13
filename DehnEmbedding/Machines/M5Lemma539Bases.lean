@@ -541,7 +541,7 @@ theorem caseI (k : ℕ) : E.CaseI k := by
 `Move` is an `(R, f, C)`-Move machine and the phases are normalized, there is `c` such that for every
 `c₁ ≥ c` and every reduced computation `W₀ → ⋯ → W_t` of `M₅` with faulty base,
 `|W_i|_a ≤ c₁ max(|W₀|_a, |W_t|_a)`. -/
-theorem lemma_5_39 {L : Set (FreeGroup X)} {f : ℕ → ℝ} {Cm : ℕ}
+theorem lemma_5_39_of_caseII {L : Set (FreeGroup X)} {f : ℕ → ℝ} {Cm : ℕ}
     (hMv : E.Mv.IsMoveMachine L f Cm) (hnorm : ∀ j, 1 ≤ j → j ≤ 3 → E.NormalizedPh j) {k : ℕ}
     (hk : 1 ≤ k) (hII : E.CaseII k) :
     ∃ c, ∀ c₁, c ≤ c₁ → ∀ {W W' : Word (E.Q5 (2 * k - 1)) E.A2b}
