@@ -58,6 +58,11 @@ import DehnEmbedding.Machines.M5Lemma535Count
 import DehnEmbedding.Machines.M5Lemma535Prim
 import DehnEmbedding.Machines.M5Lemma535Main
 import DehnEmbedding.Machines.M5Lemma535Zero
+import DehnEmbedding.Machines.M5Lemma536Kst
+import DehnEmbedding.Machines.M5Lemma536Main
+import DehnEmbedding.Machines.M5Lemma536Pieces
+import DehnEmbedding.Machines.M5Lemma536Prefix
+import DehnEmbedding.Machines.M5Lemma536Tail
 import DehnEmbedding.Machines.M5Lemma535Four
 import DehnEmbedding.Machines.M5Lemma535Mid
 import DehnEmbedding.Machines.M5Lemma535Final

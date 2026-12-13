@@ -114,8 +114,8 @@ submachines between words, not configurations (`reducedComp_of_lift5W`); no vall
 reduced computation in a window all go up or all go down (`window_monotone`), and no word is an admissible subword of an end
 configuration (`window_not_endSub`); the claim of Lemma 5.35 on end configurations is false as printed
 (`lemma_5_35_claim2_false`, a counterexample for every `k ≥ 1`); and the rest of Lemma 5.35 (`M5Lemma535Main.lean`, `M5Lemma535Prim.lean`, `M5Lemma535Zero.lean`, `M5Lemma535Mid.lean`, `M5Lemma535Four.lean`, `M5Lemma535Final.lean`:
-`lemma_5_35`, the time bound `t ≤ 9 max(|W₀|_a, |W_t|_a) + 8` for a nonempty reduced computation in a window without a rule at the position `5` and without a controlled subword (W25 prints `7 max + 6`), no word an admissible subword of an end configuration, `|W₀|_a ≤ |W_t|_a` and `W_t` not a tame input subword when `W₀` is one; the stages at the positions `0`, `1, 2, 3`, `4` are `stage_zero`, `stage_mid`, `stage_four`, the assembly is `lemma_5_35_of_stages`). Choices W25 leaves open and the discrepancies are recorded in
-`notes/STATEMENT.md` (items 65–90).
+`lemma_5_35`, the time bound `t ≤ 9 max(|W₀|_a, |W_t|_a) + 8` for a nonempty reduced computation in a window without a rule at the position `5` and without a controlled subword (W25 prints `7 max + 6`), no word an admissible subword of an end configuration, `|W₀|_a ≤ |W_t|_a` and `W_t` not a tame input subword when `W₀` is one; the stages at the positions `0`, `1, 2, 3`, `4` are `stage_zero`, `stage_mid`, `stage_four`, the assembly is `lemma_5_35_of_stages`); and Lemma 5.36 (`M5Lemma536Prefix.lean`, `M5Lemma536Kst.lean`, `M5Lemma536Tail.lean`, `M5Lemma536Pieces.lean`, `M5Lemma536Main.lean`: `lemma_5_36`, for a nonempty reduced computation of `M₅` from a tame input configuration `W` to the accept configuration, to a tame input configuration, or to a word with `c₀ |W_t|_a < |W|_a`: `W` is accepted, `t > k`, and the factors with step history `(34)(4)(45)` or `(54)(4)(43)` cover at least a `(1 − 1/C)` part of the steps; the parameter choices `k ≫ C`, `c₀ ≫ N`, `N ≫ k` are explicit hypotheses; the structure of a computation up to `σ(45)` is `kst`, the cases are `no_five`, `case_nil`, `case_sigma`). Choices W25 leaves open and the discrepancies are recorded in
+`notes/STATEMENT.md` (items 65–94); `notes/ERRATA.md` collects the statements of W25 that are false as printed or need an added hypothesis, with the Lean counterexamples and the corrected forms.
 
 Done (`DehnEmbedding/MoveMachines/`), Sections 3.2 and 3.3 with proofs: the one-letter machines and `Move_{1,X}`, which
 is an `(F(X), n², 0)`-Move machine with the computational 2-move condition (Lemma 3.16,
@@ -134,7 +134,7 @@ in `MoveCore.lean`; restrictions to subwords `Q₁Q₂Q₃`, `Q₃⁻¹Q₂⁻¹
 `MoveMain.lean`.
 
 Not yet: the move condition of Definition 9.14 and Remark 9.16 (it needs bands, trapezia and the machine of Sections
-5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); the lemmas from 5.36 on
+5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); the lemmas from 5.37 on
 of Section 5.11; the padding lemma giving `N ≫ k` by locked sectors (item 75 of `notes/STATEMENT.md`); the later sections, and the proofs of the theorems. `notes/STATEMENT.md` gives the three statements, the Lean name of each ingredient, what is missing, the
 Lean names of the Section 5 lemmas, and the discrepancies found in the paper.
 

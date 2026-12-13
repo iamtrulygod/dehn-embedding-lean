@@ -114,7 +114,8 @@ of W25 and is named where used.
 * Corrected form: `DehnEmbedding.M1Data.lemma_5_30_2` and `DehnEmbedding.M1Data.lemma_5_30_2_accepts` (same
   file): `w ∈ R₁`, `k' ≤ ‖H‖`, `W = I₅(w, H)`, length `(2k + 4)‖H‖ + 2k + 5`, and uniqueness of `w` and of the
   reduced accepting computation.
-* Effect: not checked.
+* Effect: the printed proof of Lemma 5.36(a) concludes from `W ≡ I₅(w, H)` by Lemma 5.30(2). The Lean proof of Lemma 5.36(a)
+  does not use the "if" direction: it completes the given computation to an accepting one (`accepts_of_prefix`, item 91).
 
 ### A7. Lemma 5.35, the claim about end configurations (item 85(a))
 
@@ -392,7 +393,33 @@ of W25 and is named where used.
 * Effect: the notes record that the later lemmas of Section 5.11 only need a bound linear in
   `max(|W₀|_a, |W_t|_a)` (item 90).
 
-### B20. Lemma 14.2 (Section 14, item 9)
+### B20. Lemma 5.36, proof, case (ii) and the histories without a rule at the position `5` (item 94(b))
+
+* Printed: if the step history of `C` is `(0)`, Theorem 5.31(b) and Theorem 2.6 on a window show that `W_t` is not
+  a tame input configuration; if it has no letter `(5)`, `(45)`, `(54)`, Theorem 5.32(b) gives `|W|_a ≤ 32|W_t|_a`,
+  which is excluded in case (iii) by `c₀ ≥ 32`; then Theorem 5.29 gives the prefix `(0)(1)(2)(3)(4)(5)`.
+* What is needed: in case (ii) (`W_t` another tame input configuration) the printed proof does not say how a step
+  history without `5` other than `(0)`, for example `(0)(1)(0)`, is excluded.
+* Lean: `DehnEmbedding.M1Data.no_five_tame` (`DehnEmbedding/Machines/M5Lemma536Pieces.lean`). It restricts to the window
+  `Q′_{0,ℓ}P′_0R′_0Q′_{0,r}` of the first and the last word, which are both admissible subwords of tame input
+  configurations; by `window_monotone` the rules all keep the position `0`, and `stage_zero` (Lemma 2.6 on the
+  primitive machine of the block) shows that the last window is not such a subword. It does not use Lemma 5.35.
+* Corrected form: `DehnEmbedding.M1Data.lemma_5_36` (`DehnEmbedding/Machines/M5Lemma536Main.lean`), with the hypotheses
+  `k ≥ 1`, `k ≤ k'`, `27 C ≤ 2k + 27` for "`k ≫ C`", `2¹⁷ N_b ≤ c₀` for "`c₀ ≫ N`", and `18k + 9 ≤ N_b + 1` (item 92).
+* Effect: not checked.
+
+### B21. Lemma 5.36, proof, case (ii): the stage `(5)` (item 94(c))
+
+* Printed: the restriction of the subcomputation with step history `(5)` to a `P′_iR′_i`-sector satisfies the
+  hypotheses of Theorem 2.3, so `s − r − 2 ≤ max(‖H‖, ‖H′‖)`.
+* What is needed: the Lean proof (`stage5`) gives a reduced history of the free multiplication of length
+  `‖H⁻¹ H′‖ ≤ ‖H‖ + ‖H′‖`, and uses the sum. The notes did not decide whether the printed `max` can fail (a stage `(5)`
+  that multiplies by a word without cancellation against `H`).
+* Lean: `DehnEmbedding.M1Data.stage5` (`DehnEmbedding/Machines/M5Lemma536Kst.lean`).
+* Corrected form: `lemma_5_36` as in B20: `t ≤ (2k + 11)(‖H‖ + ‖H′‖)`, the constant of the printed proof.
+* Effect: none on the statement of Lemma 5.36 as formalized.
+
+### B22. Lemma 14.2 (Section 14, item 9)
 
 * Printed: Lemma 14.2, used for Theorem 1.1 (`n² f₂'(n) ∼ f(n)^{2+ε}`).
 * What is needed: the proof uses `f(n) ≥ n` (to get `g(n) ≥ 1`, hence `f₂ ≥ 1`), which is not a hypothesis of
@@ -473,6 +500,10 @@ strengthening that the Lean statements prove.
 * Lemma 5.35, stage claims: W25 (b) also says that `W_x` is not `σ(01)`-admissible (stage at the position `0`)
   and that `W_y` is not `σ(43)`-admissible (stage at the position `4`); these are not used and not proved
   (items 88, 89).
+* Lemma 5.36: W25 takes `k ≫ C` and `c₀ ≫ N`; the Lean constants are explicit, `27 C ≤ 2k + 27` and `2¹⁷ N_b ≤ c₀`
+  (the printed case (iii) uses `|W|_a ≤ N‖H‖` through `‖w‖ ≤ ‖H‖` and `c₀ ≥ 4096 N`; the Lean proof uses Lemma 5.32(b)
+  instead, which costs a factor `32` in `c₀`). Part (c) is stated with the number of steps lying in a factor with step
+  history `(34)(4)(45)` or `(54)(4)(43)`, which is at most the printed sum of lengths (items 92, 94).
 * Strengthenings proved (not errata): Lemmas 5.6 and 5.8 are stated for reduced computations and are
   formalized for every computation (item 22); Lemmas 3.8(a) and 3.9(a) hold with constant `1` instead of `2`,
   and both forms are stated (item 39); Lemma 5.23 is proved with the hypotheses as printed and a stronger

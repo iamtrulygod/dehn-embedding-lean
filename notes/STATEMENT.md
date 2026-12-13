@@ -319,6 +319,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Lemma 5.34, second part | `M1Data.lemma_5_34_std` (`G`, the words `Ā₂(G)`, `‖H‖ = 2‖G‖ + 3`, equal `a`-lengths, accepted configurations); the standard computation: `ctl_model`, `X5`, `accepts_Xd`, `goodW_seg`; the controlled computation is the standard one: `std_forward`, `block_ctl`, `flat_of_path`, `ctl_prim` (primitive machine) | item 83 |
 | Lemma 5.35, first part | `M1Data.IsWin5` (the bases `win1 i`, `win2 i`), `no_valley5W`, `no_peak5W`, `window_monotone`, `window_not_endSub` (under the hypothesis "no rule at the position `5`"); transfer between words: `reducedComp_of_lift5W`; the claim on end configurations as printed is false: `lemma_5_35_claim2_false` | items 82, 84, 85 |
 | Lemma 5.35, length bound, no end subword, `|W₀|_a ≤ |W_t|_a` and the tame input claim | `M1Data.lemma_5_35` (bound `9 max + 8`, W25 prints `7 max + 6`; no rule at the position `5`), from the stages `stage_mid`, `stage_zero`, `stage_four` (`stages`) by `lemma_5_35_of_stages` | items 86–90 |
+| Lemma 5.36 | `M1Data.lemma_5_36` (`M5Lemma536Main.lean`): (a) `Accepts W`, (b) `k < t`, (c) `(Cc − 1) t ≤ Cc · blockCount h`; the factors `IsUpBlock`, `IsDownBlock`, `blockCount`; the structure of a computation to `σ(45)`: `kst` (`M5Lemma536Kst.lean`), `prefix_M3` (`M5Lemma536Prefix.lean`); the cases: `no_five` (no rule at the position `5`), `case_nil` (ends at `5`), `case_sigma` (leaves `5`), `kst_tail` | items 91–94; explicit parameters `k ≥ 1`, `k ≤ k'`, `18k + 9 ≤ N`, `27 Cc ≤ 2k + 27`, `2¹⁷ N ≤ c₀` |
 
 ## Discrepancies and typos found in v1
 
@@ -830,7 +831,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     rules, so `|W_r|_a ≤ 32|W₀|_a` and `|W_s|_a ≤ 32|W_t|_a`, giving `t ≤ 8224 max(|W₀|_a, |W_t|_a) + 20k + 10`.
 82. Lemma 5.35 is a statement about computations in a subword base `Q'_{i,ℓ}P'_iR'_iQ'_{i,r}` (resp.
     `Q''_{i,ℓ}P''_iR''_iQ''_{i,r}`), which needs admissible words over subwords of the standard base and Lemmas 5.16, 5.19,
-    5.28 for them, not only over the full base as in Lemmas 5.29–5.33. Done: items 84–90 (Lemma 5.34 is item 83); Lemma 5.36 and the following lemmas are not done.
+    5.28 for them, not only over the full base as in Lemmas 5.29–5.33. Done: items 84–90 (Lemma 5.34 is item 83) and Lemma 5.36 (items 91–94); Lemma 5.37 and the following lemmas are not done.
 83. Lemma 5.34 (`Locked.lean`, `PrimControlled.lean`, `M5Lemma534.lean`, `M5Lemma534Model.lean`,
     `M5Lemma534Std.lean`). The connecting rules are `ζ₀ = σ(34)` (`sig5 3`), `ζ_x = r345 (inr (x − 1))` for
     `1 ≤ x ≤ m = 2k − 1` and `ζ_{2k} = σ(45)` (`sig5 4`), `zeta5 m x`; a history is controlled
@@ -949,5 +950,62 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     `2 max + 1` as printed; this refinement is not formalized: `Stages.four` is stated and proved without it, and
     the assembly (`cst`) uses it nowhere. Hence `9 max + 8` is the constant that the formalized counting gives;
     with the refinement `7 max + 6` should follow for a computation that starts below the position `4`. The later
-    lemmas of Section 5.11 only need a bound linear in `max(|W₀|_a, |W_t|_a)`. Not done: Lemma 5.36 and the following
-    lemmas of Section 5.11.
+    lemmas of Section 5.11 only need a bound linear in `max(|W₀|_a, |W_t|_a)`. Lemma 5.36 is item 91; not done: Lemma 5.37 and
+    the following lemmas of Section 5.11.
+91. Lemma 5.36 (`M5Lemma536Prefix.lean`, `M5Lemma536Kst.lean`, `M5Lemma536Tail.lean`, `M5Lemma536Pieces.lean`,
+    `M5Lemma536Main.lean`). `M1Data.lemma_5_36`: let `W` be a tame input configuration of `M₅` (`IsTameInput5 k W`) and
+    `C : W → ⋯ → W_t` a nonempty (`h ≠ []`) reduced computation of `M₅` such that (i) `W_t` is the accept configuration,
+    (ii) `W_t` is a tame input configuration, or (iii) `c₀ · |W_t|_a < |W|_a`. Then (a) `(E.M5 k).Accepts W`, (b)
+    `k < h.length` (`t > k`), (c) `(Cc − 1) · h.length ≤ Cc · E.blockCount h`. Here `blockCount h` is the number of steps of
+    `h` that lie in a factor with step history `(34)(4)(45)` (`IsUpBlock`: `σ(34)`, rules with source and target `4`,
+    `σ(45)`) or `(54)(4)(43)` (`IsDownBlock`: `σ(54)`, rules at `4`, `σ(43)`); the printed sum of the lengths of all these
+    subcomputations is at least this number, so (c) is as strong as printed (with `C = Cc`, `(1 − 1/C) t ≤ blockCount`
+    is `(Cc − 1) t ≤ Cc · blockCount`; for `Cc = 0` it is empty). The Move machine, `S`, `L` and `k'` are as in
+    item 70 (`k'` is the lower bound of item 33 on the accepting computations of `S`). Standard axioms only.
+    The proof needs `W = I₅(w, H)`, so (a) is proved by completing `C` to an accepting computation (`accepts_of_prefix`)
+    and not by "if" in Lemma 5.30(2), which is false as printed (item 70).
+92. Lemma 5.36, the parameter choices of W25 ("`k ≥ 1`", "`k ≫ C`", "`c₀ ≫ N`", `‖H‖ ≥ k`, `N ≫ k`) are explicit hypotheses
+    of `lemma_5_36`, and the numeric bounds that the proof needs are: (1) `1 ≤ k`; (2) `k ≤ k'` (so `‖H‖ ≥ k' ≥ k`, W25's
+    `‖H‖ ≥ k`; used to absorb the terms `2k + 5`, `12k + 8`, `4k + 10` into multiples of `‖H‖`, resp. `‖H‖ + ‖H′‖`);
+    (3) `18k + 9 ≤ N_b + 1` and normalized phases `1, 2, 3` (item 29, item 75): only through Lemma 5.32, in the
+    computations without a rule at `5` and in case (iii); (4) `27 · Cc ≤ 2k + 27` for "`k ≫ C`": in every case the history has at
+    most `(2k + 27)‖H‖` steps (`‖H‖ + ‖H′‖` in case (ii)) and the blocks have at least `2k‖H‖` of them (`final_arith`); cases (i)
+    and (ii) have `t ≤ (2k + 11)‖H‖` (resp. `(2k + 11)(‖H‖ + ‖H′‖)`) and need only `11 · Cc ≤ 2k + 11`, case (iii) has
+    `t ≤ (2k + 26)‖H‖`; (5) `2¹⁷ · N_b ≤ c₀` for "`c₀ ≫ N`": only in case (iii), as `c₀ ≥ 32 N_b` when the computation ends at
+    the position `5` and `c₀ ≥ 2¹⁷ N_b` when it leaves it (`arith_sigma`), and `c₀ ≥ 32` for the computations without a rule at
+    `5` (`no_five`). W25 uses `c₀ ≥ 4096 N` with the bound `|W|_a ≤ N‖H‖`; here that bound is replaced by Lemma 5.32(b) applied
+    to the part of `C` before `σ(45)`, `|W|_a ≤ 32 |W_r|_a ≤ 32 N_b‖H‖` (`|W_r|_a = Σ_j |Ā₂(H)_j| ≤ N_b‖H‖`), which costs the
+    factor `32` in `c₀`; `‖w‖ ≤ ‖H‖` (by (Mv1) and Theorem 2.1) is not needed.
+93. Lemma 5.36, the proof (as in W25 unless item 94 says otherwise). (1) `touch_struct`: a computation from the position `0`
+    that has a rule at `5` has the history `A σ(45) G S B` (`decomp_touch`), `A`, `B` without rules at `5`, `G` at `5`, `S`
+    empty or `σ(54)`; else (`no_five`) it is impossible. (2) `kst` (`M5Lemma536Kst.lean`): a reduced computation from a tame
+    input configuration to a word admissible for `σ(45)` without rules at `5` has `W = I₅(w, H)`, `w ∈ R₁`, `k' ≤ ‖H‖`, and its
+    history is `kstA k H h₁`: the history of `M₅(0)` (`hist false H 0`, length `2‖H‖ + 1`, `m50_hist`), `σ(01)`, the
+    `M̄₂`-computation `h₁` (length `‖H‖ + 2`, Lemma 5.17(2)), `σ(34)`, the stage `(4)` (`hist true H 0`, `2k‖H‖ + 2k − 1`
+    rules, Lemma 2.8); the word after `σ(45)` has the tape words of `Ā₂(H)`. The cut into the parts of `M₅(0)` and `M₃` is
+    `prefix_decomp`, `prefix_M3` (`M5Lemma536Prefix.lean`), the structure of the `M₃`-part is `lemma_5_20_2_struct` (the proof of
+    `lemma_5_20_2`; `σ(45)`-admissibility gives the hypothesis `EmptyOffPR` of item 33: a word over right historical letters
+    in a sector that is not a `P′R′`- or `P″R″`-sector is empty, `eq_one_of_rdom`). The block `σ(34) (4) σ(45)` has `2k‖H‖ + 2k + 1`
+    rules (`kst_blocks`). (3) `stage5`: the stage `(5)` is the lift of a reduced computation of `M₄(5)` (the copy of the free
+    multiplication `M45`, `comp45`); it multiplies the tape words of `Ā₂(H)` to those of `Ā₂(H · L)`, and its length
+    is `‖L‖ = ‖H⁻¹ · H_x‖ ≤ ‖H‖ + ‖H_x‖`. (4) Case (i): `H_x = 1`, `t = (2k + 4)‖H‖ + 2k + 5`. Case (ii): `S = σ(54)`
+    and the inverse of the tail is again a computation as in (2) (`kst_tail`), so `W_t = I₅(w′, H′)` with `H′ = H_x` (`tA2_injective`),
+    the tail is `(54)(4)(43)` followed by the inverse of `kstA k H′ h₁′`; `t ≤ (2k + 11)(‖H‖ + ‖H′‖)` and the two blocks are
+    disjoint (`two_length_le_blockCount`). Case (iii): `|W|_a ≤ 32 N_b‖H‖` and `‖H_x‖ ≤ |W_x|_a`, so `c₀` large gives `‖H_x‖ < ‖H‖`
+    and, when `S = σ(54)`, `|B| ≤ 4096 |W_t|_a + 10k + 4 < ‖H‖ + 10k + 4` by Lemma 5.32(a). (b) is `t ≥ |A| ≥ 3‖H‖ + 4`.
+94. Lemma 5.36, differences from W25. (a) Part (a) of the lemma is proved by completing `C` (item 91). (b) Case (ii) and
+    the histories without `5`: W25 treats only the step history `(0)` (Theorem 2.6 on the restriction to a window) and
+    excludes the others in case (iii) by Lemma 5.32(b); the printed proof does not say how, for example, the step history
+    `(0)(1)(0)` is excluded in case (ii).
+    `no_five_tame` closes the gap by restricting to the window `Q′_{0,ℓ}P′_0R′_0Q′_{0,r}` of the first and the last word:
+    both are admissible subwords of tame input configurations, so by `window_monotone` the rules all keep the position `0`,
+    and `stage_zero` (Lemma 2.6 on the primitive machine of the block) says that the last window is not such a subword. This
+    does not use Lemma 5.35 (the history may have a controlled subword). (c) For case (ii), W25 bounds the stage `(5)` by
+    `max(‖H‖, ‖H′‖)` with Theorem 2.3. In the formalization `stage5` gives a reduced history `L` of the free multiplication
+    whose length is `‖H⁻¹ H′‖ ≤ ‖H‖ + ‖H′‖`; whether the printed `max` can fail (a computation whose stage `(5)` multiplies by a
+    word with no cancellation against `H`) was not decided, and the sum is what is used: `t ≤ (2k + 11)(‖H‖ + ‖H′‖)` still
+    holds with the constant of W25. (d) The step history of case (ii), `(0)(1)(2)(3)(4)(5)(4)(3)(2)(1)(0)`, is derived (`touch_struct`,
+    `kst_tail`) and not quoted from Theorem 5.29. (e) The sum of the lengths of the subcomputations with step history
+    `(34)(4)(45)` or `(54)(4)(43)` is replaced by the number of steps that lie in at least one of them (`blockCount`), which
+    is not larger; no maximality of the factors is needed. (f) Constants: `27` for `k ≫ C` and `2¹⁷` for `c₀ ≫ N`, see item 92.
+    (g) "`|W|_a = 2(s + 1)‖H‖ + ‖w‖`" and "`‖w‖ ≤ ‖H‖`" in case (iii) are not used (item 92).
