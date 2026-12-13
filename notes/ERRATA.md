@@ -154,8 +154,9 @@ of W25 and is named where used.
   length `(2k + 4)‖H‖ + 2k + 5`, and for every `w₂`, every reduced accepting computation from `I₆(w₂, H)` is the given one and `w₂ = w`.
   The "if" direction holds in the form `M₆,₁` accepts `I₆(w, H)` iff `M₅` accepts `I₅(w, H)` (`accepts_I6_iff`; `accepts_J6_iff` for `M₆,₂`,
   `2 ≤ L`), and part (1) (`lemma_5_40_1`, `lemma_5_41_1`) is as printed.
-* Effect: not checked (Section 6 is not yet formalized); as for A6, a later use of the "if" direction would have to start from a
-  configuration `I₆(w, Hw)` with `Hw` from part (1), or assume `‖H‖ ≥ k'` and acceptance of `I₅(w, H)`.
+* Effect: Lemma 6.4 and Lemma 6.5(1) are formalized (`lemma_6_4_first`, `lemma_6_5_1_first`, `lemma_6_5_1_second`) with the corrected forms only
+  (the "only if" direction, `accepts_I6_iff`, `accepts_J6_iff`); Lemma 6.5(2) would use 5.40(2), 5.41(2) in the same way. As for A6, a later
+  use of the "if" direction has to start from a configuration `I₆(w, Hw)` with `Hw` from part (1), or assume `‖H‖ ≥ k'` and acceptance of `I₅(w, H)`.
 
 ## (B) The printed proof has a gap, or the statement needs an extra hypothesis
 
@@ -485,6 +486,29 @@ of W25 and is named where used.
   invariant along the history, rule by rule, instead of the maximal subcomputations `C₁`, `C₂`, `C₃`.
 * Effect: none beyond the hypothesis `Φ⁺ ≠ ∅` in the uses of Lemma 5.39 (Section 5.13 and after).
 
+### B24. Lemma 6.4, proof, second machine (items 108, 109)
+
+* Printed: for `i = 1`: restrict the computation to each `{t(j)}B₄(j)`, `j ≥ 2`; this is a reduced computation `D_j` of `M₅` whose first and
+  last words are `σ(s)₁⁻¹`-admissible, so "`D_j` satisfies the hypotheses of Theorem 5.36(ii)", hence `W₁(j)` is the natural copy of `I₅(w_j, H_j)`,
+  `H_j = H` because `W₁` has the copy of `H` in each `P′R′`-sector (Theorem 2.6(3) on the `(0)`-phase), and `w_j = w`. For `i = 2`: "the
+  analogous argument implies the same except for an empty special input sector".
+* What is needed: for `i = 2` the first copy (`j = 1`) is not a computation of `M₅`: its rules are the rules of `M₅` with the special sector
+  `Q₀(1)Q₁(1)` locked (`M₆,₂`), so Lemma 5.36 does not apply to it, and the printed text does not say how its start word is shown to be the
+  copy of `J₅(w, H)`. A complete argument has to determine the words of the first copy in every `P′R′`- and `P″R″`-sector from its own `(0)`-phase
+  for every block (both orientations), and the emptiness of the other sectors from the domain of `σ(s)₂`; or to prove a locked analogue of
+  Lemma 5.36(ii). The paragraph before Lemma 6.1 excludes the step histories containing `(s)^{±1}`,
+  `(a)^{±1}`, `(0)₂` or `(1)₂` from the analogues of Section 5.11; it does not list `(01)₂`, although `σ(01)` in the first copy of `M₆,₂` also locks the special sector, which `σ(01)` of `M₅`
+  leaves open (item 67), so the first copy is not a copy of `M₅` for the step `(01)₂` either. This is a gap in the printed text, not a
+  false statement: no counterexample.
+* Lean: `DehnEmbedding.M1Data.lemma_6_4_first` (the first machine, complete) and `lemma_6_4_second` (`2 ≤ L`; the copies `i ≠ 0`, the empty special
+  sector and the acceptance of `J(w, H)` by a one-machine computation; the first copy of `W₀` is *not* shown to be that of `J(w, H)`)
+  (`DehnEmbedding/Machines/MainComp.lean`), from `start_to_start`, `kstA_inj`, `components_common`
+  (`DehnEmbedding/Machines/M5StartStart.lean`, `MainComp.lean`).
+* Corrected form: `lemma_6_4_first` for `i = 1` as printed (`‖H‖ ≥ k'`, with `k'` as in item 70, for the printed `‖H‖ ≥ k`; the history `(s)₁ h₁ (s)₁⁻¹`
+  with `h₁` a word in the working letters, item 108); for `i = 2`, `lemma_6_4_second` as above.
+* Effect: Lemma 6.5(2) for `i = 2` through "the statement follows from Theorem 6.4" would need the missing step; Lemmas 6.5(1) and 6.4 for
+  `i = 1` do not.
+
 ## (C) Typos, wrong cross-references, numbering, wrong citations
 
 | Where in W25 | Printed | The notes' correction or reading | Item |
@@ -508,6 +532,8 @@ of W25 and is named where used.
 | Proof of Lemma 5.35 | "Theorem 5.13" | Lemma 5.13 is meant | 87 |
 | Proof of Lemma 5.38 | the restriction of `C₂` to a subword `Q′_{i,ℓ}P′_i(P′_i)⁻¹(Q′_{i,ℓ})⁻¹` or `(Q″_{i,r})⁻¹(R″_i)⁻¹R″_iQ″_{i,r}` "satisfies the hypotheses of Theorem 2.6(5) or those of Theorem 2.5" | Theorem 2.7 for the unreduced subwords (the base `QPP⁻¹Q⁻¹`, as in Case 2 of the proof of Lemma 5.25); Theorem 2.5 is about the base `Q_iQ_i⁻¹` | 97 |
 | Proof of Lemma 5.39 | "By Theorem 5.27 and Theorem 5.38" | Lemma 5.27 and Lemma 5.38 | 98 |
+| Proof of Lemma 6.4 | "Theorem 6.2", "Theorem 5.36 implies `w_j` is uniquely determined by `H_j`", "Theorem 5.36(a)" | Lemma 6.2; the uniqueness of `w` for a given `H` is Lemma 5.30(2) (for reduced computations, A6); Lemma 5.36(a) | 109 |
+| Proof of Lemma 6.5(2) | "Theorem 6.4" | Lemma 6.4 | 109 |
 | Proof of Lemma 9.17 | `D` is "`c`-narrow" from the computational `c₀`-move condition | `c₀` for `c` | 11 |
 | Section 13 | Lemmas 13.1–13.3 are attributed to "Lemmas 3.2–3.4 of [29]", while the text says they follow as their analogues in [28] | [28] seems meant (Section 3 of [28] is the initial embedding, and Remark 13.6 cites Lemma 3.5 of [28]) | 10 |
 | Section 14, last paragraph | the embedding is obtained "by Theorem 14.2" | it comes from Theorem 1.3, with Lemma 14.2 giving `n² f₂'(n) ∼ f(n)^{2+ε}` | 7 |
@@ -523,6 +549,13 @@ strengthening that the Lean statements prove.
   one all of whose `M₅`-components are tame; the one-letter parts and the closing sector have empty tape alphabets, and `M₆,₂`
   is the machine of `M₆,₁` with the rules of the first copy locking the `Q₀Q₁`-sector (item 103). Lemma 5.41(2) is proved for `L ≥ 2`
   (see A8). The submachines `M₆,ⱼ(i)` and step histories of `M₆,ⱼ` are not formalized (items 102–104).
+* Section 6.1: `M` is the generic doubled machine `dblMachine` (copies of the rules, not `Block`/`Compose`); the one-letter parts `{t(i)}` are the
+  parts of local number `0` and are shared by the two machines; `σ(s)₁` has the domain of `σ(01)` of `M₅` in every copy (W25 gives the domain
+  only in the historical input sectors, the left historical alphabet); `σ(s)₂` is `σ(s)₁` with the special sector locked; `σ(a)ⱼ` has the
+  empty domain and `α = ω = 1` (item 106).
+* Section 6.2: the step history `(s)ᵢ hᵢ (s)ᵢ⁻¹` of Lemma 6.4 is read as `σ(s)ᵢ`, a word in the working letters of the machine `i`, `σ(s)ᵢ⁻¹`;
+  a "one-machine computation" is a reduced computation all of whose rules have the index `i`; the constant "`‖H‖ ≥ k`" is `k' ≤ ‖H‖` as in A6/A8
+  (items 108, 109).
 * Theorem 1.2(1), "sufficiently large `M`" is not quantified. Section 4 lists `M` first in the chain of
   parameters, so the Lean form is `∃ M₀, ∀ (data) M, M₀ ≤ M → …` (`notes/STATEMENT.md`, section
   "Theorem 1.2"; no item number).

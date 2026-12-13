@@ -326,6 +326,11 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Section 5.13, the machines `M₆,₁`, `M₆,₂` | `M1Data.M61 L k`, `M1Data.M62 L k` (`M6.lean`), both `repRec (M₅ k) L ρ` (`Rep.lean`, `Lock.lean`); the configurations `I6`, `J6`, the tame input configurations `IsTameInput6` (`isTameInput6_iff`); structure: `Qs_M6_t`, `Ys_M6_gap`, `Ys_M6_one`, `M62_locks_first` | items 102, 103 |
 | Lemma 5.40 | `M1Data.lemma_5_40_1` (part (1)), `lemma_5_40_2`, `lemma_5_40_2_accepts` (part (2), "only if" with uniqueness and length), `lemma_5_40_2_converse_false` (the printed "if" is false), `accepts_I6_iff` (`M6Lemma540.lean`) | item 104 |
 | Lemma 5.41 | `M1Data.lemma_5_41_1`, `lemma_5_41_2` (needs `2 ≤ L`), `lemma_5_41_2_accepts`, `lemma_5_41_2_converse_false`, `accepts_J6_iff` (`M6Lemma540.lean`) | item 104 |
+| Section 6.1, the main machine `M`, `I(w, H)`, `J(w, H)` | `dblMachine` (`Dbl.lean`); `M1Data.MM L k`, `sigS`, `sigA`, `Wac`, `IM`, `JM`, `IM_eq`, `JM_eq`, `admits_sigS1_IM`, `admits_sigS2_JM`, `admits_sigS1_JM`, `admits_inv_sigS1_I6`, `admits_inv_sigS2_J6`, `not_admits_sigS2_IM` (`MainMachine.lean`) | items 105–107 |
+| Section 6.2, step histories, one-machine computations | `lblS`, `lblA`, `wkHist`, `dbl_comp_sHistInv`, `dbl_comp_acc` (`DblHist.lean`); `IsOneMachine`, `AcceptsOne`, `comp6_iff_first`, `comp6_iff_second`, `reduced_of_sHistInv` (`MainComp.lean`) | item 108 |
+| Lemma 6.4 | `M1Data.lemma_6_4_first`, `lemma_6_4_second` (partly: first copy open), `components_common` (`MainComp.lean`), `start_to_start`, `kstA_inj`, `I5_injective`, `tameInput5_of_dom01` (`M5StartStart.lean`) | item 109, B24 |
+| Lemma 6.5(1) | `M1Data.lemma_6_5_1_first`, `lemma_6_5_1_second`, `acceptsOne_IM_of`, `acceptsOne_JM_of` (`MainComp.lean`) | item 109 |
+| Lemmas 6.1–6.3, 6.5(2)–6.7 | not formalized | item 110 |
 
 ## Discrepancies and typos found in v1
 
@@ -1210,4 +1215,73 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     from `I₆(w₂, H)`, `w₂ = w` and the computation is the given one. (d) For `M₆,₂`, `w` is erased in the first copy and can only be read off
     from another copy, so part (2) needs `L ≥ 2` (`lemma_5_41_2` has `hL : 2 ≤ L`; with `L = 1` the configuration `J₆(w, H)` does not
     contain `w`, and the statement "`w` is determined by `H`" is not about `W`). W25 takes `L` large. The part (1) holds for every `L ≥ 1`. Standard axioms only (`Rep.lean`, `Lock.lean`, `M6.lean`, `M6Lemma540.lean`).
-105. Section 6.1 (the main machine `M`, the sets `Θ₁`, `Θ₂`, the rules `σ(s)_i`, `σ(a)_i`) is not started.
+105. Section 6.1, the main machine `M` (`Dbl.lean`, `MainMachine.lean`). W25 builds `M` from `M₆,₁`, `M₆,₂` (same hardware): a part of the
+    standard base that is not a one-letter part `{t(i)}` has a copy of the letters of `M₆,₁`, a disjoint copy of those of `M₆,₂`, and two new
+    letters (start, end); the rules are `Θ₁ ⊔ Θ₂`, with `Θⱼ⁺ = {σ(s)ⱼ} ∪ {copies of the rules of M₆,ⱼ} ∪ {σ(a)ⱼ}`, and the accept
+    configuration `W_ac` consists of the end letters. Lean: the generic combinator `dblMachine` (item 106), `E.MM L k`, with the rule labels
+    `(j, inl false)` for `σ(s)_{j+1}`, `(j, inl true)` for `σ(a)_{j+1}`, `(j, inr r)` for the copy of the rule `r` of the machine `j + 1`
+    (`j = false` the first machine); `E.sigS L k j`, `E.sigA L k j` are the rules `σ(s)`, `σ(a)`; `E.Wac L k`; `Wac_eq`. `σ(s)₁` has the
+    domain `{a | a.2 ∈ dom01}` (all letters of the sectors that `σ(01)` of `M₅` leaves open: item 67, in every copy); `σ(s)₂` is that rule with
+    the first-copy `Q₀(1)Q₁(1)`-sector (`specialM`) locked (`lockSec`, `specialM_eq`); `σ(a)ⱼ` has the empty domain, `α = ω = 1`. The
+    start and the end letters of `M` are the new letters in the parts outside `{t(i)}` and the letters `t(i)` in the one-letter parts
+    (`MM_start_of_single`, `MM_start_of_not_single`, `MM_stop_of_not_single`). Standard axioms only.
+106. Design of `M` (the decision asked for). The rules of `M₆,ⱼ` are embedded into the larger hardware as *copies* (`dblRule`), not by `Block`
+    or `Compose` of §5.4: `Block` needs a non-cyclic sub-block and `M₆,ⱼ` is cyclic (as `M₅`, item 102), and `Submachine` has no
+    hardware with two disjoint copies of the letters of one part. New generic file `Dbl.lean`, for a recognizing machine `S` and a
+    predicate `single` on its parts: `DblQ S single = Q ⊕ {q | q ∉ single} ⊕ ({c ∉ single} × Bool)` (two copies, start, end),
+    `dblHardware` (same tape letters, sectors and cyclicity), `dbl1`, `dbl2`, `dblF S single : Bool → Q → DblQ` (false the first
+    copy, true the second), `dblRule`, and `dblMachine S single ρ dom special` for a family of rules `ρ : Bool → R → Rule`. The transfer is
+    one engine: `dbl_comp_working` (a computation of `S` with the rules `ρ j` is a computation of the copy with the working labels) and
+    `dbl_comp_of_working` (conversely, for configurations that are copies). *Choices that do not change a statement of W25*: (a) the two
+    machines share the letters of the parts in `single` (`dbl2_of_single`; W25 has `{t(i)}` with one letter, which `σ(s)ⱼ` fixes); (b) the
+    working rules of `Θ₂` are the rules of `E.M62` (`ρM true`), those of `Θ₁` the rules of `E.M61`; (c) `σ(a)ⱼ` and `σ(s)ⱼ` have `α = ω = 1`
+    in every sector (W25: the rules `σ(s)ⱼ`, `σ(a)ⱼ` do not change the tape words); (d) `σ(s)₂` is the locked variant of `σ(s)₁`, so its
+    domain is the domain of `σ(s)₁` minus the letters of the locked sector. The one point to read is the domain of `σ(s)ⱼ`: W25 says that it locks every
+    sector other than the input sectors and that its domain in the historical input sectors is the left historical alphabet; it does not
+    say what the domain is in the sectors `Q₀(i)Q₁(i)`, and the Lean reading is the whole tape alphabet there, so the domain is that of
+    `σ(01)` of `M₅` in every copy (item 67; `domM`, `admits_sigS1_IM`). No statement of W25 is changed or added; nothing here depends on a
+    lemma that appears in no paper.
+107. `I(w, H)` and `J(w, H)` (`MainMachine.lean`). `IM L k w G`, `JM L k w G` are the input configurations of `M` (the start letters of
+    `M`, the tape words of `I₆(w, H)`, `J₆(w, H)`: `tapeI`, `tapeJ`; `IM_isInputConfig`, `JM_isInputConfig`). W25's `I(w, H) ≡
+    I₆(w, H) · σ(s)₁⁻¹`, `J(w, H) ≡ J₆(w, H) · σ(s)₂⁻¹` (`IM_eq`, `JM_eq`, stated as `IM = σ(s)₁⁻¹.apply (copy of I₆)`), with the
+    admissibility facts: `I₆(w, H)` (copied) is `σ(s)₁⁻¹`-admissible (`admits_inv_sigS1_I6`), `I(w, H)` is `σ(s)₁`-admissible
+    (`admits_sigS1_IM`), `J` is `σ(s)₂`- and `σ(s)₁`-admissible (`admits_sigS2_JM`, `admits_sigS1_JM`), the copy of `J₆(w, H)` is
+    `σ(s)₂⁻¹`-admissible (`admits_inv_sigS2_J6`). Also as printed: `I(w, H)` is not `σ(s)₂`-admissible for `w ≠ 1`
+    (`not_admits_sigS2_IM`: the `Q₀Q₁`-sector of the first copy of `I₅(w, H)` carries `w`, `tI2_zero`). Standard axioms only.
+108. Section 6.2, step histories and the transfer (`MainComp.lean`, `DblHist.lean`). A history of `M` is a word in the labels
+    `(j, inl b)`, `(j, inr r)`; a reduced computation is *one-machine* if all the letters of its history have the same first
+    component (`IsOneMachine`). The step histories `(0)ⱼ, …, (5)ⱼ`, `(01)ⱼ, …` of W25 are the step histories of `M₅` of the working letters
+    (`wkHist j h`, the lift of `h` along `r ↦ (j, inr r)`), and `(s)ⱼ^{±1}`, `(a)ⱼ^{±1}` are `lblS`, `lblA`. *The transfer, once*:
+    a computation of `M` of the form `σ(s)ⱼ · wkHist j h · σ(s)ⱼ⁻¹` from a configuration `W₀` is a computation of the copies of `M₅` with the
+    history `h` between two start configurations, `dbl_comp_sHistInv`; with `σ(a)ⱼ` at the end it is an accepting computation,
+    `dbl_comp_acc`; and a computation of `dblSub ρ j` (= `M₆,ⱼ`) is a computation of the components, `comp6_iff_first` (all copies are
+    `M₅`, from `comp_catCfg_iff` of `Rep.lean`) and `comp6_iff_second` (copies `i ≠ 0` are `M₅`, copy `0` is `M₅` with the sector `Q₀Q₁`
+    locked). `reduced_of_sHistInv`: a reduced `σ(s)ⱼ wkHist j h σ(s)ⱼ⁻¹` has `h` reduced and nonempty. This replaces the analogues of Lemmas
+    5.11, 5.18, 5.19, 5.21, 5.28, 5.29 that W25 calls "immediate" (they are not restated for `M`): only what Lemma 6.4 and Lemma 6.5(1)
+    use is needed, and that is the transfer plus Lemma 5.30(2), `start_to_start` (item 109). *Reading*: "`(s)ᵢ hᵢ (s)ᵢ⁻¹`" with `hᵢ` a word in
+    the working letters; that a reduced one-machine computation of that step-history shape has `hᵢ` free of `(s)`, `(a)` (a shape lemma
+    for the histories of `M`: after `σ(s)⁻¹` only `σ(s)` applies, after `σ(a)` nothing) is not proved. Lemmas 6.1(a),(b), 6.2, 6.3 are not
+    formalized (they need position and transition machinery on `M` and restrictions to sub-bases of arbitrary bases; see item 110).
+109. Lemma 6.4 and Lemma 6.5(1) (`MainComp.lean`, `M5StartStart.lean`). `start_to_start` (the content of "`D_j` satisfies Theorem 5.36(ii)"):
+    a nonempty reduced computation of `M₅` between two tame input configurations of start configurations (from `Accepts`) has the history
+    `kstA k H h₁ ++ σ(45)-letter :: r` with `‖H‖ ≥ k'` and `W₀ ≡ I₅(w, H)`, `w ∈ R₁`; no `c₀`, `C`, `N` hypotheses (it uses `no_five_tame`,
+    item 94, `kst`, `touch_struct`); `kstA_inj` (the history determines `H`), `I5_injective`, `tameInput5_of_dom01` (a start configuration whose
+    tape words lie in the domain of `σ(01)` is tame). `components_common`: if the components of two start words (indexed by any nonempty
+    type) are reduced computations of `M₅` with one history, then all start words are the natural `I₅(w, H)` for one `w ∈ R₁`, `‖H‖ ≥ k'`
+    and `I₅(w, H)` is accepted (Lemma 5.30(2) on one component). *Lemma 6.4, first machine* (`lemma_6_4_first`): `C : (MM).ReducedComp W₀
+    (σ(s)₁ · wkHist false h · σ(s)₁⁻¹) Wₜ` with `W₀` a configuration gives `w ∈ R₁`, `H`, `k' ≤ ‖H‖`, `W₀ = I(w, H)` and
+    `AcceptsOne false (I(w, H))` (`AcceptsOne` = accepted by a one-machine reduced computation of `M`). *Lemma 6.5(1)* (`lemma_6_5_1_first`,
+    `lemma_6_5_1_second`): from Lemma 5.30(1) (`c`, `c₁ ≥ c`, `w ∈ R₁`, `Hw` with `‖Hw‖ ≤ c₁ f₁(c₁‖w‖) + c₁`): `AcceptsOne false (I(w, Hw))`
+    and `AcceptsOne true (J(w, Hw))` (`acceptsOne_IM_of`, `acceptsOne_JM_of`; the history is `σ(s)ⱼ · wkHist j h · σ(a)ⱼ`). *Lemma 6.4,
+    second machine*: only partly (`lemma_6_4_second`, `2 ≤ L`): for `σ(s)₂ · wkHist true h · σ(s)₂⁻¹` there are `w ∈ R₁`, `H`, `k' ≤ ‖H‖`
+    with `W₀ = dblStartCfg w₀`, `w₀` empty in the special sector, `w₀` equal to the tape words of `J(w, H)` in the copies `i ≠ 0`, and
+    `J(w, H)` accepted by a one-machine computation of the second machine; that the first copy of `W₀` is that of `J(w, H)` is **not proved**
+    (for the copies `j ≥ 2` W25 uses Lemma 5.36(ii), which is about `M₅` and does not apply to the first copy, whose rules lock the special
+    sector; for the first copy the printed text only says "analogous argument", entry B24 of `notes/ERRATA.md`). The Lean proof of
+    `H_j = H` differs from the printed one: the history determines `H` (`kstA_inj`) instead of the `(0)`-phase on the `P′R′`-sectors
+    (Theorem 2.6(3)), which is why the first copy, which has no such history of a computation of `M₅`, is left open; `w_j = w` is Lemma 5.30(2)
+    (uniqueness), not Lemma 5.36 as printed. No `c`-constants: "`c₂ ≫ c₁ ≫ c₀ ≫ C`" is not
+    needed for 6.4, 6.5(1); the quantities of Lemma 5.30(1) enter 6.5(1) as `∃ c, ∀ c₁ ≥ c`. Standard axioms only.
+110. Not done in this pass: Lemmas 6.1(a),(b), 6.2, 6.3 (the step histories of `M` in the form of items (i)-(iii) of Lemma 6.2, needs the
+    analogue of §5.11 for `M`); the full second-machine part of Lemma 6.4 (B24); Lemma 6.5(2), `ℓ(C)`, Lemmas 6.6, 6.7 (they use the shape of
+    the one-machine histories and Lemma 6.2); everything from Lemma 6.8 on.
