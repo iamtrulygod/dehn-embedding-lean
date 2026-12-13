@@ -340,7 +340,13 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Section 6.3, components | `M1Data.compW`, `compA`, `compI`, `compJ`, `base_compW`, `isConfig_Wac` (`Main68.lean`) | item 121 |
 | Lemma 6.10 | `M1Data.lemma_6_10`, `phSrc_of_admits_compA` (`Main68.lean`) | item 122 |
 | Lemma 6.12 | `M1Data.lemma_6_12`, `accepts_of_acceptsOne_IM`, `accepts_of_acceptsOne_JM`, `acceptsOne_start_comp`, `dbl_acc_shape'` (`Main68.lean`) | item 123 |
-| Lemmas 6.8, 6.9, 6.11, 6.13, 6.14, 6.15 | not formalized | item 124 |
+| Lemmas 6.13, 6.14 | `M1Data.lemma_6_13`, `lemma_6_14`, `start_phase`, `sub_start`, `apply_startW`, `acceptedInput_of_M5` (`Main69.lean`) | item 125, B28 |
+| Coordinate shift of a configuration accepted by a one-machine computation | `PDatum`, `M1Data.D5`, `compD`, `fullW`, `cpW`, `step`, `step_back`, `compStep_of_full`, `compD_injective`, `catW_cpW_true` (`Main70.lean`) | item 126, B28 |
+| Lemma 6.11 | `M1Data.lemma_6_11`, `lemma_6_11_a`, `lemma_6_11_b` (`Main70.lean`) | item 127, B28 |
+| Lemma 6.8 | `M1Data.accepted_shape`, `lemma_6_8` (`Main70.lean`) | item 128, B28 |
+| Lemma 6.15 | `M1Data.lemma_6_15`, `lemma_6_15_exists`, `Chain15`, `chain15_aux`, `block_shape`, `exists_blocks` (`Main71.lean`) | item 129, B28 |
+| Lemma 6.9 | `M1Data.lemma_6_9`, `shape9`, `ell_apply_le_one` (`Main71.lean`) | item 130, B28 |
+| Lemmas 6.16 onward | not formalized | item 131 |
 
 ## Discrepancies and typos found in v1
 
@@ -1293,7 +1299,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     bases that only contain a copy `{t(j)}B₄(j)` as a subword, so the restriction to a subword of the base of `M` and the transfer of the
     working part to `M₅` have to be built, and the step letters `(0)ⱼ, (01)ⱼ, …, (s)ⱼ, (a)ⱼ` of `M` defined; Lemma 5.29 for `M₅` and the
     phase automaton of item 111 are the two ingredients); Lemmas 6.6, 6.7; everything from Lemma 6.8 on. Lemmas 6.1-6.3 are items 114-117 and Lemma 6.6 is item 118; Lemma 6.7
-    is items 119-120, Lemmas 6.10 and 6.12 are items 122-123; the rest of §6.3 is item 124.
+    is items 119-120, Lemmas 6.10 and 6.12 are items 122-123; the rest of §6.3 is items 124-130.
 111. Section 6.2, the phases of a configuration of `M` (`DblShape.lean`). Choose a part `c₀` that is not one of the one-letter parts `{t(i)}`
     (`partM L k`, the part `(0, 1)` of the first copy; `not_single_partM`). The state letter of a configuration of `M` at `c₀` is a start
     letter (phase `start`), an end letter (`stop`) or a letter of the copy `j` of `M₆,ⱼ` (`copy j`) (`tagQ`, `Ph`). Each signed rule has a source
@@ -1429,8 +1435,46 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     is `σ(s)ⱼ · wkHist j u · σ(a)ⱼ` (`acceptsOne_start_comp`: `dbl_acc_shape'` is `dbl_acc_shape` with the walks of the rest, which exclude a continuation after `σ(a)ⱼ` and a return by `σ(s)ⱼ⁻¹` in a reduced one-machine history),
     hence a computation of `M₆,ⱼ` from `I₆` or `J₆` (`dbl_comp_sAcc`), hence of `M₅` from `I₅(w, G)` (`comp_I6_iff`, `comp_J6_iff`, the second copy for `J`); conversely `acceptsOne_IM_of`, `acceptsOne_JM_of`. The printed proof goes through
     Lemma 6.11 and the component `{t(2)}B₄(2)`; this is not used. The direction `I → J` holds for every `L`; `J → I` needs `L ≥ 2` (the printed proof uses the second component; for `L = 1` the only copy of the second machine is locked). Standard axioms only.
-124. Not done in this pass: Lemmas 6.8, 6.9, 6.11, 6.13, 6.14, 6.15 and everything from Lemma 6.16 on. Lemmas 6.8, 6.9, 6.11 are the "parallel structure" of the components: (i) a description of every configuration that is accepted by a
+124. Not done at the time of this item (Lemmas 6.8, 6.9, 6.11, 6.13, 6.14, 6.15 are items 125-130): Lemmas 6.8, 6.9, 6.11, 6.13, 6.14, 6.15 and everything from Lemma 6.16 on. Lemmas 6.8, 6.9, 6.11 are the "parallel structure" of the components: (i) a description of every configuration that is accepted by a
     one-machine computation by coordinate shifts of one component (`W_ac`, a start configuration, and a configuration of the working phase; in the second machine the first copy equals the shift with the special sector emptied,
     which needs `w_fixed` and the uniqueness of the backward run in the other copies); (ii) the extension of a one-machine computation in the base `{t(j)}B₄(j)` to the standard base (Lemma 6.11, the converse of `comp_of_map_cfg`/`sub_config` for
     the start, working and end phases); (iii) for Lemma 6.9, the case analysis of Lemma 6.6 on a configuration with `ℓ(W) ≤ 1`. Lemmas 6.13 and 6.14 are the transfer of a component computation `σ(s)ᵢ h σ(a)ᵢ`, resp. `σ(s)ᵢ h σ(s)ᵢ⁻¹`, to `M₅`
     (the start configuration of the component is a copy of an accepted input configuration of `M₅`, then Lemma 5.30(2)); they do not need Lemma 6.11 in the form planned, but they need `sub_config` for the phases `start` and `end`.
+
+125. Lemmas 6.13 and 6.14 (`lemma_6_13`, `lemma_6_14`, `start_phase`, `sub_start`, `apply_startW`, `part_dblF_image`, `aRule_admits_image`, `sRuleInv_admits_image`, `acceptedInput_of_M5`, `Main69.lean`).
+    For `j` with `i = false ∨ j ≠ 0` (the paper's `j ∈ {2, …, L}`, and for the first machine every copy), a word `X` with `base X = stdCopy j` (the base `{t(j)}B₄(j)`) and a computation `X → Y` of `M` with the history
+    `σ(s)ᵢ · wkHist i g · σ(a)ᵢ` (Lemma 6.13) or the reduced history `σ(s)ᵢ · wkHist i g · σ(s)ᵢ⁻¹` (Lemma 6.14): there are `w ∈ R₁`, `H` with `k' ≤ ‖H‖`, `X = I(w, H, j)` (`compI`), `I₅(w, H)` accepted by `M₅`, and
+    `I(w, H)` accepted by `M` and by a one-machine computation of each machine (`AcceptsOne false (IM w H)`, `AcceptsOne true (JM w H)`). **Different proof**: the paper goes through Lemma 6.11, Theorem 6.5(2) and Lemma 6.12 (13) and
+    Theorem 6.4 (14); here the computation is transferred directly to `M₅` (`start_phase`: the start word is `startW j w'` with `w'` over the domain of `σ(01)`, `σ(s)ᵢ` takes it to the copy of `config start w'`, and `wkHist` is a computation of `M₅`;
+    then `lemma_5_30_2_accepts`, resp. `components_common` and `start_to_start`), so neither Lemma 6.11 nor `L ≥ 2` is used. Narrowing relative to the printed statement: the step history is read as the explicit history `σ(s)ᵢ · wkHist · σ(a)ᵢ` (the
+    meaning of "step history of the form `(s)ᵢ hᵢ (a)ᵢ`", compare item 114), and the conclusion `I₅(w, H)` accepted by `M₅` is stated in addition (it is how `I(w, H)` is accepted). Lemma 6.13 does not need the computation to be reduced. Standard axioms only.
+126. The coordinate shift of a configuration accepted by a one-machine computation (`Main70.lean`). A *datum* is `PDatum.work q w` (a configuration `config q w` of `M₅`, copied into the letters of the machine `i`), `PDatum.start w` or `PDatum.stop w` (start or end
+    letters of `M` with the tape words `w`), `D5 = PDatum (Q5 (2k-1)) A2b (M5 k).N`, `Valid5` says that the underlying word is a configuration of `M₅`. `compD i j d` is the component `j` of the datum (`W(j)`), and `fullW i d` is the *coordinate shift*
+    of the datum to the standard base: `L` copies of the same word, with the tape word of the special input sector `Q₀(1)Q₁(1)` of the first copy emptied if `i = true` (`cpW`, `catW_cpW_true`; this is the word `J(w, H)` for the start datum,
+    `fullW_start_true`, and `I(w, H)` for `i = false`, `fullW_start_false`; `fullW i (stop 1) = Wac`, `fullW_stop_one`). `compW_fullW`: `W(j) = compD i j d` for `i = false ∨ j ≠ 0`. The facts used: `isConfig_fullW`; **`step`**: if a rule `θ` of the machine `i`
+    is admissible for `compD i j d` (`d` valid) then it is admissible for `fullW i d` and the results are `compD i j d'` and `fullW i d'` for a valid datum `d'` (cases: the working rules, `step_work`; `σ(s)ᵢ`, `admits_full_start`, `apply_full_start`; `σ(a)ᵢ`,
+    `full_acc`; the inverse rules from the forward ones by `Admits.apply`, `inv_apply_apply`, with `startW_dom01`, `aRule_admits_image`, `sRuleInv_admits_image` for the data), `step_back` (the same from the admissibility of `fullW i d`), `phase_of_admits` and `phase_of_apply`
+    (the phase of `d` is the phase of the source, resp. of the result, of the rule), `compD_injective` (a valid datum is determined by its component: through the tag of the letter at the local position `1`, `tagQ_letD`) and `compStep_of_full`. This is the "parallel structure"
+    of W25 §6.3 in a form that can be iterated; the notion of coordinate shift of W25 (all state letters of one coordinate changed to another) is only used through `fullW`. The first copy of the second machine is `cpW true`, the shift with the special sector emptied, which is what
+    the printed proof of Lemma 6.8 says. Standard axioms only.
+127. Lemma 6.11 (`lemma_6_11`, `lemma_6_11_a`, `lemma_6_11_b`, `Main70.lean`). For `i = false ∨ j ≠ 0`, a valid datum `d`, a history `h` all of whose rules belong to the machine `i` and a computation `compD i j d → Y` of `M` with history `h`, there is a valid datum `d'`
+    with `Y = compD i j d'`, a computation `fullW i d → fullW i d'` of `M` in the standard base with the same history, and a walk of phases from the phase of `d` to that of `d'`. (a) If `Y = A(j)` then `fullW i d' = Wac`; (b) if `Y = I(w, H, j)` then
+    `fullW i d' = I(w, H)` for `i = false` and `J(w, H)` for `i = true`. Narrowing relative to the printed statement: the first word `V₀` is the component `compD i j d` of a valid datum (all state letters of one phase, tape words those of a configuration of `M₅`), not an arbitrary
+    admissible word with the base `{t(j)}B₄(j)`; the printed claim for a nonempty computation is about words admissible for a rule of the machine, which are of this form (`sub_config`, `sub_start`, `aRule_admits_image`), but the derivation of `Valid5` for the first word
+    from the first rule is not in Lean for the phases `σ(a)`, `σ(s)⁻¹`, and it is not used (the applications start at `A(j)`, `I(w, H, j)` and at words reached from them). The empty computation is included. No `L ≥ 2`. Standard axioms only.
+128. Lemma 6.8 (`accepted_shape`, `lemma_6_8`, `Main70.lean`). If `W` is accepted by a one-machine computation of the machine `i` (`AcceptsOne i W`), `θ` is a rule of the machine `i` admissible for `W(j)` and `i = false ∨ j ≠ 0` (the paper's `j ∈ {2, …, L}`, and every `j` for the first
+    machine), then `θ` is admissible for `W`. `accepted_shape`: `W = fullW i d` for a valid datum `d` (induction over the history backwards from `Wac = fullW i (stop 1)`, with `step_back`), which is the description of the accepted words as coordinate shifts, and holds for every (not necessarily reduced)
+    one-machine computation. The printed proof is the same argument; it does not say that the shape of `W(1)` (the shift with the special sector emptied) is proved by this induction. Standard axioms only.
+129. Lemma 6.15 (`lemma_6_15`, `lemma_6_15_exists`, `Chain15`, `chain15_aux`, `block_shape`, `exists_blocks`, `Main71.lean`). A factorization into maximal one-machine pieces is a list `P` of pairs `(z, H)` with `H ≠ []`, `IsOneMachine z H` and consecutive machines different (`exists_blocks`: every history has one).
+    `lemma_6_15` (`j ≠ 0`, the hypotheses of Lemma 6.13, `1 ≤ k`): for a reduced computation `C : A(j) → ⋯ → A(j)` with history `P.flatMap Prod.snd`, `Chain15 none P` holds, that is, there are endpoints `e₀ = A, e₁, …, e_n = A` (each `A` or `I(w, K)` with `w ∈ R₁`, `Endpt = Option (F(X) × F(Φ⁺))`)
+    such that the piece `Hᵢ` is a computation `eᵢ₋₁(j) → eᵢ(j)` and a reduced computation `W^{(zᵢ)}(eᵢ₋₁) → W^{(zᵢ)}(eᵢ)` in the standard base (`endExt`: `Wac`, `IM w K` for `z = false`, `JM w K` for `z = true`). The proof is that of the paper (6.10, 6.13, 6.14, 6.11 for the pieces) with the steps the paper does not
+    write: the shape of a nonempty reduced one-machine history between two phases of `{start, stop}` is `σ(s) h σ(a)`, `σ(s) h σ(s)⁻¹`, `σ(a)⁻¹ h σ(a)` or `σ(a)⁻¹ h σ(s)⁻¹` with `h` a word in working rules (`block_shape`, from `walk_start`, `walk_stop`, `walk_copy`, reducedness); the end of a piece is
+    identified by Lemma 6.13 or 6.14 applied to the inverse piece (`invRev`) in the cases `σ(s) h σ(s)⁻¹` and `σ(a)⁻¹ h σ(s)⁻¹`, and is `A(j)` by `last_sigA` for the cases ending with `σ(a)`; `σ(a)⁻¹ h σ(a)` is excluded by Lemma 6.10; the next piece starts at a start or end datum because the machine changes
+    (`phase_of_admits`, `phSrc_cases`). Standard axioms only.
+130. Lemma 6.9 (`lemma_6_9`, `shape9`, `ell_apply_le_one`, `acceptsOne_Wac`, `wac_admits_sigA_inv`, `Main71.lean`). For `j ≠ 0`, `1 ∉ R₁` (the standing assumption of Lemma 6.6; it is used in (a)), an accepted configuration `W` with `ℓ(W) ≤ 1` (some reduced accepting computation of `W` has at most one maximal
+    one-machine piece, as in item 118) and a rule `θ` admissible for `W(j)`: (a) if `W` is not `θ`-admissible then `θ = σ(s)₂` and `W = I(w, H)` for some `w ∈ R₁`; (b) if `W` is `θ`-admissible and every reduced accepting computation of `W · θ` has at least two pieces (this is the part of `ℓ(W · θ) = 2` that is used; `W · θ` is
+    not assumed to be accepted, which makes the Lean statement stronger than the printed one), then `θ = σ(s)₁` and `W = J(w, H)` for some `w ∈ R₁`. Proof: `W = fullW i d` (`accepted_shape`); by Lemma 6.8 (in (a)) and `ell_apply_le_one` (in (b), a rule of the machine `i` would give a computation of `W · θ` with at most one piece) `θ` is a rule of the other
+    machine, so by `phase_of_admits` the phase of `d` is start or end (`shape9`): the end case is `W = Wac` and `θ = σ(a)⁻¹`, for which both (a) and (b) are vacuous; the start case is settled by Lemma 6.5(2) (`W = I(w, H)` accepted by the first machine or `W = J(w, H)` accepted by the second) with `admits_sigS1_IM`, `not_admits_sigS2_IM`,
+    `admits_sigS1_JM`, `admits_sigS2_JM`. Standard axioms only.
+131. Not done after this pass: Lemma 6.16 onward; Lemma 6.11 for a first word that is not the component of a valid datum (item 127); Lemma 6.1 for the printed sub-bases `Q'P'R'`, etc. (items 114-115); Lemmas 6.1-6.3 for the first copy of the second machine; Lemma 6.3 for multi-machine computations and the constant;
+    Lemma 6.7 for the second machine with `L = 1`.

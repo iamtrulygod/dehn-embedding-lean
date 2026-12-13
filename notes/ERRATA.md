@@ -555,6 +555,23 @@ of W25 and is named where used.
 * Corrected form: as printed, with `1 ∉ R₁`, `L ≥ 2`, `A(W)` the reduced accepting computations, `ℓ(W)` the least `ℓ(C)`.
 * Effect: none.
 
+### B28. Lemmas 6.8, 6.9, 6.11, 6.13-6.15, proofs (items 125-130)
+
+* Printed: Lemma 6.11 extends a one-machine computation `V₀ → ⋯ → V_t` in the base `{t(j)}B₄(j)` to the standard base (with (a) `A(j) ↦ Wac` and (b) `I(w, H, j) ↦ I(w, H)` or `J(w, H)`); Lemma 6.8 says that a rule of the machine `i` that applies to `W(j)` applies to a configuration `W`
+  accepted by a one-machine computation of the machine `i`; Lemma 6.9 treats a rule `θ` that applies to `W(j)` when `ℓ(W) ≤ 1`; Lemmas 6.13 and 6.14 identify the first word of a one-machine computation with the step history `(s)ᵢ hᵢ (a)ᵢ`, resp. `(s)ᵢ hᵢ (s)ᵢ⁻¹`, as `I(w, H, j)`;
+  Lemma 6.15 splits a reduced computation `A(j) → ⋯ → A(j)` into its maximal one-machine pieces and "almost-extends" it to the standard base. The proofs are short ("proved in much the same way as in [29]", "follows from Lemmas 6.10, 6.13, 6.14").
+* What is needed: no printed statement is false. Several steps are not written and are needed. (1) For Lemma 6.8 the printed proof says that `W(1)` is the coordinate shift of `W(j)` with the special sector emptied; this is the statement `accepted_shape` (`W = fullW i d`
+  for a datum `d`), which is proved by induction over the history *backwards* from `Wac` (each inverse rule applies to the shift again, and gives the shift of a datum: `step_back`); for the second machine the point "θ locks the special sector anyway" is that every rule of the
+  second machine acts trivially on the word of that sector (`lockSec`) and requires it to be empty. (2) Lemma 6.11 holds for every `V₀` that is a component of a configuration-like word (all state letters of one phase, tape words of a configuration of `M₅`); for an arbitrary admissible word of the
+  sub-base the extension of the empty computation is trivial (the shift of any admissible word) and a nonempty computation has a first rule which determines the phase (`sub_config`, `sub_start`); the printed text does not say this. In (b) the extension depends on the machine, `I(w, H)` for the first and `J(w, H)` for the second, because the second machine's first copy
+  has the special sector empty (`fullW_start_true`). (3) For Lemma 6.15 the printed proof does not say how the end `V_i` of a piece is identified: Lemmas 6.13 and 6.14 identify the *first* word of a piece, so one applies them to the inverse piece (`Comp.inv`, `invRev`), and for the pieces
+  `σ(a)⁻¹ h σ(s)⁻¹` the inverse is `σ(s) h⁻¹ σ(a)`; the shape of a nonempty reduced one-machine history between two phases of `{start, stop}` (four cases) is also not stated (`block_shape`), nor that the next piece starts at a start or end word because the machine changes. (4) Lemma 6.9 needs `1 ∉ R₁`
+  in (a) (the standing assumption of Lemma 6.6, used there in the same way: `I(w, H)` with `w = 1` would be `σ(s)₂`-admissible); `ℓ(W · θ)` is only defined for accepted `W · θ`, and the proof shows that the accepted case is the only one that occurs; the end case `W = Wac` is covered by "`ℓ(W · θ) = 1`" and needs the one-rule computation `σ(a)`.
+  (5) The printed Lemma 6.13 and 6.14 hypotheses "step history of the form …" read as the explicit histories `σ(s)ᵢ · wkHist · σ(a)ᵢ` and `σ(s)ᵢ · wkHist · σ(s)ᵢ⁻¹`; for Lemma 6.14 the printed proof (apply Lemma 6.11, then Lemma 6.4) is replaced by the transfer to `M₅` and Lemma 5.30(2) / `components_common`.
+* Lean: `lemma_6_13`, `lemma_6_14` (`Main69.lean`), `step`, `step_back`, `compD_injective`, `lemma_6_11`, `lemma_6_11_a`, `lemma_6_11_b`, `accepted_shape`, `lemma_6_8` (`Main70.lean`), `block_shape`, `chain15_aux`, `lemma_6_15`, `lemma_6_15_exists`, `shape9`, `lemma_6_9` (`Main71.lean`); no counterexample.
+* Corrected form: as printed, with the readings above; Lemma 6.9 additionally with `1 ∉ R₁`, and with `ℓ(W · θ) = 2` read as "every reduced accepting computation of `W · θ` has at least two pieces" (the Lean statement does not assume that `W · θ` is accepted).
+* Effect: none.
+
 ## (C) Typos, wrong cross-references, numbering, wrong citations
 
 | Where in W25 | Printed | The notes' correction or reading | Item |
@@ -652,6 +669,9 @@ strengthening that the Lean statements prove.
 * Lemma 6.5(2): "a start configuration `W` of `M` is accepted iff it is accepted by a one-machine computation" is formalized with `W` a
   start configuration of `M` (`IsStartConfig`) and the hypotheses of Lemma 6.4 (`R₁`, `k'`, `2 ≤ L`); the maximal one-machine subcomputation of
   the printed proof is replaced by the shape of the histories (`dbl_acc_shape`, item 111) (item 113).
+* Lemma 6.11 is stated for a first word that is the component `compD i j d` of a valid datum, with the walk of phases as an extra conclusion; the one-machine computation is a computation of the machine `i`, `IsOneMachine i h`; the empty computation is included (item 127).
+* Lemma 6.15: the factorization into maximal one-machine pieces is a list of pairs `(z, H)` with `H ≠ []`, `IsOneMachine z H` and consecutive machines different (`exists_blocks` shows that one exists), and the conclusion is `Chain15 none P` (item 129).
+* Lemma 6.9: `ℓ(W) ≤ 1` is read as "some reduced accepting computation of `W` has at most one block", as in Lemma 6.6; `W · θ` need not be accepted (item 130).
 * Strengthenings proved (not errata): Lemmas 5.6 and 5.8 are stated for reduced computations and are
   formalized for every computation (item 22); Lemmas 3.8(a) and 3.9(a) hold with constant `1` instead of `2`,
   and both forms are stated (item 39); Lemma 5.23 is proved with the hypotheses as printed and a stronger
