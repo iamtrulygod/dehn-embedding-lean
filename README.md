@@ -184,6 +184,12 @@ Done (`DehnEmbedding/Machines/`), Section 6, partly, one bullet per section or l
   `lemma_6_1_b`), Lemma 6.2 (`lemma_6_2`) and Lemma 6.3 for one-machine computations with the constant 12
   (`lemma_6_3`). These three exclude the first copy of the second machine (its rules lock the special sector), and
   Lemma 6.3 does not treat multi-machine computations.
+- Lemmas 6.1, 6.2, 6.3 for every copy, the first copy of the second machine included (`Main82.lean`:
+  `lemma_6_1_a_all`, `lemma_6_1_b_all`, `lemma_6_2_all`, `lemma_6_3_all`, no hypothesis on `n`). The rules that write
+  nothing in `Q₀Q₁` (`Fixes01`) transfer to `M₅` (`transfer_M5_fix`); the valleys and peaks involving `Move`, `Clean`,
+  `σ(12)`, `σ(23)` are excluded in the window `P'₀R'₀`, which has no `Q₀Q₁` (`pair_window_comp`, `m2bar_pair_of_M5`,
+  `no_valley_all`, `no_peak_all`). The same file shows that the printed Lemma 6.21(a) is false for `n = 1`
+  (`lemma_6_21_a_counterexample_n1`; `notes/ERRATA.md`, B37).
 - Lemma 6.6 (`Main66.lean`: `lemma_6_6`): an accepted configuration has a reduced accepting computation with at most two
   maximal one-machine pieces, and the case of two pieces is described.
 - Lemma 6.7 (`Main67.lean`): `lemma_6_7_base` (the base is reduced and the words are determined by a controlled
@@ -249,7 +255,7 @@ Done (`DehnEmbedding/Machines/`), Section 6, partly, one bullet per section or l
     configuration, `len_windows'`, with `lemma_6_26_unc` for the first copy and `lemma_6_26_fix` for the others).
     No open hypothesis. `notes/STATEMENT.md`, items 158 to 160.
 
-Choices W25 leaves open and the discrepancies are recorded in `notes/STATEMENT.md` (items 65–160); `notes/ERRATA.md`
+Choices W25 leaves open and the discrepancies are recorded in `notes/STATEMENT.md` (items 65–162); `notes/ERRATA.md`
 collects the statements of W25 that are false as printed or need an added hypothesis, with the Lean counterexamples and
 the corrected forms.
 
@@ -299,7 +305,7 @@ Other gaps, with no hypothesis in the Lean statements (the results are absent or
   Section 6 (`notes/STATEMENT.md`, items 157 and 160 list what each needs).
 - Lemma 6.11 for a first word that is not the component of a valid datum.
 - Lemma 6.1 for the printed subwords of the base (proved for a base containing the whole copy `{t(j)}B₄(j)`).
-- Lemma 6.3 for multi-machine computations, and Lemmas 6.1 to 6.3 for the first copy of the second machine.
+- Lemma 6.3 for multi-machine computations.
 - The padding lemma giving `N ≫ k` by locked sectors (item 75 of `notes/STATEMENT.md`); the Lean statements take
   `18k + 9 ≤ N` (and `k ≫ C`, `c₀ ≫ N` in Lemma 5.36) as explicit hypotheses.
 - The move condition of Definition 9.14 and Remark 9.16 (it needs bands, trapezia and the machine of Sections 5-6),
@@ -307,7 +313,7 @@ Other gaps, with no hypothesis in the Lean statements (the results are absent or
   theorems.
 
 Explicit parameter hypotheses in proved statements (these are narrowings, not gaps): `hΦ : Nonempty E.Φp` (`Φ⁺ ≠ ∅`) in
-Lemmas 5.39 and 6.22; `1 ≤ k`; `2 ≤ n` in Lemma 6.21(a) and `lemma_6_22`/`lemma_6_24`; `L ≥ 2` in Lemmas 5.41(2) and 6.12;
+Lemmas 5.39 and 6.22; `1 ≤ k`; `2 ≤ n` in Lemma 6.21(a) and `lemma_6_22`/`lemma_6_24` (needed: the printed Lemma 6.21(a) is false for `n = 1`, `lemma_6_21_a_counterexample_n1`); `L ≥ 2` in Lemmas 5.41(2) and 6.12;
 the rules of `M₁(1)`, `M₁(2)`, `M₁(3)` normalized (`hnorm`, as for Lemma 5.15); `Move` an `(L, f, C)`-Move machine
 (`hMv`, `IsMoveMachine`). `notes/STATEMENT.md` gives the three statements, the Lean name of each ingredient, what is
 missing, the Lean names of the Section 5 lemmas, and the discrepancies found in the paper.
