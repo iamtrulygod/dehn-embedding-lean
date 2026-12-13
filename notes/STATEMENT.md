@@ -317,7 +317,8 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Lemma 5.33 | `M1Data.lemma_5_33` (every `c₀ ≥ 8224`; same hypotheses as Lemma 5.32), `lemma_5_33_aux` (`t ≤ 8224 max(|W₀|_a, |W_t|_a) + 20k + 10`); the shape of the history: `decomp_touch` | item 81 |
 | Lemma 5.34, first part | `M1Data.lemma_5_34_base` (the base is reduced, the words are determined by the history and the base); the connecting rules `zeta5`, `IsConnecting5`, the histories `ctlHist`, `IsControlled5`; locking: `locks5_zeta_even`, `locks5_zeta_odd`, `exists_lock_controlled`; any S-machine: `isReduced_base_of_locked`, `eq_of_locked` | item 83 |
 | Lemma 5.34, second part | `M1Data.lemma_5_34_std` (`G`, the words `Ā₂(G)`, `‖H‖ = 2‖G‖ + 3`, equal `a`-lengths, accepted configurations); the standard computation: `ctl_model`, `X5`, `accepts_Xd`, `goodW_seg`; the controlled computation is the standard one: `std_forward`, `block_ctl`, `flat_of_path`, `ctl_prim` (primitive machine) | item 83 |
-| Lemma 5.35 | not yet | item 82 |
+| Lemma 5.35, first part | `M1Data.IsWin5` (the bases `win1 i`, `win2 i`), `no_valley5W`, `no_peak5W`, `window_monotone`, `window_not_endSub` (under the hypothesis "no rule at the position `5`"); transfer between words: `reducedComp_of_lift5W`; the claim on end configurations as printed is false: `lemma_5_35_claim2_false` | items 82, 84, 85 |
+| Lemma 5.35, length bound and `|W₀|_a ≤ |W_t|_a` | not yet | item 86 |
 
 ## Discrepancies and typos found in v1
 
@@ -827,10 +828,9 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     max(|W₀|_a, |W_t|_a)`, so W25's `+ 2` is not needed there), `A` by Lemma 5.32 applied to its inverse computation
     (`reducedComp_invRev`) and `B` by Lemma 5.32; the words before `P` and after `S` are admissible for transition
     rules, so `|W_r|_a ≤ 32|W₀|_a` and `|W_s|_a ≤ 32|W_t|_a`, giving `t ≤ 8224 max(|W₀|_a, |W_t|_a) + 20k + 10`.
-82. Not yet: Lemma 5.35 (Lemma 5.34 is item 83). Lemma 5.35 is a
-    statement about computations in a subword base `Q'_{i,ℓ}P'_iR'_iQ'_{i,r}` (resp. `Q''_{i,ℓ}P''_iR''_iQ''_{i,r}`),
-    which needs admissible words over subwords of the standard base and Lemmas 5.16, 5.19, 5.28 for them, not only
-    over the full base as in Lemmas 5.29–5.33.
+82. Lemma 5.35 is a statement about computations in a subword base `Q'_{i,ℓ}P'_iR'_iQ'_{i,r}` (resp.
+    `Q''_{i,ℓ}P''_iR''_iQ''_{i,r}`), which needs admissible words over subwords of the standard base and Lemmas 5.16, 5.19,
+    5.28 for them, not only over the full base as in Lemmas 5.29–5.33. Done in part: items 84–86 (Lemma 5.34 is item 83).
 83. Lemma 5.34 (`Locked.lean`, `PrimControlled.lean`, `M5Lemma534.lean`, `M5Lemma534Model.lean`,
     `M5Lemma534Std.lean`). The connecting rules are `ζ₀ = σ(34)` (`sig5 3`), `ζ_x = r345 (inr (x − 1))` for
     `1 ≤ x ≤ m = 2k − 1` and `ζ_{2k} = σ(45)` (`sig5 4`), `zeta5 m x`; a history is controlled
@@ -858,3 +858,50 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     used on the block `Q'_0` only, the other blocks follow by uniqueness, which is why no hypothesis of the form
     `N ≫ k` is needed). The conclusion `‖H‖ = 2‖G‖ + 3` counts the three connecting rules and `‖G‖` rules in each of
     the two phases. No `k ≥ 1` beyond `1 ≤ k` is assumed.
+84. Lemma 5.35, what is formalized (`M5Lemma535Tr.lean`, `M5Lemma535Path.lean`, `M5Lemma535Count.lean`). The bases
+    are the lists `win1 i = Q'_{i,ℓ}P'_iR'_iQ'_{i,r}` and `win2 i = Q''_{i,ℓ}P''_iR''_iQ''_{i,r}` of parts of `M₅` (the
+    parts of `M̄₂` shifted by `1`), `IsWin5 k W` says that the base of the word `W` is one of them. "The history contains a
+    controlled subword" is `HasControlled5 k H`: `H = A ++ C ++ B` with `C` controlled (`IsControlled5`, item 83). "`W` is
+    an admissible subword of an end (resp. tame input) configuration" is `IsEndSub k W` (resp. `IsTameSub k W`): `W` is the
+    word `subword V i |W|` of an end (resp. tame input) configuration `V` (a subword of an admissible word is
+    admissible). The proofs of Lemmas 5.16, 5.19, 5.21, 5.23, 5.28 are for computations with a base containing a given
+    subword, so they apply to a window; the computation is transferred to the submachines `M̄₂`, `M₃`, `M₄` between
+    words (`IsSubmachine.comp_of_word'`, `reducedComp_of_lift5W`: the words are images `wordMap` of words of the
+    submachine, since the parts of a window are in the range of the block, `exists_wordMap_of_admits`), with the
+    state letters of every block taken from the window. In a window a reduced computation has no valley
+    `σ(q,q+1)⁻¹ g σ(q,q+1)` with `g` at the position `q ≤ 4` and no peak `σ(q,q+1) g σ(q,q+1)⁻¹` with `g` at the position
+    `q + 1 ≤ 4` (`no_valley5W`, `no_peak5W`, with the factor versions `no_valley5W'`, `no_peak5W'`; the proofs are those of
+    `no_valley5`, `no_peak5`); so, if no rule of `H` has the position `5` as source or target, all rules of `H` go up or
+    keep the position, or all go down or keep it (`window_monotone`; W25: "perhaps passing to the inverse computation
+    the step history is a subword of `(0)(01)(1)⋯(4)`"), and no word of the computation is an admissible subword of an
+    end configuration (`window_not_endSub`, since an end letter outside the part `t` is at the position `5`).
+85. Lemma 5.35, discrepancies with the printed statement and proof. (a) The claim "no `W_i` is an admissible subword of
+    an end configuration" is false as printed (`lemma_5_35_claim2_false`, for every `k ≥ 1`): in the window
+    `Q'_{0,ℓ}P'_0R'_0Q'_{0,r}` of the configuration with all tape words empty and all state letters in the phase
+    `2k − 2`, the history `ζ_{2k−1} ζ_{2k}` (the connecting rule from the phase `2k − 2` to the phase `2k − 1`, then `σ(45)`)
+    is a nonempty reduced computation, has no controlled subword (a controlled history has at least `3` connecting
+    rules), its step history `(4)(45)` contains the letter `(4)`, and its last word is the window of the accept
+    configuration. The printed proof excludes the step history `(34)(4)(45)` only, then says that the step history, which
+    contains a letter `(j)`, `j ≤ 4`, is a subword of `(0)(01)⋯(4)`; but `(4)(45)` (and `(45)(5)(54)`) are not excluded.
+    The statement proved is the one with the conclusion of that sentence as hypothesis: no rule at the position `5`
+    (`window_not_endSub`); the same hypothesis is used in Lemma 5.32 (item 80). (b) In the proof, for a maximal stage `(4)`
+    the printed argument says that two connecting rules give a controlled subword. A controlled subword has `3`
+    connecting rules `ζ_{2i}`, `ζ_{2i+1}`, `ζ_{2i+2}` (item 83); a stage `ζ_1 H′ ζ_2` or `ζ_3 H′ ζ_4` has two connecting rules and contains no controlled subword, and
+    in a computation without controlled subword a stage `(4)` can have up to `3` monotone connecting rules, so the bound
+    `y − x ≤ 2 max(|W_x|_a, |W_y|_a) + 1` is justified for a stage with at most one connecting rule (for example next to
+    `σ(34)`, where `ζ₀ H′ ζ₁ H″ ζ₂` would be controlled) and for a stage with `c` connecting rules the primitive-machine
+    bound is `(c + 1) max + c` (`prim_length_le`). With this the total `t ≤ 7 max(|W₀|_a, |W_t|_a) + 6` is still what the
+    count gives (a stage `(4)` alone: `4 max + 3`), but it is not proved here.
+86. Not yet, Lemma 5.35: the bound `t ≤ 7 max(|W₀|_a, |W_t|_a) + 6` and the "moreover" part (`|W₀|_a ≤ |W_t|_a` and `W_t` not
+    an admissible subword of a tame input configuration, for `W₀` an admissible subword of a tame input configuration),
+    with the hypothesis of item 85(a). Plan: (1) the stages: for a stage at the position `j ∈ {1,2,3}`, `2·length ≤ |W_x|_a +
+    |W_y|_a` from Lemma 2.4 on the sector `P'_iR'_i` or `P''_iR''_i` (the other sectors of the window are unchanged by the
+    rules of `M̄₂`, the rules write only the sector `P'R'`), and `|W_x|_a ≤ |W_y|_a` if `W_x` is `σ(j,j−1)`-admissible
+    (`uv_M2bar`, `uv_secPr`, `not_mem_dom_sig5_down`); for `j = 0`, `length ≤ 2 max + 1` by `prim_length_le` with
+    `m = 1` on `Q'ℓP'R'` (resp. `P''R''Q''r`), the tame input case by Theorem 2.6(4); for `j = 4` a primitive-machine bound
+    with `c` connecting rules (induction on the history with `split_first_zeta`, each phase at most `max` by
+    `length_tau_le`); (2) the number of connecting rules in a stage without controlled subword (at most `3`, at most `1`
+    after `σ(34)`); (3) the induction on the at most `4` transitions as in `good_bound` (`exists_split_first`,
+    `split_comp5`, `good_apply`, `aLen_apply5`), using `window_monotone` for the direction. Words of a window have no
+    `IsConfig` hypothesis, so the positions are read at the letter number `0` (`SepAt5` through `part_pos_of_win`) in place
+    of the letter number `1`.

@@ -107,7 +107,14 @@ by `ζ_{2i}` or `ζ_{2i+1}`, so the base is reduced and the words are determined
 `lemma_5_34_std`: a reduced computation in the standard base with a controlled history is the standard computation for
 a word `G`, `‖H‖ = 2‖G‖ + 3`, all words have the same `a`-length and are accepted configurations; the primitive
 machine of one block in `PrimControlled.lean`, the standard computation lifted from `M₃(4)` to `M₅` in
-`M5Lemma534Model.lean`). Choices W25 leaves open are recorded in `notes/STATEMENT.md` (items 65–83).
+`M5Lemma534Model.lean`); and the first part of Lemma 5.35 (`M5Lemma535Tr.lean`, `M5Lemma535Path.lean`, `M5Lemma535Count.lean`:
+computations of `M₅` between words in the windows `Q'_{i,ℓ}P'_iR'_iQ'_{i,r}`, `Q''_{i,ℓ}P''_iR''_iQ''_{i,r}` are transferred to the
+submachines between words, not configurations (`reducedComp_of_lift5W`); no valleys and no peaks below the position `5` in a window
+(`no_valley5W`, `no_peak5W`, from Lemmas 5.16, 5.19, 5.21, 5.23, 5.28); so without a rule at the position `5` the rules of a
+reduced computation in a window all go up or all go down (`window_monotone`), and no word is an admissible subword of an end
+configuration (`window_not_endSub`); the claim of Lemma 5.35 on end configurations is false as printed
+(`lemma_5_35_claim2_false`, a counterexample for every `k ≥ 1`). Choices W25 leaves open and the discrepancies are recorded in
+`notes/STATEMENT.md` (items 65–86).
 
 Done (`DehnEmbedding/MoveMachines/`), Sections 3.2 and 3.3 with proofs: the one-letter machines and `Move_{1,X}`, which
 is an `(F(X), n², 0)`-Move machine with the computational 2-move condition (Lemma 3.16,
@@ -126,7 +133,7 @@ in `MoveCore.lean`; restrictions to subwords `Q₁Q₂Q₃`, `Q₃⁻¹Q₂⁻¹
 `MoveMain.lean`.
 
 Not yet: the move condition of Definition 9.14 and Remark 9.16 (it needs bands, trapezia and the machine of Sections
-5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); Lemma 5.35 and the lemmas from 5.36 on
+5–6), hence the statement of Theorem 1.2; Theorem 1.1 (it needs Turing machines); the length bound and the `|W₀|_a ≤ |W_t|_a` part of Lemma 5.35 (items 84–86) and the lemmas from 5.36 on
 of Section 5.11; the padding lemma giving `N ≫ k` by locked sectors (item 75 of `notes/STATEMENT.md`); the later sections, and the proofs of the theorems. `notes/STATEMENT.md` gives the three statements, the Lean name of each ingredient, what is missing, the
 Lean names of the Section 5 lemmas, and the discrepancies found in the paper.
 

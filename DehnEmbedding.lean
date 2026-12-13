@@ -52,6 +52,9 @@ import DehnEmbedding.Machines.M5Lemma533
 import DehnEmbedding.Machines.M5Lemma534
 import DehnEmbedding.Machines.M5Lemma534Model
 import DehnEmbedding.Machines.M5Lemma534Std
+import DehnEmbedding.Machines.M5Lemma535Tr
+import DehnEmbedding.Machines.M5Lemma535Path
+import DehnEmbedding.Machines.M5Lemma535Count
 import DehnEmbedding.Machines.Move
 import DehnEmbedding.Machines.PrimControlled
 import DehnEmbedding.Machines.PrimTime
