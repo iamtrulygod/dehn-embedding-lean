@@ -194,6 +194,10 @@ Done (`DehnEmbedding/Machines/`), Section 6, partly, one bullet per section or l
   copy) (`Main82.lean`: `MM_mv_αω_gen`, `two_mul_length_le_mv_pair'`, `peakBound_of_pair`; item 163). `MoveOpen` itself
   is still a hypothesis: `moveOpen_of_noPair` reduces it to `MoveOpenNoPair`, the same bound for the hyperfaulty bases
   without such a pair.
+- The reduction to computations whose interior is above both ends (`Main83.lean`: `bound_of_interior`,
+  `peak_of_interior`), and the sectors of `M` without tape letters (`MM_Ys_empty`, `MM_right_turn`, `MM_left_turn`; item
+  164). Item 164(c) corrects the hand reading of the bases that are left in `MoveOpenNoPair`: they contain `t(1)` and
+  `Q''_{s,r}(L)` (the cycle wraps around the closing sector), not only letters of the first copy.
 - Lemma 6.6 (`Main66.lean`: `lemma_6_6`): an accepted configuration has a reduced accepting computation with at most two
   maximal one-machine pieces, and the case of two pieces is described.
 - Lemma 6.7 (`Main67.lean`): `lemma_6_7_base` (the base is reduced and the words are determined by a controlled
@@ -289,7 +293,8 @@ not carry it. The conditional theorems are `lemma_6_22`, `lemma_6_24`, `lemma_6_
 - `MoveOpen c` (`Main79.lean`): Lemma 6.22(ii), the step history `(1)₂` with a hyperfaulty base that has a subword
   `(Q₀(1)Q₁(1))^{±1}` and a letter that is not a `Q_j(1)^{±1}`. Carried by `lemma_6_22` and `lemma_6_24`, which are
   conditional on it. For a base that has a pair `P_pR_p` it is proved (`peakBound_of_pair`, `Main82.lean`); what is left
-  is `MoveOpenNoPair c` (`moveOpen_of_noPair`).
+  is `MoveOpenNoPair c` (`moveOpen_of_noPair`): by item 164(c)-(d), the bases that contain `t(1)` and `Q''_{s,r}(L)`
+  with a bottom turn at `R''_s(L)`.
 - `MixedOpen c` (`Main79.lean`): Cases 1 and 2 of Lemma 6.24, a history that contains a rule of `Move` of the second
   machine and a rule that is not one, with a hyperfaulty base that has a subword `(Q₀(1)Q₁(1))^{±1}`. Carried by
   `lemma_6_24`, which is conditional on it and on `MoveOpen`.
