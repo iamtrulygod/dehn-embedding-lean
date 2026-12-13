@@ -318,7 +318,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Lemma 5.34, first part | `M1Data.lemma_5_34_base` (the base is reduced, the words are determined by the history and the base); the connecting rules `zeta5`, `IsConnecting5`, the histories `ctlHist`, `IsControlled5`; locking: `locks5_zeta_even`, `locks5_zeta_odd`, `exists_lock_controlled`; any S-machine: `isReduced_base_of_locked`, `eq_of_locked` | item 83 |
 | Lemma 5.34, second part | `M1Data.lemma_5_34_std` (`G`, the words `Ā₂(G)`, `‖H‖ = 2‖G‖ + 3`, equal `a`-lengths, accepted configurations); the standard computation: `ctl_model`, `X5`, `accepts_Xd`, `goodW_seg`; the controlled computation is the standard one: `std_forward`, `block_ctl`, `flat_of_path`, `ctl_prim` (primitive machine) | item 83 |
 | Lemma 5.35, first part | `M1Data.IsWin5` (the bases `win1 i`, `win2 i`), `no_valley5W`, `no_peak5W`, `window_monotone`, `window_not_endSub` (under the hypothesis "no rule at the position `5`"); transfer between words: `reducedComp_of_lift5W`; the claim on end configurations as printed is false: `lemma_5_35_claim2_false` | items 82, 84, 85 |
-| Lemma 5.35, length bound and `|W₀|_a ≤ |W_t|_a` | not yet | item 86 |
+| Lemma 5.35, length bound, no end subword, `|W₀|_a ≤ |W_t|_a` and the tame input claim | `M1Data.lemma_5_35` (bound `9 max + 8`, W25 prints `7 max + 6`; no rule at the position `5`), from the stages `stage_mid`, `stage_zero`, `stage_four` (`stages`) by `lemma_5_35_of_stages` | items 86–90 |
 
 ## Discrepancies and typos found in v1
 
@@ -830,7 +830,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     rules, so `|W_r|_a ≤ 32|W₀|_a` and `|W_s|_a ≤ 32|W_t|_a`, giving `t ≤ 8224 max(|W₀|_a, |W_t|_a) + 20k + 10`.
 82. Lemma 5.35 is a statement about computations in a subword base `Q'_{i,ℓ}P'_iR'_iQ'_{i,r}` (resp.
     `Q''_{i,ℓ}P''_iR''_iQ''_{i,r}`), which needs admissible words over subwords of the standard base and Lemmas 5.16, 5.19,
-    5.28 for them, not only over the full base as in Lemmas 5.29–5.33. Done in part: items 84–86 (Lemma 5.34 is item 83).
+    5.28 for them, not only over the full base as in Lemmas 5.29–5.33. Done: items 84–90 (Lemma 5.34 is item 83); Lemma 5.36 and the following lemmas are not done.
 83. Lemma 5.34 (`Locked.lean`, `PrimControlled.lean`, `M5Lemma534.lean`, `M5Lemma534Model.lean`,
     `M5Lemma534Std.lean`). The connecting rules are `ζ₀ = σ(34)` (`sig5 3`), `ζ_x = r345 (inr (x − 1))` for
     `1 ≤ x ≤ m = 2k − 1` and `ζ_{2k} = σ(45)` (`sig5 4`), `zeta5 m x`; a history is controlled
@@ -890,18 +890,64 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     in a computation without controlled subword a stage `(4)` can have up to `3` monotone connecting rules, so the bound
     `y − x ≤ 2 max(|W_x|_a, |W_y|_a) + 1` is justified for a stage with at most one connecting rule (for example next to
     `σ(34)`, where `ζ₀ H′ ζ₁ H″ ζ₂` would be controlled) and for a stage with `c` connecting rules the primitive-machine
-    bound is `(c + 1) max + c` (`prim_length_le`). With this the total `t ≤ 7 max(|W₀|_a, |W_t|_a) + 6` is still what the
-    count gives (a stage `(4)` alone: `4 max + 3`), but it is not proved here.
-86. Not yet, Lemma 5.35: the bound `t ≤ 7 max(|W₀|_a, |W_t|_a) + 6` and the "moreover" part (`|W₀|_a ≤ |W_t|_a` and `W_t` not
-    an admissible subword of a tame input configuration, for `W₀` an admissible subword of a tame input configuration),
-    with the hypothesis of item 85(a). Plan: (1) the stages: for a stage at the position `j ∈ {1,2,3}`, `2·length ≤ |W_x|_a +
-    |W_y|_a` from Lemma 2.4 on the sector `P'_iR'_i` or `P''_iR''_i` (the other sectors of the window are unchanged by the
-    rules of `M̄₂`, the rules write only the sector `P'R'`), and `|W_x|_a ≤ |W_y|_a` if `W_x` is `σ(j,j−1)`-admissible
-    (`uv_M2bar`, `uv_secPr`, `not_mem_dom_sig5_down`); for `j = 0`, `length ≤ 2 max + 1` by `prim_length_le` with
-    `m = 1` on `Q'ℓP'R'` (resp. `P''R''Q''r`), the tame input case by Theorem 2.6(4); for `j = 4` a primitive-machine bound
-    with `c` connecting rules (induction on the history with `split_first_zeta`, each phase at most `max` by
-    `length_tau_le`); (2) the number of connecting rules in a stage without controlled subword (at most `3`, at most `1`
-    after `σ(34)`); (3) the induction on the at most `4` transitions as in `good_bound` (`exists_split_first`,
-    `split_comp5`, `good_apply`, `aLen_apply5`), using `window_monotone` for the direction. Words of a window have no
-    `IsConfig` hypothesis, so the positions are read at the letter number `0` (`SepAt5` through `part_pos_of_win`) in place
-    of the letter number `1`.
+    bound is `(c + 1) max + c` (`prim_length_le`). The total proved is `t ≤ 9 max(|W₀|_a, |W_t|_a) + 8`
+    (a stage `(4)` alone: `4 max + 3`), see item 90.
+86. Lemma 5.35, the length bound and the "moreover" part (`M5Lemma535Main.lean`, `M5Lemma535Prim.lean`,
+    `M5Lemma535Zero.lean`, `M5Lemma535Four.lean`, `M5Lemma535Mid.lean`, `M5Lemma535Final.lean`). `M1Data.lemma_5_35`: let
+    `C : W₀ → ⋯ → W_t` be a nonempty reduced computation of `M₅` with `IsWin5 k W₀` (the base is `win1 i` or `win2 i`, item
+    84) whose history `H` has no rule with source or target at the position `5` (item 85(a)) and no controlled subword
+    (`¬ HasControlled5 k H`). Then `t ≤ 9 max(|W₀|_a, |W_t|_a) + 8`; for every `i ≤ t` the word `W_i` is not an admissible
+    subword of an end configuration (`¬ IsEndSub`); and if `W₀` is an admissible subword of a tame input configuration
+    (`IsTameSub k W₀`) then `|W₀|_a ≤ |W_t|_a` and `W_t` is not an admissible subword of a tame input configuration.
+    Standard axioms only. The proof is the printed one: by `window_monotone` (item 84) the history goes up through the
+    positions `0, …, 4`, or, passing to the inverse computation (`hasControlled5_invRev`), down; it is cut at the
+    transition rules `σ(j, j + 1)` into at most five maximal stages that keep one position (`FlatAt j`), and
+    `lemma_5_35_of_stages` (`asc_bound`, by induction on the number of positions left) adds up the bounds of the stages,
+    which are packed in the structure `Stages k` and proved in items 87–89 (`stages`). The constants: a computation
+    starting at the position `j` has at most `cst j · (max + 1) − 1` rules, with `cst 4 = 4`, `cst 3 = 5`, `cst 2 = 6`,
+    `cst 1 = 7`, `cst 0 = 9`, whence `9 max + 8`.
+87. Lemma 5.35, the stages at `j ∈ {1, 2, 3}` (`M5Lemma535Mid.lean`, `stage_mid`): for a reduced computation in a window
+    whose rules all keep the position `j`: `2t ≤ |W_x|_a + |W_y|_a`; if `W_y` is `σ(j, j + 1)`-admissible then
+    `|W_y|_a ≤ |W_x|_a`; if `W_x` is `σ(j, j − 1)`-admissible then `|W_x|_a ≤ |W_y|_a`. The computation is the copy of a
+    computation of `M̄₂` with the rules of `M₁(j)` (`reducedComp_of_lift5W` through `b25`, item 84). In the middle sector
+    `P'_iR'_i` (or `P''_iR''_i`) Lemma 2.4 applies (`M2bar_two_mul_window`, for every historical part `p` through
+    `M2bar_rule_secPr`; the earlier `M2bar_two_mul_length_le` only has the sector `P'_0R'_0` of a configuration); the other
+    two sectors of the window end at a right copy `P` of the doubling, where no rule writes (`M2bar_rl_pr`,
+    `M2bar_w_const_pr`), so they do not change and the change of `|·|_a` is the change of the middle sector
+    (`aLen_split_one`). Lemma 5.13 is `uv_M2bar` on the middle sector (for the second claim on the inverse computation,
+    `reducedComp_invRev`), and an admissible word has no letters of the historical alphabet in question
+    (`not_mem_dom_sig5_up`, `not_mem_dom_sig5_down`, `not_mem_of_admits`); see `mid_core`. W25 cites "Theorem 5.13" in this
+    place; Lemma 5.13 is meant.
+88. Lemma 5.35, the stage at `j = 0` (`M5Lemma535Zero.lean`, `stage_zero`): for a reduced computation in a window whose
+    rules all keep the position `0`: `t ≤ 2 max(|W_x|_a, |W_y|_a) + 1`; if `W_y` is `σ(01)`-admissible then `|W_y|_a ≤
+    |W_x|_a`; if `W_x` is an admissible subword of a tame input configuration and the history is nonempty, then
+    `|W_x|_a ≤ |W_y|_a` and `W_y` is not such a subword. The restriction to the subword `Q'_{i,ℓ}P'_iR'_i` (resp.
+    `P''_iR''_iQ''_{i,r}`) is a reduced computation of the primitive machine of the block with `m = 1` in the standard base
+    (`blk0_transfer`, `zero_core`; the words are `wordMap` images of words of the primitive machine), whose time bound is
+    `prim_length_le` (`M5Lemma535Prim.lean` has the version with a given number `c` of connecting rules); the third sector
+    of the window is constant (`comp_w_const`); claims (b) and (c) are Lemma 2.6(5) and Lemma 2.6(4) (`prim_aLen_le`,
+    `nil_of_cfg_at`) on the block, with `aLen_split_eq` to pass from the block to the window. W25 (b) also says "`W_x` is not
+    `σ(01)`-admissible"; this is not used and not proved.
+89. Lemma 5.35, the stage at `j = 4` (`M5Lemma535Four.lean`, `stage_four`): for a reduced computation in a window whose
+    rules all keep the position `4`: either the history contains a controlled subword, or `t ≤ 4 max(|W_x|_a, |W_y|_a) +
+    3`; and if `W_x` is `σ(43)`-admissible then `|W_x|_a ≤ |W_y|_a`. The restriction to the block `P'_iR'_iQ'_{i,r}` (resp.
+    `Q''_{i,ℓ}P''_iR''_i`) is a reduced computation of a primitive machine (`blk_transfer`, `four_core`, through `b345`, the
+    sector outside the block being constant, `other_wb1_34`, `other_wb2_34`). The connecting rules of the history of a stage
+    are the letters `inr` of the history of the primitive machine; four of them (`zcount ≥ 4`) contain three consecutive
+    connecting rules `ζ_a ζ_{a+1} ζ_{a+2}` with `a` even, which is a controlled subword of the lift
+    (`exists_zTriple`, `isControlled5_of_zTriple`, `hasControlled5_of_count`; the twist `twIf` only reverses the signs of the
+    `τ`-rules). Otherwise the primitive-machine bound with `c = 3` connecting rules, `(c + 1) max + c`, applies
+    (`prim_length_le_count`, in the proof of `prim_length_le`). `σ(43)`-admissibility gives an empty sector of the block
+    (`blk_empty`, from `locks5_sig` and `not_rdom_blk`), whence `|W_x|_a ≤ |W_y|_a` by Lemma 2.6(5). W25 also says "`W_y` is
+    not `σ(43)`-admissible"; not used, not proved.
+90. Lemma 5.35, `9 max + 8` against the printed `7 max + 6`. The two constants differ only through the stage at `4`: W25
+    states `y − x ≤ 2 max + 1` for it (at least two connecting rules in the stage give a controlled subword, item 85(b)),
+    `stage_four` has `4 max + 3` (at most three connecting rules, the count of `exists_zTriple`). A stage `ζ₁ H′ ζ₂` or
+    `ζ₃ H′ ζ₄` has two connecting rules and no controlled subword, so for a stage that opens a computation the printed
+    count is not justified. For a stage at `4` that comes after `σ(34) = ζ₀` in the history, a second connecting rule
+    `ζ₂` after `ζ₁` would make `ζ₀ H′ ζ₁ H″ ζ₂` controlled, so one expects at most one connecting rule and
+    `2 max + 1` as printed; this refinement is not formalized: `Stages.four` is stated and proved without it, and
+    the assembly (`cst`) uses it nowhere. Hence `9 max + 8` is the constant that the formalized counting gives;
+    with the refinement `7 max + 6` should follow for a computation that starts below the position `4`. The later
+    lemmas of Section 5.11 only need a bound linear in `max(|W₀|_a, |W_t|_a)`. Not done: Lemma 5.36 and the following
+    lemmas of Section 5.11.
