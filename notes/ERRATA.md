@@ -430,6 +430,32 @@ of W25 and is named where used.
 * Corrected form: none in Lean.
 * Effect: Section 14 derives Theorem 1.1 from Theorem 1.3 with this lemma (see the Section 14 rows of (C)).
 
+### B23. Lemma 5.39, proof (items 98, 99)
+
+* Printed: after "it suffices to assume `|W_i|_a > max(|W₀|_a, |W_t|_a)` for all `0 < i < t`" and "`H` contains a letter
+  `σ(01)^{±1}`", "perhaps passing to the inverse computation, there is a nonempty maximal subcomputation `C₀ : W_r → ⋯ → W_s` with
+  step history `(0)` such that the transition `W_{r−1} → W_r` is given by `σ(01)`"; if `B` has a letter `(P′_i)^{±1}` or `(R″_i)^{±1}`,
+  "a cyclic permutation of `B` contains a subword" of Lemma 5.28(b), Theorems 2.6/2.7 give `|W′_r|_a ≤ |W′_s|_a`, `W_s` is not
+  `σ(01)`-admissible, so `s = t`, and `|W_r|_a ≤ |W_t|_a`; otherwise `B` is a cyclic permutation of
+  `(R′_s)⁻¹R′_sQ′_{s,r}Q″_{0,ℓ}P″_0(P″_0)⁻¹(Q″_{0,ℓ})⁻¹(Q′_{s,r})⁻¹(R′_s)⁻¹` and the stages `C₁`, `C₂`, `C₃` give
+  `|W_{y+1}|_a < |W_t|_a`.
+* What is needed: (1) the existence of `C₀` is not automatic. If the last `σ(01)^{±1}` of `H` is `σ(01)⁻¹`, or `σ(01)` with no
+  `σ(01)^{±1}` before it, the hill hypothesis only gives `t ≤ 1` (a run of `M₅(0)` from a word admitted by `σ(01)^{±1}` does not get
+  shorter); `C₀` may also be empty. The printed text does not treat these cases. (2) The printed reading "the transition
+  `W_{r−1} → W_r` is given by `σ(01)`" does not fit the notation of Lemma 5.28 (`(10)(0)(01)`, a valley `σ(01)⁻¹ h σ(01)`); the Lean
+  proof does not use it. (3) "A cyclic permutation of `B` contains a subword ..." is true but needs the case analysis of the neighbours of
+  the moving letters (which sectors `σ(01)` locks, Lemma 2.2); for a base whose moving letters are all `(P′_i)⁻¹` or `R″_i` the
+  subwords are `(R′_i)⁻¹(P′_i)⁻¹(Q′_{i,ℓ})⁻¹` and `P″_iR″_iQ″_{i,r}`. (4) The classification of the bases without a moving letter and the
+  tape-word identities of the stages `C₁`, `C₂`, `C₃` (the conjugations by `v₁`, `v₁v₂`, `v₁v₂v₃`, and the dead end at `σ(34)`) are not
+  proved in the printed text beyond the sketch.
+* Lean: `DehnEmbedding.M1Data.lemma_5_39` (`M5Lemma539Bases.lean`) with the reduction `hill_length_le_one`, `hill_case`
+  (`M5Lemma539Hill.lean`), what `σ(01)` locks (`locks_s01`, `aLen_le_of_s01`, `M5Lemma539Sig.lean`), Lemma 5.27 on the `M₄`-part of
+  `M₅` (`lemma_5_27_M5`, `M5Lemma539Tr.lean`) and case (a) (`caseI`: no valley when the base has a moving letter). No counterexample.
+* Corrected form: Lemma 5.39 as printed (`|W_i|_a ≤ c₁ max(|W₀|_a, |W_t|_a)`, `k ≥ 1`, normalized phases, the Move machine of
+  Lemma 5.27), **with the extra hypothesis `CaseII k`** (case (b); `M5Lemma539Hill.lean`, docstring and item 98 of
+  `notes/STATEMENT.md`), which is not proved in Lean.
+* Effect: everything that uses Lemma 5.39 (Section 5.13 and after) inherits the hypothesis `CaseII k` until case (b) is formalized.
+
 ## (C) Typos, wrong cross-references, numbering, wrong citations
 
 | Where in W25 | Printed | The notes' correction or reading | Item |
@@ -452,6 +478,7 @@ of W25 and is named where used.
 | Proof of Lemma 5.30(2) | `W ≡ I(w, H)`; `I₄(w, H_w)` | `W ≡ I₅(w, H)`; `I₄(w, H)` | 70 |
 | Proof of Lemma 5.35 | "Theorem 5.13" | Lemma 5.13 is meant | 87 |
 | Proof of Lemma 5.38 | the restriction of `C₂` to a subword `Q′_{i,ℓ}P′_i(P′_i)⁻¹(Q′_{i,ℓ})⁻¹` or `(Q″_{i,r})⁻¹(R″_i)⁻¹R″_iQ″_{i,r}` "satisfies the hypotheses of Theorem 2.6(5) or those of Theorem 2.5" | Theorem 2.7 for the unreduced subwords (the base `QPP⁻¹Q⁻¹`, as in Case 2 of the proof of Lemma 5.25); Theorem 2.5 is about the base `Q_iQ_i⁻¹` | 97 |
+| Proof of Lemma 5.39 | "By Theorem 5.27 and Theorem 5.38" | Lemma 5.27 and Lemma 5.38 | 98 |
 | Proof of Lemma 9.17 | `D` is "`c`-narrow" from the computational `c₀`-move condition | `c₀` for `c` | 11 |
 | Section 13 | Lemmas 13.1–13.3 are attributed to "Lemmas 3.2–3.4 of [29]", while the text says they follow as their analogues in [28] | [28] seems meant (Section 3 of [28] is the initial embedding, and Remark 13.6 cites Lemma 3.5 of [28]) | 10 |
 | Section 14, last paragraph | the embedding is obtained "by Theorem 14.2" | it comes from Theorem 1.3, with Lemma 14.2 giving `n² f₂'(n) ∼ f(n)^{2+ε}` | 7 |

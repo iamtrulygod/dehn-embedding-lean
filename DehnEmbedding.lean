@@ -71,6 +71,10 @@ import DehnEmbedding.Machines.M5Lemma537Mid
 import DehnEmbedding.Machines.M5Lemma537Prim
 import DehnEmbedding.Machines.M5Lemma538
 import DehnEmbedding.Machines.M5Lemma538Rules
+import DehnEmbedding.Machines.M5Lemma539Bases
+import DehnEmbedding.Machines.M5Lemma539Hill
+import DehnEmbedding.Machines.M5Lemma539Sig
+import DehnEmbedding.Machines.M5Lemma539Tr
 import DehnEmbedding.Machines.M5Lemma535Four
 import DehnEmbedding.Machines.M5Lemma535Mid
 import DehnEmbedding.Machines.M5Lemma535Final

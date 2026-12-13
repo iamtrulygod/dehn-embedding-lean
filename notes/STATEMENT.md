@@ -322,6 +322,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Lemma 5.36 | `M1Data.lemma_5_36` (`M5Lemma536Main.lean`): (a) `Accepts W`, (b) `k < t`, (c) `(Cc − 1) t ≤ Cc · blockCount h`; the factors `IsUpBlock`, `IsDownBlock`, `blockCount`; the structure of a computation to `σ(45)`: `kst` (`M5Lemma536Kst.lean`), `prefix_M3` (`M5Lemma536Prefix.lean`); the cases: `no_five` (no rule at the position `5`), `case_nil` (ends at `5`), `case_sigma` (leaves `5`), `kst_tail` | items 91–94; explicit parameters `k ≥ 1`, `k ≤ k'`, `18k + 9 ≤ N`, `27 Cc ≤ 2k + 27`, `2¹⁷ N ≤ c₀` |
 | Lemma 5.37 | `M1Data.lemma_5_37` (`M5Lemma537.lean`; conclusion `StrictFrom`, `M5Lemma537Aux.lean`); the cases: `lemma_5_37_mid` (`j = 1, 2, 3`: `mid_strict`, `secPr_two_four`, `rl_secPr_letters`), `lemma_5_37_four`/`lemma_5_37_zero` (`four_strict`, `zero_strict`, `blocks_strict`, `block_strictFrom`, `step_rise`), `lemma_5_37_five` (`five_strict`, `sector_right_facts`, `sector_left_facts`, `sector5_facts`); local forms of Lemmas 2.3, 2.4 and 2.6(1): `OneSidedFacts`, `lemma_2_4_sector_loc`, `strict_from_local`, `strict_from_rise` | items 95, 96; normalized rules (`NormalizedPh`) for `j = 1, 2, 3` only |
 | Lemma 5.38 | `M1Data.lemma_5_38`, `lemma_5_38_max`, `lemma_5_38_of_pos` (`M5Lemma538.lean`); the rules of `M₅(0)` in `M₅`: `rl5_α_succ`, `G0`, `moving0`, `still0`, `norm_acc0`, `locks0_iff` (`M5Lemma538Rules.lean`); the cases: `oneSided_zero`, `chain_phase0`, `lemma538NoValley` (charging, `aLen_le_of_charge`) | item 97 |
+| Lemma 5.39 | `M1Data.lemma_5_39` (`M5Lemma539Bases.lean`), **conditional on `CaseII k`** (case (b) of the proof, not formalized): `lemma_5_39_of_cases`, `hill_case`, `hill_length_le_one`, `noSigma_cases` (`M5Lemma539Hill.lean`); `lemma_5_27_M5`, `comp_lift4` (`M5Lemma539Tr.lean`); `locks_s01`, `aLen_le_of_s01` (`M5Lemma539Sig.lean`); case (a): `caseI`, `movInf_strong`, `movInf_weak`, `exists_rot_one`, `exists_cyc` (`M5Lemma539Bases.lean`) | items 98, 99 |
 
 ## Discrepancies and typos found in v1
 
@@ -1070,3 +1071,57 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     5.25); the Lean proof uses neither (see (C) in `notes/ERRATA.md`). (c) The printed proof does not say what happens if `χ`
     is the last rule of `H` (`H₂` empty, `s = t`): then `|W_{t-1}|_a = |W_t|_a` as `χ` writes nothing, which contradicts the
     absence of valleys unless `t ≤ 1`; Lean handles it by `hstep`. Standard axioms only.
+98. Lemma 5.39 (`M5Lemma539Sig.lean`, `M5Lemma539Tr.lean`, `M5Lemma539Hill.lean`, `M5Lemma539Bases.lean`). **Lemma 5.39 is proved
+    conditionally**: `M1Data.lemma_5_39` (for `k ≥ 1`, `hMv : E.Mv.IsMoveMachine L f C`, `hnorm : ∀ j, 1 ≤ j → j ≤ 3 →
+    E.NormalizedPh j`, as in Lemma 5.27, items 62–64) has the extra hypothesis `hII : E.CaseII k`, and concludes `∃ c, ∀ c₁ ≥ c,
+    ∀ W W' H`, `(E.M5 k).ReducedComp W H W'`, `Hardware.IsFaulty ((E.M5 k).base W)` (a faulty base in the cyclic reading of item
+    56), `∀ i ≤ t`: `|W_i|_a ≤ c₁ max(|W₀|_a, |W_t|_a)`. This is the printed statement. `CaseII k` is the part of the printed proof that
+    is not formalized, case (b), "`B` contains neither `(P'_i)^{±1}` nor `(R''_i)^{±1}`, so is a cyclic permutation of
+    `(R'_s)⁻¹R'_sQ'_{s,r}Q''_{0,ℓ}P''_0(P''_0)⁻¹(Q''_{0,ℓ})⁻¹(Q'_{s,r})⁻¹(R'_s)⁻¹`", with the stages `C₁`, `C₂`, `C₃`; as stated
+    in Lean (`CaseII`, `M5Lemma539Hill.lean`): if `V → ⋯ → V'` is a reduced computation of `M₅` whose rules are all rules of `M₄`
+    (`∀ ρ ∈ H, ∃ r, ρ.1 = .inr (some r)`), with faulty base without a moving letter (`¬ Mv0 x.1` for every letter `x` of the
+    base), `V` admitted by `σ(01)⁻¹`, and `|V'|_a < |V_i|_a` for every `i < t` (the hill hypothesis of the proof, for the part of `C`
+    after the last `σ(01)`; `V_i` is the word after `i` steps), then `H = []`. This is what the printed stages `C₁`, `C₂`, `C₃` give (they
+    show `|W_{s+1}|_a < |W_x|_a`, and `|W_{y+1}|_a < |W_t|_a`, contradicting the hill), including the use of the hill hypothesis in
+    "so that `t > x`"; it was not checked beyond that against the printed text, and it has not been decided whether the
+    hypotheses are satisfiable at all (the classification of the bases is the first step of case (b)). `CaseII k` is the only gap;
+    all the rest is proved with standard axioms only.
+    (a) Reduction (`aLen_le_of_noValley` as for Lemmas 5.25 and 5.38, `lemma_5_39_of_cases`): the constant is `2 max(2, c)` where `c ≥ 1`
+    is the constant of Lemma 5.27 (item 57(a): the reduction to `|W_i|_a > max(|W₀|_a, |W_t|_a)` costs a factor `2`). In a computation
+    with this property, a history without `σ(01)^{±1}` is a history of `M₅(0)` or one of `M₄` (`noSigma_cases`, by the positions
+    `srcPos5`, `tgtPos5`: `σ(01)` is the only rule between the positions `0` and `≥ 1`); Lemma 5.38 (`lemma_5_38_max`) or Lemma 5.27
+    (`lemma_5_27_M5`: `comp_lift4` shows that a computation of `M₅` whose rules are rules of `M₄` and that starts at a word of `M₄`
+    letters is a copy of one of `M̄₄`; the base may be any faulty base, as Lemma 5.27 is) gives the bound. If `σ(01)^{±1}` occurs,
+    `hill_length_le_one` shows `t ≤ 1` (so the bound is trivial) or that `H` has a valley `σ(01)⁻¹ g σ(01)`, `g` a history of `M₅(0)`
+    (`CaseI`, `CaseII` are the two cases).
+    (b) What `σ(01)` locks (`M5Lemma539Sig.lean`): `σ(01)^{±1}` locks the `Q'_{i,ℓ}P'_i`- and `R''_iQ''_{i,r}`-sectors, the sector
+    next to a moving letter that the left historical letters do not use (`locks_s01`). Hence a run of `M₅(0)` from a word admitted by
+    `σ(01)^{±1}` (with a base `x ⋯ x`) does not get shorter (`aLen_le_of_s01`, the charging argument of Lemma 5.38 with the moving letter
+    of each block). This replaces the printed use of Theorems 2.6 and 2.7 on the restricted subcomputation of `C₀`.
+    (c) Case (a) is proved in full (`caseI : E.CaseI k`, `M5Lemma539Bases.lean`): no reduced computation of `M₅` with faulty base
+    containing a moving letter `P'_i^{±1}` or `R''_i^{±1}` has history `σ(01)⁻¹ g σ(01)`. The proof is not the printed one ("a cyclic
+    permutation of `B` contains a subword ..."): `exists_rot_one` puts a moving letter at the position `1` of the base by a cyclic
+    permutation (`ReducedComp.exists_cycPerm`); a sector locked by `σ(01)^{±1}` is not a turn (Lemma 2.2, `Rule.Admits.w_eq_one_of_locks`),
+    which gives the neighbours of the moving letter (`strong_Q'`, `weak_Q'`, `strong_Q''`, `weak_Q''` on the periodic sequence of base
+    letters, `exists_cyc`, `bstep_of_sector`): `P'_i` or `(R''_i)⁻¹` ("strong": the sign of the orientation of the block) is surrounded as in
+    `(Q'_{i,ℓ}P'_iR'_i)`, `Q'_{i,ℓ}P'_i(P'_i)⁻¹(Q'_{i,ℓ})⁻¹`, `(Q''_{i,r})⁻¹(R''_i)⁻¹(P''_i)⁻¹`, `(Q''_{i,r})⁻¹(R''_i)⁻¹R''_iQ''_{i,r}`;
+    `(P'_i)⁻¹` or `R''_i` ("weak"), if the base has no strong letter of the same block, as in `((R'_i)⁻¹(P'_i)⁻¹(Q'_{i,ℓ})⁻¹)` resp.
+    `P''_iR''_iQ''_{i,r}`; these are subwords of Lemma 5.28(b) (`MovInf`, `not_movInf`), which excludes the valley. Unlike the printed
+    argument, this does not need `|W'_r|_a ≤ |W'_s|_a` for the restriction of `C₀` and the second sentence "applying the same argument
+    to any other occurrences ... we deduce `|W_r|_a ≤ |W_t|_a`"; the valley is excluded outright.
+99. Lemma 5.39, differences from W25 and what the printed proof leaves open (see B23 in `notes/ERRATA.md`). (a) The printed reduction to
+    a nonempty maximal `C₀` with step history `(0)` such that "`W_{r-1} → W_r` is given by `σ(01)`" (after "perhaps passing to the inverse")
+    is made precise by `hill_length_le_one`: take the last `σ(01)^{±1}` in `H`. If it is `σ(01)⁻¹`, the rest of `H` is a history of `M₅(0)`
+    from a word admitted by `σ(01)`, so by `aLen_le_of_s01` the word right after `σ(01)⁻¹` is not longer than `W_t`,
+    which gives `t ≤ 1` under the hill hypothesis (the printed text assumes `C₀` nonempty and does not treat this case). If it is `σ(01)`
+    with no earlier `σ(01)^{±1}`, the same argument on the inverse computation (`aLen_le_of_s01_right`) gives `t ≤ 1`. Otherwise
+    the previous `σ(01)^{±1}` is a `σ(01)⁻¹` (the positions alternate), which gives the valley (`g` is nonempty, as `H` is reduced).
+    (b) The printed "`W_s` is not `σ(01)`-admissible, so that `s = t`" and the reading "the transition `W_{r-1} → W_r` is given by `σ(01)`"
+    use the notation of the proof of Lemma 5.28 (`(10)(0)(01)` is `σ(01)⁻¹ h σ(01)` in Lean, position `1 → 0 → 1`); the Lean proof does not
+    use them. (c) "By Theorem 5.27 and Theorem 5.38": Lemmas. (d) Case (b), not formalized, needs (1) the classification of the faulty
+    bases without moving letters (the printed "so is a cyclic permutation of `(R'_s)⁻¹ ⋯`", whose proof needs the cyclic order of the
+    parts of `M₅` and the unlocked sectors `Q₀Q₁`, `P'_iR'_i`, `P''_iR''_i` of `σ(01)`), (2) the tape-word identities `u'_x = v₁⁻¹u'_{s+1}v₁`,
+    `u'_y = (v₁v₂)⁻¹u'_{s+1}v₁v₂`, `u'_z = (v₁v₂v₃)⁻¹u'_{s+1}v₁v₂v₃` through the stages `C₁`, `C₂`, `C₃` (Theorem 5.22(b) on each
+    of the restrictions to the two turn sectors and the tools of Lemma 5.31 for the `σ(10)`-, `σ(12)`-, `σ(23)`-, `σ(34)`-admissibility), and (3)
+    the dead end at the position `3` (`σ(34)`). A plan: prove `CaseII` by the induction on the position along `H` with the invariant "the two
+    turn sectors have the conjugated tape words", using `uv_M2bar_right` and `not_admits_sig4b_right` (`M4barUV.lean`).
