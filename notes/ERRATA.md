@@ -451,6 +451,7 @@ of W25 and is named where used.
 | Section 5.8 | `M₅` is written for `M₄` (Lemma 5.23, proof of Lemma 5.24(2)) | `M₅` is only defined in Section 5.10 | 50 |
 | Proof of Lemma 5.30(2) | `W ≡ I(w, H)`; `I₄(w, H_w)` | `W ≡ I₅(w, H)`; `I₄(w, H)` | 70 |
 | Proof of Lemma 5.35 | "Theorem 5.13" | Lemma 5.13 is meant | 87 |
+| Proof of Lemma 5.38 | the restriction of `C₂` to a subword `Q′_{i,ℓ}P′_i(P′_i)⁻¹(Q′_{i,ℓ})⁻¹` or `(Q″_{i,r})⁻¹(R″_i)⁻¹R″_iQ″_{i,r}` "satisfies the hypotheses of Theorem 2.6(5) or those of Theorem 2.5" | Theorem 2.7 for the unreduced subwords (the base `QPP⁻¹Q⁻¹`, as in Case 2 of the proof of Lemma 5.25); Theorem 2.5 is about the base `Q_iQ_i⁻¹` | 97 |
 | Proof of Lemma 9.17 | `D` is "`c`-narrow" from the computational `c₀`-move condition | `c₀` for `c` | 11 |
 | Section 13 | Lemmas 13.1–13.3 are attributed to "Lemmas 3.2–3.4 of [29]", while the text says they follow as their analogues in [28] | [28] seems meant (Section 3 of [28] is the initial embedding, and Remark 13.6 cites Lemma 3.5 of [28]) | 10 |
 | Section 14, last paragraph | the embedding is obtained "by Theorem 14.2" | it comes from Theorem 1.3, with Lemma 14.2 giving `n² f₂'(n) ∼ f(n)^{2+ε}` | 7 |

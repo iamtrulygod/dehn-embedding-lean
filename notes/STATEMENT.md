@@ -321,6 +321,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Lemma 5.35, length bound, no end subword, `|W₀|_a ≤ |W_t|_a` and the tame input claim | `M1Data.lemma_5_35` (bound `9 max + 8`, W25 prints `7 max + 6`; no rule at the position `5`), from the stages `stage_mid`, `stage_zero`, `stage_four` (`stages`) by `lemma_5_35_of_stages` | items 86–90 |
 | Lemma 5.36 | `M1Data.lemma_5_36` (`M5Lemma536Main.lean`): (a) `Accepts W`, (b) `k < t`, (c) `(Cc − 1) t ≤ Cc · blockCount h`; the factors `IsUpBlock`, `IsDownBlock`, `blockCount`; the structure of a computation to `σ(45)`: `kst` (`M5Lemma536Kst.lean`), `prefix_M3` (`M5Lemma536Prefix.lean`); the cases: `no_five` (no rule at the position `5`), `case_nil` (ends at `5`), `case_sigma` (leaves `5`), `kst_tail` | items 91–94; explicit parameters `k ≥ 1`, `k ≤ k'`, `18k + 9 ≤ N`, `27 Cc ≤ 2k + 27`, `2¹⁷ N ≤ c₀` |
 | Lemma 5.37 | `M1Data.lemma_5_37` (`M5Lemma537.lean`; conclusion `StrictFrom`, `M5Lemma537Aux.lean`); the cases: `lemma_5_37_mid` (`j = 1, 2, 3`: `mid_strict`, `secPr_two_four`, `rl_secPr_letters`), `lemma_5_37_four`/`lemma_5_37_zero` (`four_strict`, `zero_strict`, `blocks_strict`, `block_strictFrom`, `step_rise`), `lemma_5_37_five` (`five_strict`, `sector_right_facts`, `sector_left_facts`, `sector5_facts`); local forms of Lemmas 2.3, 2.4 and 2.6(1): `OneSidedFacts`, `lemma_2_4_sector_loc`, `strict_from_local`, `strict_from_rise` | items 95, 96; normalized rules (`NormalizedPh`) for `j = 1, 2, 3` only |
+| Lemma 5.38 | `M1Data.lemma_5_38`, `lemma_5_38_max`, `lemma_5_38_of_pos` (`M5Lemma538.lean`); the rules of `M₅(0)` in `M₅`: `rl5_α_succ`, `G0`, `moving0`, `still0`, `norm_acc0`, `locks0_iff` (`M5Lemma538Rules.lean`); the cases: `oneSided_zero`, `chain_phase0`, `lemma538NoValley` (charging, `aLen_le_of_charge`) | item 97 |
 
 ## Discrepancies and typos found in v1
 
@@ -1047,3 +1048,25 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     (`hdec`), the `s + 1` sectors `P''_xR''_x` have gained at most `z` each (`hup`), and `sum_ineq_side` with the disjointness of the
     sectors (`pcov`, the `2(s + 1)` doubled parts are the `Q'_i`, `Q''_i`) gives `|W_z|_a ≤ |W|_a`; the symmetric argument for
     `P''_xR''_x`. Standard axioms only.
+97. Lemma 5.38 (`M5Lemma538Rules.lean`, `M5Lemma538.lean`). `M1Data.lemma_5_38`: let `C : W → ⋯ → W'` (history `h`, `t =
+    h.length`) be a reduced computation of `M₅` (`(E.M5 k).ReducedComp W h W'`) all of whose rules are rules of `M₅(0)` (`∀ ρ
+    ∈ h, ∃ ℓ, ρ.1 = .inl ℓ`; `lemma_5_38_of_pos` has the form `srcPos5 ρ = tgtPos5 ρ = 0`) and whose base is faulty
+    (`Hardware.IsFaulty ((E.M5 k).base W)`, the cyclic reading of item 56). Then `|W_i|_a ≤ c₀(|W₀|_a + |W_t|_a)` for every
+    `i ≤ t` and every `c₀ ≥ 2` (`lemma_5_38_max`: `≤ 2 max(|W₀|_a, |W_t|_a)`). W25 writes the constant `c₀` of Lemma 5.25 and
+    "for `c₀ ≥ 1`" in the case without connecting rule; the reduction "it suffices to assume `|W_i|_a > max(|W₀|_a, |W_t|_a)`
+    for `0 < i < t`" costs a factor `2` (item 57(a)), so the Lean constant is `2`. No hypothesis `k ≥ 1`, `N ≫ k`, normalized
+    rules or `Φ⁺ ≠ ∅` is needed, and the `Q₀Q₁`-sector (unlocked, fixed by every rule of `M₅(0)`) needs no special treatment.
+    (a) The proof is that of Lemma 5.25, Case 2 (item 58) for the rules of `M₅(0)`, in which the primitive machines run on
+    the blocks `Q'_{i,ℓ}P'_iR'_i` (`RL`) and `P''_iR''_iQ''_{i,r}` (`LR`), the moving letters being `P'_i` and `R''_i`
+    (`Mv0`). Without a connecting rule all rules `τ` have the same phase (`chain_phase0`) and every sector is one-sided
+    (`oneSided_zero`): the printed `fixed tape word, Theorem 2.3 or Theorem 2.5` on every two-letter subword. With a
+    connecting rule `χ` (W25 takes the last one, applied to `W_s`, and shows `|W_s|_a ≤ |W_t|_a` on the subwords
+    `(Q'_{i,ℓ}P'_iR'_i)^{±1}`, `Q'_{i,ℓ}P'_i(P'_i)⁻¹(Q'_{i,ℓ})⁻¹`, `(P''_iR''_iQ''_{i,r})^{±1}`,
+    `(Q''_{i,r})⁻¹(R''_i)⁻¹R''_iQ''_{i,r}` and the sectors with a fixed tape word, and a symmetric argument when `χ` locks
+    the `P'_iR'_i`- and `P''_iR''_i`-sectors) the Lean proof charges the moving letters for any connecting rule in the
+    history (`norm_acc0`, `still0`, `locks0_iff`, `aLen_le_of_charge`), whichever of the two sectors next to the moving
+    letters it locks, so the second case needs no separate argument. (b) W25 cites Theorem 2.5 for the unreduced subwords
+    `Q'_{i,ℓ}P'_i(P'_i)⁻¹(Q'_{i,ℓ})⁻¹`; the base `QPP⁻¹Q⁻¹` is the one of Theorem 2.7 (as in Case 2 of the proof of Lemma
+    5.25); the Lean proof uses neither (see (C) in `notes/ERRATA.md`). (c) The printed proof does not say what happens if `χ`
+    is the last rule of `H` (`H₂` empty, `s = t`): then `|W_{t-1}|_a = |W_t|_a` as `χ` writes nothing, which contradicts the
+    absence of valleys unless `t ≤ 1`; Lean handles it by `hstep`. Standard axioms only.
