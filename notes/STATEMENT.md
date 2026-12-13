@@ -336,7 +336,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Lemma 6.2 | `M1Data.lemma_6_2` (`Main61.lean`), `lemma_6_2_of_6_1`, `sub_config`, `mapsRule_M`, `transP_infix_dir` (`MainSteps.lean`), `lemma62_generic`, `final_shape` (`MainPath.lean`), `comp_of_map_cfg` (`MainMap.lean`) | items 114, 115, B26 |
 | Lemma 6.3 | `M1Data.lemma_6_3` (`Main61.lean`, one-machine computations, constant 12), `lemma_6_3_one_machine`, `runCount_le`, `length_le_five` (`MainCount.lean`) | item 117, B25 |
 | Lemma 6.6 | `M1Data.lemma_6_6`, `exists_two_blocks`, `switch_cases`, `start_form` (`Main66.lean`), `blocks`, `blocks_sublist`, `exists_switch`, `blocks_split`, `phase_switch`, `walk_switch` | item 118, B27 |
-| Lemma 6.7 | `M1Data.lemma_6_7_base`, `locks_MM_wk` (first part), `lemma_6_7_std`, `cfgM`, `aLen_cfgM`, `acceptsOne_cfgM`, `copies_comp`, `comp_acc_wk`, `exists_dblCfg_wk`, `ctl_locks_sec01` (second part) (`Main67.lean`) | items 119, 120 |
+| Lemma 6.7 | `M1Data.lemma_6_7_base`, `locks_MM_wk` (first part), `lemma_6_7_std`, `cfgM`, `aLen_cfgM`, `acceptsOne_cfgM`, `copies_comp`, `comp_acc_wk`, `exists_dblCfg_wk`, `ctl_locks_sec01` (second part), `M5Lock`, `isPath5_of_comp_lock`, `ctl_locks_sec01_lock` (`L = 1` for the second machine) (`Main67.lean`) | items 119, 120, 132 |
 | Section 6.3, components | `M1Data.compW`, `compA`, `compI`, `compJ`, `base_compW`, `isConfig_Wac` (`Main68.lean`) | item 121 |
 | Lemma 6.10 | `M1Data.lemma_6_10`, `phSrc_of_admits_compA` (`Main68.lean`) | item 122 |
 | Lemma 6.12 | `M1Data.lemma_6_12`, `accepts_of_acceptsOne_IM`, `accepts_of_acceptsOne_JM`, `acceptsOne_start_comp`, `dbl_acc_shape'` (`Main68.lean`) | item 123 |
@@ -346,7 +346,8 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Lemma 6.8 | `M1Data.accepted_shape`, `lemma_6_8` (`Main70.lean`) | item 128, B28 |
 | Lemma 6.15 | `M1Data.lemma_6_15`, `lemma_6_15_exists`, `Chain15`, `chain15_aux`, `block_shape`, `exists_blocks` (`Main71.lean`) | item 129, B28 |
 | Lemma 6.9 | `M1Data.lemma_6_9`, `shape9`, `ell_apply_le_one` (`Main71.lean`) | item 130, B28 |
-| Lemmas 6.16 onward | not formalized | item 131 |
+| Lemma 6.16 | `M1Data.lemma_6_16`, `aLen_trans`, `aLen_preL`, `aLen_postL` (`Main72.lean`) | item 133, B29 |
+| Lemmas 6.17 onward | not formalized | items 131, 134 |
 
 ## Discrepancies and typos found in v1
 
@@ -1411,8 +1412,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     by the history and the base). No hypothesis on `L`, both machines, including the first copy of the second machine. Proof: every sector of the base hardware of `M` is locked by some rule of
     the history (`locks_MM_wk`: the sectors inside a copy by the copies of the locks of `M₅` for `u`, `locks_dblSub`, `locks_lockSec_of` for the locked first copy; the sectors between the copies by every
     rule, `Ys_M6_gap`, `repRule_locks`), and then the generic facts `isReduced_base_of_locked`, `eq_of_locked` (`Locked.lean`) apply. Standard axioms only.
-120. Lemma 6.7, second part (`lemma_6_7_std`, `Main67.lean`). For `C : (MM).ReducedComp W (wkHist i u) W'` in the standard base (`W` a configuration) with `u` controlled, `1 ≤ k` and, **for the second
-    machine, `2 ≤ L`**, there is `G : FreeGroup Φp` such that: (a) `W = cfgM i (liftQ q₀) (liftW (tA2 G))` (`cfgM`: in every copy of the standard base the configuration of `M₅` with the same state letters and tape words;
+120. Lemma 6.7, second part (`lemma_6_7_std`, `Main67.lean`). For `C : (MM).ReducedComp W (wkHist i u) W'` in the standard base (`W` a configuration) with `u` controlled, `1 ≤ k` (and, as of item 132, **no hypothesis on `L`**; this item as first written assumed `2 ≤ L` for the second machine), there is `G : FreeGroup Φp` such that: (a) `W = cfgM i (liftQ q₀) (liftW (tA2 G))` (`cfgM`: in every copy of the standard base the configuration of `M₅` with the same state letters and tape words;
     the tape word `tA2 G` has `G` over the copies of the right historical alphabet in every `P′ᵢRᵢ′`-sector and `G⁻¹` in every `P″ᵢR″ᵢ`-sector, as in Lemma 5.34, and is `1` in the special sector, `tA2_eq_one`), which is the printed
     claim on the copies of `H₁` and `H₁⁻¹`; (b) `u.length = 2‖G‖ + 3`, that is `‖H‖ = 2‖H₁‖ + 3` since `(wkHist i u).length = u.length`; (c) for every factorization `wkHist i u = h₁ ++ h₂` and every `V` with `W →h₁ V`: `V.aLen = W.aLen`
     (so `|W₀|_a = ⋯ = |W_t|_a` for all the intermediate words and the last one: `aLen_cfgM` shows that `aLen` of `cfgM` is `L` times that of the configuration of `M₅`), `V` is a configuration, and `V` is accepted by a
@@ -1477,4 +1477,17 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     machine, so by `phase_of_admits` the phase of `d` is start or end (`shape9`): the end case is `W = Wac` and `θ = σ(a)⁻¹`, for which both (a) and (b) are vacuous; the start case is settled by Lemma 6.5(2) (`W = I(w, H)` accepted by the first machine or `W = J(w, H)` accepted by the second) with `admits_sigS1_IM`, `not_admits_sigS2_IM`,
     `admits_sigS1_JM`, `admits_sigS2_JM`. Standard axioms only.
 131. Not done after this pass: Lemma 6.16 onward; Lemma 6.11 for a first word that is not the component of a valid datum (item 127); Lemma 6.1 for the printed sub-bases `Q'P'R'`, etc. (items 114-115); Lemmas 6.1-6.3 for the first copy of the second machine; Lemma 6.3 for multi-machine computations and the constant;
-    Lemma 6.7 for the second machine with `L = 1`.
+    Lemma 6.7 for the second machine with `L = 1` (done in item 132).
+132. Lemma 6.7 for the second machine with `L = 1` (`lemma_6_7_std`, `ctl_locks_sec01_lock`, `isPath5_of_comp_lock`, `posAt5_of_admits_lock`, `posAt5_apply_lock`, `M5Lock`, `rl_M5Lock`, `Main67.lean`). `lemma_6_7_std` has no hypothesis on `L` any more
+    (the hypothesis `i = false ∨ 2 ≤ L` of item 120 is removed). The only use of `2 ≤ L` was that the rules of a controlled history of `M₅` lock the `Q₀Q₁`-sector (`ctl_locks_sec01`), which was shown from a computation of `M₅` in another copy.
+    For the first copy of the second machine the computation is one of the machine `M5Lock` (`M₅` with the `Q₀Q₁`-sector locked in every rule); the state letters of a rule are not changed by locking, so the positions along a computation of `M5Lock`
+    form a path (`isPath5_of_comp_lock`, the proof of `isPath5_of_comp` with `posAt5_of_admits_lock`, `posAt5_apply_lock`), and the proof of `ctl_locks_sec01` from the path goes through unchanged (`ctl_locks_sec01_fwd_of_path`, `ctl_locks_sec01_lock`).
+    The printed Lemma 6.7 has no hypothesis on `L` and the proof is "follows immediately from Lemma 5.34", which is now what is proved. Standard axioms only.
+133. Lemma 6.16 (`lemma_6_16`, `aLen_trans`, `aLen_preL`, `aLen_postL`, `Main72.lean`). For `1 ≤ k`, `18k + 9 ≤ N` (`N = E.Nb + 1`, W25's `N ≫ k`), normalized rules of `M₁(1), M₁(2), M₁(3)` (`hnorm`, as for Lemmas 5.15 and 5.33), the machine `i`, a copy `j` with
+    `i = false ∨ j ≠ 0` (W25: `j ∈ {2, …, L}`, and the first machine in every copy), a reduced computation `C : V₀ → ⋯ → V_t` of `M` with history `h`, `IsOneMachine i h`, and base *exactly* `{t(j)}B₄(j)` (`base V₀ = stdCopy j`; `V₀` need not be a configuration):
+    `t ≤ c₁ max(‖V₀‖, ‖V_t‖)` for every `c₁ ≥ 8225` (`‖V‖ = V.len`, the number of letters of the word). W25 takes `c₁ ≫ c₀`; the explicit value comes from the explicit `c₀ ≥ 8224` of `lemma_5_33` (item 81) and `c₁ = c₀ + 1`.
+    The proof follows the printed one: the history is `pre · (working part) · post` with `pre ∈ {1, σ(s), σ(a)⁻¹}`, `post ∈ {1, σ(s)⁻¹, σ(a)}` (`shape_decomp`, from the path of positions `isPath_of_base`; this is "σ(s)^{±1}, σ(a)^{±1} occur only as the first or last letter",
+    which W25 attributes to "the construction of the software"), the transition rules do not change the tape words (`aLen_trans`), the working part is the copy of a reduced computation of `M₅` between configurations (`transfer_M5`), and `lemma_5_33` applies; `‖U₀‖ ≤ ‖V₀‖` (the printed text has equality) and `‖U_s‖ ≤ ‖V_t‖`
+    suffice, as `U₀` is a subword of the first word of the working part. The case of no working rule (`t ≤ 2`) is separate (`2 ≤ ‖V‖` because the base has `N + 1` letters). Standard axioms only.
+134. Not done after this pass: Lemmas 6.17-6.19 and later (Lemma 6.17 needs Lemma 5.36 in three forms, Lemma 6.11 for the pieces, and the count of the `(34)(4)(45)` and `(54)(4)(43)` subcomputations of `M` in terms of the machines `1` and `2`, not only of `M₅`; Lemmas 6.18 and 6.19 are printed without proofs ("compare with" and "adaptation"); item 131 for the other open points).
+    Lemma 6.3 for multi-machine histories, Lemma 6.1 for the printed sub-bases and the first copy of the second machine in Lemmas 6.1-6.2 are not done; what is missing is recorded in ERRATA B25, B26, B29.

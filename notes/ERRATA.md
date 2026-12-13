@@ -521,7 +521,12 @@ of W25 and is named where used.
   transitions are written out), so there the count is consistent. (2) Lemma 6.2 is about one-machine computations; the step from "no pattern" to the two lists needs the
   analysis of a multi-machine computation (the pieces between two switches are of the shapes (i)-(iii), and two consecutive pieces of different machines can only be glued at the
   positions `5` or `0`, since a machine switch happens at a start or an end configuration), which the printed proof does not give. (3) The bound `9` does not follow from the lists as printed. No
-  counterexample to the statement itself: realizing the long step histories needs a computation of `M`, which is not built here.
+  counterexample to the statement itself is built in Lean: realizing the long step histories needs a computation of `M` whose step history is known letter by letter, which is not built here.
+  What the positions show (all the facts used are in Lean: `isPath_dir`, `shape_decomp`, `lemma_6_2`, `phase_switch`, the pattern as a factor of the list of transitions): in a reduced history with base `{t(i)}B₄(i)` and without the two patterns, a one-machine piece is monotone
+  (a turn at the positions `1, …, 4` of `M₅` is excluded by Lemma 5.29, a turn at `5` needs the pattern or is `(a)⁻¹ (5) (a)`), two pieces are glued only at the start or end letters, and the possibilities are: one piece with at most `10` one-step subcomputations
+  `(s)(0)(01)(1)(12)(2)(23)(3)(34)(4)` (or its inverse), two pieces `(4)(43)(3)(32)(2)(21)(1)(10)(0)(s)⁻¹ | (s)(0)(01)(1)(12)(2)(23)(3)(34)(4)` with `10 + 10 = 20`, or two pieces `(4)(45)(5)(a) | (a)⁻¹(5)(54)(4)` with `8`.
+  So, if the flat steps are nonempty (as in the standard computation of Lemma 5.36: the prefix of the accepting computation of `I₅(w, H)` up to the first `(4)` has exactly the `9` steps `(0)(01)(1)(12)(2)(23)(3)(34)(4)` and no pattern), the printed threshold `9` is false for one machine and
+  the true threshold for two machines is `21`; the printed second list is the `20`-step history with its flat steps `(0)` and the transitions suppressed. This is a derivation, not a Lean counterexample (the existence of the standard computation with the steps in this order is Lemma 5.30/5.36, used here only as an input).
 * Lean: `lemma_6_3` (`Main61.lean`) for one-machine computations: at least `12` maximal one-step computations (`runCount`) force `(34)(45)` or `(54)(43)` in the list of transitions.
   `runCount ≤ 2·(transitions) + 1` and at most `5` transitions avoid the pattern for the three lists (i)-(iii) (`length_le_five`, `decide`), so `11` suffices; not claimed sharp.
 * Corrected form: `lemma_6_3` as above (constant `12`, one machine; the pattern read with `(4)` possibly empty, items 114, 117). The multi-machine statement with a printed or recomputed
@@ -572,6 +577,18 @@ of W25 and is named where used.
 * Corrected form: as printed, with the readings above; Lemma 6.9 additionally with `1 ∉ R₁`, and with `ℓ(W · θ) = 2` read as "every reduced accepting computation of `W · θ` has at least two pieces" (the Lean statement does not assume that `W · θ` is accepted).
 * Effect: none.
 
+### B29. Lemma 6.16, proof (item 133)
+
+* Printed: "any occurrence of `σ(s)^{±1}ⱼ` or `σ(a)^{±1}ⱼ` in the history `H` of `C` is as the first or last letter" (by the construction of the software); the maximal subcomputation `D` without them has `s ≥ t − 2`, `‖U₀‖ = ‖V₀‖`, `‖U_s‖ = ‖V_t‖`;
+  `D` is identified with a reduced computation of `M₅` in the standard base; Theorem 5.33 gives `s ≤ c₀ max(‖U₀‖, ‖U_s‖)`; so `t ≤ c₀ max(‖V₀‖, ‖V_t‖) + 2` and the statement follows from `c₁ ≫ c₀`.
+* What is needed: no printed claim is false. (1) "by the construction of the software" is the path of positions of the state letters along the history (`isPath_of_base`) together with reducedness: after `σ(s)` the position is `1` and nothing of the machine `i` leads back to `0`
+  except `σ(s)⁻¹`; the exclusion of `σ(s) h σ(s)⁻¹ h' …` needs no Lemma 6.1 here (`shape_decomp`). (2) The identification of `D` with a computation of `M₅` is `transfer_M5` and needs the base to be exactly one copy and, for the second machine, `j ≠ 0`
+  (the first copy is locked, B26); the printed statement allows `i ∈ {2, …, L}` for the copy and either machine. (3) `‖U₀‖ = ‖V₀‖` holds because the tape words are unchanged, and `‖·‖` counts the letters `|W|_q + |W|_a`; only `≤` is needed. (4) Lemma 5.33 is applied
+  with the constant `8224` of item 81; the constant of Lemma 6.16 is therefore explicit, `c₁ ≥ 8225` (W25: `c₁ ≫ c₀`).
+* Lean: `lemma_6_16` (`Main72.lean`, item 133): hypotheses `1 ≤ k`, `18k + 9 ≤ N`, `hnorm` (normalized rules, as for Lemma 5.33), `i = false ∨ j ≠ 0`, base `= stdCopy j`; no counterexample.
+* Corrected form: as printed, with the explicit constant and the hypotheses of Lemma 5.33.
+* Effect: none.
+
 ## (C) Typos, wrong cross-references, numbering, wrong citations
 
 | Where in W25 | Printed | The notes' correction or reading | Item |
@@ -620,7 +637,7 @@ strengthening that the Lean statements prove.
   a "one-machine computation" is a reduced computation all of whose rules have the index `i`; the constant "`‖H‖ ≥ k`" is `k' ≤ ‖H‖` as in A6/A8
   (items 108, 109).
 * Lemma 6.7: a *controlled* history of `M` is `wkHist i u` with `u` a controlled history of `M₅` (item 119); "each `Wᵢ` is accepted by a one-machine computation" is proved for the machine `i` itself, with the history of
-  the accepting computation of `M₅` followed by `σ(a)ᵢ`; for the second machine the standard-base part needs `L ≥ 2` (the first copy is locked; items 119-120). The copies of `H₁`, `H₁⁻¹` are
+  the accepting computation of `M₅` followed by `σ(a)ᵢ`; for the second machine the standard-base part holds for every `L` (the first copy is locked; the rules of a controlled history lock the special sector already, item 132). The copies of `H₁`, `H₁⁻¹` are
   stated as `W₀ = cfgM i (liftQ q₀) (liftW (tA2 G))`, the same configuration of `M₅` in every copy.
 * Section 6.3: the copies are indexed from `0`, so `j ∈ {2, …, L}` is `j ≠ 0`; the component `W(j)` is `compW j W` (item 121). Lemma 6.10 is also proved for the first machine and every copy. Lemma 6.12 is proved for
   all `w`, `H` (the printed `w ∈ R₁` is not needed), and its converse direction needs `L ≥ 2` (items 122-123).

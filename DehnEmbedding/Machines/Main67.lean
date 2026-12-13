@@ -30,8 +30,8 @@ controlled computation of `M₅`: `h = wkHist i u` with `u` controlled
   the first word is, in every copy, the same configuration of `M₅` with the tape words `tA2 G`
   (`cfgM`), `‖H‖ = 2‖G‖ + 3`, the `a`-length is constant along the computation
   (`aLen_cfgM`), and every word is accepted by a one-machine computation of the same machine
-  (`acceptsOne_cfgM`). For the second machine `2 ≤ L` is assumed (the first copy is locked, and its
-  rules lock the special sector by `ctl_locks_sec01` applied to another copy). Supporting lemmas:
+  (`acceptsOne_cfgM`). No hypothesis on `L`: in the first copy of the second machine, which is locked,
+  the rules of a controlled history lock the special sector by `ctl_locks_sec01_lock`, the same argument as for `M₅` along the positions of a computation of the locked machine (`isPath5_of_comp_lock`). Supporting lemmas:
   `exists_dblCfg_wk`, `copies_comp`, `comp_acc_wk`, `comp_lock_of_one`, `aLen_catW`.
 * `DehnEmbedding.M1Data.ctl_locks_sec01`: the rules of a controlled history of `M₅` that is the
   history of a computation from a configuration all lock the `Q₀Q₁`-sector (the connecting rules
@@ -322,6 +322,121 @@ theorem ctl_locks_sec01 {k : ℕ} {W W' : Word (E.Q5 (2 * k - 1)) E.A2b}
     · exact (SMachine.locks_rl_false (E.M5m (2 * k - 1)) r _).2 hx'
     · exact (SMachine.locks_rl_false (E.M5m (2 * k - 1)) r _).1 hx'
 
+
+/-! ### The locked machine: positions and the rules of a controlled history -/
+
+/-- `M₅` with the `Q₀Q₁`-sector locked in every rule (the first copy of the second machine). -/
+abbrev M5Lock (m : ℕ) :=
+  (E.M5m m).withRules fun r => lockSec ((E.M5m m).rule r) E.sec01
+
+theorem rl_M5Lock (m : ℕ) (θ : E.R5 m × Bool) :
+    (E.M5Lock m).rl θ = lockSec ((E.M5m m).rl θ) E.sec01 :=
+  rl_locked (E.M5m m) E.sec01 θ
+
+omit [DecidableEq AM] [DecidableEq AS] in
+theorem posAt5_of_admits_lock {m : ℕ} {ρ : E.R5 m × Bool} {W : Word (E.Q5 m) E.A2b} {k : ℕ}
+    (hA : (lockSec ((E.M5m m).rl ρ) E.sec01).Admits W) (hk : E.SepAt5 W k) :
+    E.posAt5 W k = E.srcPos5 ρ := by
+  obtain ⟨hk, hp⟩ := hk
+  obtain ⟨x, hx⟩ := Fin.exists_succ_eq.2 hp
+  have e : (W.l ⟨k, hk⟩).1 = ((E.M5m m).rl ρ).src x.succ := by
+    rw [hx]
+    exact hA.2.1 ⟨k, hk⟩
+  rw [posAt5, dite_eq_left hk, e]
+  exact E.posQ5_rl_src ρ x
+
+omit [DecidableEq AM] [DecidableEq AS] in
+theorem posAt5_apply_lock {m : ℕ} (ρ : E.R5 m × Bool) {W : Word (E.Q5 m) E.A2b} {k : ℕ}
+    (hk : E.SepAt5 W k) :
+    E.posAt5 ((lockSec ((E.M5m m).rl ρ) E.sec01).apply W) k = E.tgtPos5 ρ := by
+  obtain ⟨hk, hp⟩ := hk
+  obtain ⟨x, hx⟩ := Fin.exists_succ_eq.2 hp
+  rw [posAt5, dite_eq_left (show k < ((lockSec ((E.M5m m).rl ρ) E.sec01).apply W).s + 1 from hk)]
+  show E.posQ5 (((E.M5m m).rl ρ).tgt ((E.H5c m).part (W.l ⟨k, hk⟩).1)) = _
+  rw [← hx]
+  exact E.posQ5_rl_tgt ρ x
+
+/-- **Positions along a computation of the locked machine**: read at a state letter outside `t`,
+the positions form a path. -/
+theorem isPath5_of_comp_lock {m : ℕ} {W W' : Word (E.Q5 m) E.A2b} {H : List (E.R5 m × Bool)}
+    (C : (E.M5Lock m).Comp W H W') {k : ℕ} (hk : E.SepAt5 W k) :
+    E.IsPath5 (E.posAt5 W k) H (E.posAt5 W' k) := by
+  induction H generalizing W with
+  | nil =>
+    obtain ⟨-, rfl⟩ := SMachine.comp_nil_iff.1 C
+    simp only [IsPath5]
+  | cons ρ H ih =>
+    obtain ⟨hA, C'⟩ := SMachine.comp_cons_iff.1 C
+    rw [E.rl_M5Lock] at hA C'
+    simp only [IsPath5]
+    refine ⟨(E.posAt5_of_admits_lock hA hk).symm, ?_⟩
+    have := ih C' (E.sepAt5_apply _ hk)
+    rwa [E.posAt5_apply_lock ρ hk] at this
+
+/-- The rules of a forward controlled history along a path of positions lock the `Q₀Q₁`-sector. -/
+theorem ctl_locks_sec01_fwd_of_path {k : ℕ} {i : ℕ} (hi : i < k)
+    {H₁ H₂ : List (E.R5 (2 * k - 1) × Bool)} (hnc : ∀ ρ ∈ H₁ ++ H₂, ¬ E.IsConnecting5 ρ)
+    {p q : ℕ} (hP : E.IsPath5 p (E.ctlHist (2 * k - 1) i H₁ H₂) q) :
+    ∀ ρ ∈ E.ctlHist (2 * k - 1) i H₁ H₂, ((E.M5m (2 * k - 1)).rl ρ).Locks E.sec01 := by
+  have hnc1 : ∀ ρ ∈ H₁, ¬ E.IsConnecting5 ρ := fun ρ hρ => hnc ρ (List.mem_append_left _ hρ)
+  have hnc2 : ∀ ρ ∈ H₂, ¬ E.IsConnecting5 ρ := fun ρ hρ => hnc ρ (List.mem_append_right _ hρ)
+  unfold ctlHist at hP
+  simp only [IsPath5] at hP
+  obtain ⟨-, hP⟩ := hP
+  rw [E.tgtPos5_zeta (x := 2 * i) (by omega)] at hP
+  obtain ⟨r, hP1, hP2⟩ := E.isPath5_append.1 hP
+  obtain ⟨hr, hflat1⟩ := E.flat_of_path hP1 hnc1
+  subst hr
+  simp only [IsPath5] at hP2
+  obtain ⟨-, hP2⟩ := hP2
+  rw [E.tgtPos5_zeta (x := 2 * i + 1) (by omega)] at hP2
+  obtain ⟨r', hP3, -⟩ := E.isPath5_append.1 hP2
+  obtain ⟨-, hflat2⟩ := E.flat_of_path hP3 hnc2
+  have hfl : ∀ ρ : E.R5 (2 * k - 1) × Bool, E.srcPos5 ρ = 4 → E.tgtPos5 ρ = 4 →
+      ((E.M5m (2 * k - 1)).rl ρ).Locks E.sec01 := by
+    intro ρ hs ht
+    obtain ⟨ℓ, e⟩ := E.eq_r345_of_flat hs ht
+    obtain ⟨r, b⟩ := ρ
+    simp only at e
+    subst e
+    exact E.locks_r345_sec01 ℓ b
+  have hz : E.zeta5 (2 * k - 1) (2 * i + 1) = E.r345 (Sum.inr ⟨2 * i, by omega⟩) :=
+    E.zeta5_succ _ (2 * i) (by omega)
+  intro ρ hρ
+  unfold ctlHist at hρ
+  simp only [List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at hρ
+  rcases hρ with rfl | hρ | rfl | hρ | rfl
+  · exact E.locks5_zeta_even (by omega) true (E.not_rdom_sec01 _)
+  · exact hfl ρ (hflat1 ρ hρ).1 (hflat1 ρ hρ).2
+  · rw [hz]; exact E.locks_r345_sec01 _ true
+  · exact hfl ρ (hflat2 ρ hρ).1 (hflat2 ρ hρ).2
+  · exact E.locks5_zeta_even (by omega) true (E.not_rdom_sec01 _)
+
+/-- **The rules of a controlled history of a computation of the locked machine from a
+configuration lock the `Q₀Q₁`-sector** (of `M₅`). -/
+theorem ctl_locks_sec01_lock {k : ℕ} {W W' : Word (E.Q5 (2 * k - 1)) E.A2b}
+    {u : List (E.R5 (2 * k - 1) × Bool)} (hu : E.IsControlled5 k u)
+    (C : (E.M5Lock (2 * k - 1)).Comp W u W') (hW : (E.M5 k).IsConfig W) :
+    ∀ ρ ∈ u, ((E.M5 k).toSMachine.rl ρ).Locks E.sec01 := by
+  obtain ⟨i, hi, H₁, H₂, hnc, hh | hh⟩ := hu
+  · subst hh
+    exact E.ctl_locks_sec01_fwd_of_path hi hnc (E.isPath5_of_comp_lock C (E.sepAt5_config hW))
+  · subst hh
+    have C' := SMachine.Comp.inv (S := E.M5Lock (2 * k - 1)) C
+    rw [FreeGroup.invRev_invRev] at C'
+    have key := E.ctl_locks_sec01_fwd_of_path hi hnc
+      (E.isPath5_of_comp_lock C'
+        (E.sepAt5_config (SMachine.Comp.isConfig (S := E.M5Lock (2 * k - 1)) C hW)))
+    intro ρ hρ
+    unfold FreeGroup.invRev at hρ
+    simp only [List.mem_reverse, List.mem_map] at hρ
+    obtain ⟨x, hx, rfl⟩ := hρ
+    have hx' := key x hx
+    obtain ⟨r, b⟩ := x
+    cases b
+    · exact (SMachine.locks_rl_false (E.M5m (2 * k - 1)) r _).2 hx'
+    · exact (SMachine.locks_rl_false (E.M5m (2 * k - 1)) r _).1 hx'
+
 end Sec01
 
 /-! ### Configurations of the standard base and one-machine acceptance -/
@@ -472,13 +587,15 @@ theorem copies_comp (i : Bool) {qq qq' : Fin L → Fin (E.Nb + 1 + 1) → E.Q5 (
     · exact hothers j hj
 
 /-- **W25 Lemma 6.7, second part.** Let `C : W₀ → ⋯ → W_t` be a reduced computation of `M` in the
-standard base with controlled history `h = wkHist i u` (for the second machine `L ≥ 2`). Then there
+standard base with controlled history `h = wkHist i u` (any `L ≥ 1`, both machines; for the first
+copy of the second machine the rules lock the special sector, and `ctl_locks_sec01_lock` shows that the
+rules of a controlled history of the locked machine lock it already). Then there
 is a word `G` in the right historical alphabet such that `W₀` is, in every copy of the standard
 base, the configuration of `M₅` with the tape words `Ā₂(G)` (`G` in each `P'_iR'_i`-sector, `G⁻¹` in
 each `P''_iR''_i`-sector, all other sectors empty, `E.tA2 G`), `‖u‖ = 2‖G‖ + 3`, and every word `W_i`
 of the computation has the same `a`-length as `W₀`, and is accepted by a one-machine computation
 of the machine number `i + 1`. -/
-theorem lemma_6_7_std {k : ℕ} (hk : 1 ≤ k) (i : Bool) (hL : i = false ∨ 2 ≤ L)
+theorem lemma_6_7_std {k : ℕ} (hk : 1 ≤ k) (i : Bool)
     {u : List (E.R5 (2 * k - 1) × Bool)} (hu : E.IsControlled5 k u)
     {W W' : Word (DblQ (E.M61 L k).toHardware (E.single6 L k)) (Fin L × E.A2b)}
     (C : (E.MM L k).ReducedComp W (wkHist i u) W') (hW : (E.MM L k).IsConfig W) :
@@ -512,13 +629,8 @@ theorem lemma_6_7_std {k : ℕ} (hk : 1 ≤ k) (i : Bool) (hL : i = false ∨ 2 
   have hl : i = true → ∀ ρ ∈ u, ((E.M5 k).toSMachine.rl ρ).Locks E.sec01 := by
     intro hi
     subst hi
-    obtain ⟨-, hothers⟩ := (E.comp6_iff_second hcc).1 cS'
-    have hL2 : 2 ≤ L := hL.resolve_left (by simp)
-    let j1 : Fin L := ⟨1, by omega⟩
-    have hj1 : j1 ≠ 0 := fun h => by
-      have := congrArg Fin.val h
-      simp [j1] at this
-    exact E.ctl_locks_sec01 hu (hothers j1 hj1) (hcc j1)
+    obtain ⟨h0, -⟩ := (E.comp6_iff_second hcc).1 cS'
+    exact E.ctl_locks_sec01_lock hu h0 (hcc 0)
   have hw0 : i = true → ww 0 E.idx01 = 1 := by
     intro hi
     subst hi
