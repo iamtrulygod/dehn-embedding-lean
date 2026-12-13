@@ -219,7 +219,7 @@ Done (`DehnEmbedding/Machines/`), Section 6, partly, one bullet per section or l
   and `acc_extend` (Lemma 6.11)); `lemma_6_17_ge3` and `lemma_6_17` (every history, `C ≥ 300`, with `Good` words, the
   components of accepted endpoints, `chain_mid` for the middle pieces (Lemmas 6.10, 6.13, 6.14 and 5.36(i), (ii)) and
   `tail_piece`, `head_piece` for the first and last piece, the printed dichotomy with Lemma 6.16).
-- Section 6.5 (`Main77.lean`, `Main78.lean`, `Main79.lean`, `Main80.lean`):
+- Section 6.5 (`Main77.lean`, `Main78.lean`, `Main79.lean`, `Main80.lean`, `Main81.lean`):
   - `Main77.lean`: the reversion `π(B)` and hyperfaulty and pararevolving bases (`revert`, `IsHyperfaulty`,
     `IsPararevolving`, `isHyperfaulty_iff`, `isFaulty_of_isHyperfaulty`, the length bounds `2N + 1` and `2LN + 1`);
     Lemma 6.20 (`lemma_6_20`: the natural copy `natCopy`, through the abstract `HwCopy`).
@@ -239,11 +239,17 @@ Done (`DehnEmbedding/Machines/`), Section 6, partly, one bullet per section or l
     (`lemma_6_26_fix`, for the base `{t(j)}B₄(j)` of any copy and any history of working rules to which Lemma 6.21
     applies, through the natural copy, `M5_len_le`: `‖W_i‖ ≤ c₁ max(‖W₀‖, ‖W_t‖)` for `M₅` in the standard base from
     Lemma 5.33 and the growth per step `aLen_run_le`, `ruleKap`; hypotheses `2 ≤ n`, `1 ≤ k`, `18k + 9 ≤ N`, normalized
-    rules), and Case 3, the step history `(1)₂`, is the hypothesis `StdMoveOpen`. The open cases are bundled as
-    `OpenCases` (`MoveOpen`, `MixedOpen`, `StdMoveOpen`), with `lemma_6_22_of_open`, `lemma_6_24_of_open`,
-    `lemma_6_26_of_open`. ERRATA (D) and `notes/STATEMENT.md`, items 155 to 157.
+    rules), and Case 3, the step history `(1)₂`, is the hypothesis `StdMoveOpen` there and is proved in `Main81.lean`.
+    The open cases are bundled as `OpenCases` (`MoveOpen`, `MixedOpen`), with `lemma_6_22_of_open`,
+    `lemma_6_24_of_open`. ERRATA (D) and `notes/STATEMENT.md`, items 155 to 157.
+  - `Main81.lean`: Lemma 6.26, Case 3, proved (`stdMoveOpen`, `lemma_6_26_unc`: Lemma 6.26 with no open hypothesis;
+    Theorem 2.4 on the historical sector `P'_0(1)R'_0(1)` gives `2t ≤ |W₀|_a + |W_t|_a` for the rules of `Move`
+    (`two_mul_length_le_mv`), and the finitely many rules lengthen the word by a constant per step); the one-letter
+    histories `σ(s)ᵢ^{±1}`, `σ(a)ᵢ^{±1}` (`trans_step_len`); Lemma 6.27 (`lemma_6_27`: windows `{t(m)}B₄(m)` of a
+    configuration, `len_windows'`, with `lemma_6_26_unc` for the first copy and `lemma_6_26_fix` for the others).
+    No open hypothesis. `notes/STATEMENT.md`, items 158 to 160.
 
-Choices W25 leaves open and the discrepancies are recorded in `notes/STATEMENT.md` (items 65–157); `notes/ERRATA.md`
+Choices W25 leaves open and the discrepancies are recorded in `notes/STATEMENT.md` (items 65–160); `notes/ERRATA.md`
 collects the statements of W25 that are false as printed or need an added hypothesis, with the Lean counterexamples and
 the corrected forms.
 
@@ -277,19 +283,20 @@ not carry it. The conditional theorems are `lemma_6_22`, `lemma_6_24`, `lemma_6_
   machine and a rule that is not one, with a hyperfaulty base that has a subword `(Q₀(1)Q₁(1))^{±1}`. Carried by
   `lemma_6_24`, which is conditional on it and on `MoveOpen`.
 - `StdMoveOpen c` (`Main80.lean`): Case 3 of Lemma 6.26, the step history `(1)₂` (every rule a rule of `Move`) in the
-  base `{t(1)}B₄(1)`: `‖W_i‖ ≤ c max(‖W₀‖, ‖W_t‖)`. Carried by `lemma_6_26`, which is conditional on it for that step
-  history only (nothing is assumed for the other step histories).
-- `OpenCases c` (`Main80.lean`): the three hypotheses `MoveOpen c`, `MixedOpen c`, `StdMoveOpen c` as one structure, so
-  that later lemmas carry one argument; `lemma_6_22_of_open`, `lemma_6_24_of_open`, `lemma_6_26_of_open` are the
+  base `{t(1)}B₄(1)`: `‖W_i‖ ≤ c max(‖W₀‖, ‖W_t‖)`. It is a hypothesis of `lemma_6_26` in `Main80.lean` and is proved
+  in `Main81.lean` (`stdMoveOpen`, item 158); use `lemma_6_26_unc`, which has no hypothesis of this kind.
+- `OpenCases c` (`Main80.lean`): the two hypotheses `MoveOpen c`, `MixedOpen c` as one structure, so
+  that later lemmas carry one argument; `lemma_6_22_of_open`, `lemma_6_24_of_open` are the
   conditional theorems in that form. A theorem that takes `OpenCases` or one of its fields is conditional on it.
-- What `MoveOpen` and `MixedOpen` stand for (`notes/STATEMENT.md`, item 154; `StdMoveOpen`, item 156): the factorization of a hyperfaulty base into
+- What `MoveOpen` and `MixedOpen` stand for (`notes/STATEMENT.md`, item 154): the factorization of a hyperfaulty base into
   factors, some of which need not be faulty, and the restriction of the computation to each factor; Case 5 of
   Lemma 5.25 for factors that are not faulty; Theorems 2.5, 2.6(5), 2.7 and 2.2 for the single sectors;
   Lemma 5.28(b) for `s = t`; and the analogue of Theorem 5.22(a) for `σ(12)₂`.
 
 Other gaps, with no hypothesis in the Lean statements (the results are absent or narrower than the paper):
 
-- Lemma 6.18, Lemma 6.25, and Lemma 6.27 onward of Section 6 (`notes/STATEMENT.md`, item 157 lists what each needs).
+- Lemma 6.18, Lemma 6.25, Lemma 6.28 for a history that mixes rules of `Move` with others, and Lemmas 6.29 to 6.34 of
+  Section 6 (`notes/STATEMENT.md`, items 157 and 160 list what each needs).
 - Lemma 6.11 for a first word that is not the component of a valid datum.
 - Lemma 6.1 for the printed subwords of the base (proved for a base containing the whole copy `{t(j)}B₄(j)`).
 - Lemma 6.3 for multi-machine computations, and Lemmas 6.1 to 6.3 for the first copy of the second machine.

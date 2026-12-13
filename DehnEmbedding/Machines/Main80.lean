@@ -30,12 +30,12 @@ Wagner (arXiv:2509.17841, cited as W25), §6.5, Lemma 6.26: a reduced computatio
   of `Move` writes nothing in the `Q₀Q₁`-sector (`fixes01_of_not_move`, `2 ≤ n`); W25 treats
   `(0)₂` with Theorem 2.6, but its rules also fix the `Q₀Q₁`-sector.
 * `DehnEmbedding.M1Data.StdMoveOpen`: Case 3 of Lemma 6.26, the step history `(1)₂` in the first
-  copy, as a hypothesis (the restriction to the base of `Move`, (Mv2), Theorem 5.2 for the
-  `NI`-length, Theorem 2.4 for the historical sectors; not formalized).
+  copy, as a hypothesis here; it is proved in `Main81` (`stdMoveOpen`), by Theorem 2.4 on the
+  historical sector `P'_0(1)R'_0(1)` instead of the printed (Mv2) and Theorem 5.2.
 * `DehnEmbedding.M1Data.lemma_6_26`: Lemma 6.26, conditional on `StdMoveOpen` only for the step
-  history `(1)₂`.
-* `DehnEmbedding.M1Data.OpenCases`: the cases of Section 6.5 that are not formalized, as one
-  hypothesis (`MoveOpen`, `MixedOpen`, `StdMoveOpen`); `lemma_6_22_of_open`, `lemma_6_24_of_open`.
+  history `(1)₂`; the unconditional form is `lemma_6_26_unc` in `Main81`.
+* `DehnEmbedding.M1Data.OpenCases`: the cases of Section 6.5 whose Lean proof is missing, as one
+  hypothesis (`MoveOpen`, `MixedOpen`); `lemma_6_22_of_open`, `lemma_6_24_of_open`.
 -/
 
 namespace DehnEmbedding
@@ -248,12 +248,10 @@ theorem lemma_6_26_fix {k : ℕ} (hk : 1 ≤ k) (hN : 18 * k + 9 ≤ E.Nb + 1)
   rw [← hrun, E.natCopy_len L k hAdm', E.natCopy_len L k hAdm, E.natCopy_len L k hAdm''] at h5
   exact h5
 
-/-- **Case 3 of the printed proof of Lemma 6.26, as a hypothesis.** The bound `‖W_i‖ ≤ c max(‖W₀‖,
-‖W_t‖)` for a reduced computation of the second machine all of whose rules are rules of `Move` (the
-step history `(1)₂`) with base `{t(1)}B₄(1)`. The printed proof restricts the computation to the
-base `Q₀(1)⋯Q_{n-1}(1)Q'_{0,ℓ}(1)` of `Move` with the input sector empty, applies (Mv2) and
-Theorem 5.2 for the `NI`-length, and Theorem 2.4 for the historical sectors; none of this is
-formalized for the standard base. -/
+/-- **Case 3 of Lemma 6.26 as a statement.** The bound `‖W_i‖ ≤ c max(‖W₀‖, ‖W_t‖)` for a reduced
+computation of the second machine all of whose rules are rules of `Move` (the step history `(1)₂`)
+with base `{t(1)}B₄(1)`. It is a hypothesis of `lemma_6_26` in this file and is proved in `Main81`
+(`stdMoveOpen`). -/
 def StdMoveOpen (c : ℕ) : Prop :=
   ∀ {u : List (E.R5 (2 * k - 1) × Bool)}
     {W W' : Word (DblQ (E.M61 L k).toHardware (E.single6 L k)) (Fin L × E.A2b)},
@@ -292,14 +290,13 @@ section OpenCases
 
 variable (L : ℕ) [NeZero L] (k : ℕ)
 
-/-- **The cases of Section 6.5 that are not formalized, as one hypothesis**: `MoveOpen` (Lemma
-6.22(ii)), `MixedOpen` (Cases 1 and 2 of Lemma 6.24) and `StdMoveOpen` (Case 3 of Lemma 6.26), all
-for the same constant. A theorem that carries `OpenCases c` is conditional on these three
-statements, which W25 proves and this repository does not. -/
+/-- **The cases of Section 6.5 whose Lean proof is missing, as one hypothesis**: `MoveOpen` (Lemma
+6.22(ii)) and `MixedOpen` (Cases 1 and 2 of Lemma 6.24), for the same constant. A theorem that
+carries `OpenCases c` is conditional on these two statements, which W25 proves and this repository
+does not (`StdMoveOpen`, Case 3 of Lemma 6.26, was in this bundle and is proved in `Main81`). -/
 structure OpenCases (c : ℕ) : Prop where
   move : E.MoveOpen L k c
   mixed : E.MixedOpen L k c
-  std : E.StdMoveOpen L k c
 
 /-- **W25 Lemma 6.22** with the open cases as the one hypothesis `OpenCases`. -/
 theorem lemma_6_22_of_open (hn : 2 ≤ E.n) (hΦ : Nonempty E.Φp) {Rs : Set (FreeGroup X)}
@@ -325,19 +322,6 @@ theorem lemma_6_24_of_open (hn : 2 ≤ E.n) (hΦ : Nonempty E.Φp) {Rs : Set (Fr
       E.PeakBound L k c₂ i u W W' := by
   obtain ⟨c, hc⟩ := E.lemma_6_24 L k hn hΦ hMv hnorm hk
   exact ⟨c, fun c₂ h1 hop => hc c₂ h1 hop.move hop.mixed⟩
-
-/-- **W25 Lemma 6.26** with the open cases as the one hypothesis `OpenCases`. -/
-theorem lemma_6_26_of_open (hn : 2 ≤ E.n) (hk : 1 ≤ k) (hN : 18 * k + 9 ≤ E.Nb + 1)
-    (hnorm : ∀ j, 1 ≤ j → j ≤ 3 → E.NormalizedPh j) :
-    ∃ c, ∀ c₁, c ≤ c₁ → E.OpenCases L k c₁ →
-      ∀ {i : Bool} {u : List (E.R5 (2 * k - 1) × Bool)}
-        {W W' : Word (DblQ (E.M61 L k).toHardware (E.single6 L k)) (Fin L × E.A2b)},
-      (E.MM L k).ReducedComp W (wkHist i u) W' → (E.MM L k).base W = E.stdCopy L k 0 →
-      (i = false ∨ (∀ ρ ∈ u, E.IsMoveRule k ρ.1) ∨ (∀ ρ ∈ u, ¬ E.IsMoveRule k ρ.1)) →
-      ∀ j ≤ u.length,
-        ((E.MM L k).run W ((wkHist i u).take j)).len ≤ c₁ * max W.len W'.len := by
-  obtain ⟨c, hc⟩ := E.lemma_6_26 L k hn hk hN hnorm
-  exact ⟨c, fun c₁ h1 hop => hc c₁ h1 hop.std⟩
 
 end OpenCases
 
