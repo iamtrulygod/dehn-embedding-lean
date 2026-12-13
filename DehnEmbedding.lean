@@ -63,6 +63,12 @@ import DehnEmbedding.Machines.M5Lemma536Main
 import DehnEmbedding.Machines.M5Lemma536Pieces
 import DehnEmbedding.Machines.M5Lemma536Prefix
 import DehnEmbedding.Machines.M5Lemma536Tail
+import DehnEmbedding.Machines.M5Lemma537
+import DehnEmbedding.Machines.M5Lemma537Aux
+import DehnEmbedding.Machines.M5Lemma537Blocks
+import DehnEmbedding.Machines.M5Lemma537Five
+import DehnEmbedding.Machines.M5Lemma537Mid
+import DehnEmbedding.Machines.M5Lemma537Prim
 import DehnEmbedding.Machines.M5Lemma535Four
 import DehnEmbedding.Machines.M5Lemma535Mid
 import DehnEmbedding.Machines.M5Lemma535Final

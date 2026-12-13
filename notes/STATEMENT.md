@@ -320,6 +320,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Lemma 5.35, first part | `M1Data.IsWin5` (the bases `win1 i`, `win2 i`), `no_valley5W`, `no_peak5W`, `window_monotone`, `window_not_endSub` (under the hypothesis "no rule at the position `5`"); transfer between words: `reducedComp_of_lift5W`; the claim on end configurations as printed is false: `lemma_5_35_claim2_false` | items 82, 84, 85 |
 | Lemma 5.35, length bound, no end subword, `|W₀|_a ≤ |W_t|_a` and the tame input claim | `M1Data.lemma_5_35` (bound `9 max + 8`, W25 prints `7 max + 6`; no rule at the position `5`), from the stages `stage_mid`, `stage_zero`, `stage_four` (`stages`) by `lemma_5_35_of_stages` | items 86–90 |
 | Lemma 5.36 | `M1Data.lemma_5_36` (`M5Lemma536Main.lean`): (a) `Accepts W`, (b) `k < t`, (c) `(Cc − 1) t ≤ Cc · blockCount h`; the factors `IsUpBlock`, `IsDownBlock`, `blockCount`; the structure of a computation to `σ(45)`: `kst` (`M5Lemma536Kst.lean`), `prefix_M3` (`M5Lemma536Prefix.lean`); the cases: `no_five` (no rule at the position `5`), `case_nil` (ends at `5`), `case_sigma` (leaves `5`), `kst_tail` | items 91–94; explicit parameters `k ≥ 1`, `k ≤ k'`, `18k + 9 ≤ N`, `27 Cc ≤ 2k + 27`, `2¹⁷ N ≤ c₀` |
+| Lemma 5.37 | `M1Data.lemma_5_37` (`M5Lemma537.lean`; conclusion `StrictFrom`, `M5Lemma537Aux.lean`); the cases: `lemma_5_37_mid` (`j = 1, 2, 3`: `mid_strict`, `secPr_two_four`, `rl_secPr_letters`), `lemma_5_37_four`/`lemma_5_37_zero` (`four_strict`, `zero_strict`, `blocks_strict`, `block_strictFrom`, `step_rise`), `lemma_5_37_five` (`five_strict`, `sector_right_facts`, `sector_left_facts`, `sector5_facts`); local forms of Lemmas 2.3, 2.4 and 2.6(1): `OneSidedFacts`, `lemma_2_4_sector_loc`, `strict_from_local`, `strict_from_rise` | items 95, 96; normalized rules (`NormalizedPh`) for `j = 1, 2, 3` only |
 
 ## Discrepancies and typos found in v1
 
@@ -1009,3 +1010,40 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     `(34)(4)(45)` or `(54)(4)(43)` is replaced by the number of steps that lie in at least one of them (`blockCount`), which
     is not larger; no maximality of the factors is needed. (f) Constants: `27` for `k ≫ C` and `2¹⁷` for `c₀ ≫ N`, see item 92.
     (g) "`|W|_a = 2(s + 1)‖H‖ + ‖w‖`" and "`‖w‖ ≤ ‖H‖`" in case (iii) are not used (item 92).
+95. Lemma 5.37 (`M5Lemma537.lean`, `M5Lemma537Aux.lean`, `M5Lemma537Mid.lean`, `M5Lemma537Blocks.lean`,
+    `M5Lemma537Prim.lean`, `M5Lemma537Five.lean`). `M1Data.lemma_5_37`: let `C : W → ⋯ → W'` (history `h`, `t = h.length`)
+    be a reduced computation of `M₅(j)` in the standard base (`(E.M5 k).ReducedComp W h W'`, `W` a configuration, every rule
+    with `srcPos5 = tgtPos5 = j`), and `1 ≤ z ≤ t` with `2 |W|_a < |W_z|_a` (`W_z = (E.M5 k).run W (h.take z)`). Then there are
+    sectors `a, b : Fin (E.M5 k).N` with `StrictFrom (E.M5 k).toSMachine W h z a b`: the `a`-length of the tape word of the
+    sector `a` (`secNorm`, the `a`-length of the restriction of `W_i` to the two-letter subword `Q_aQ_{a+1}`) is strictly
+    increasing for `i = z, …, t`, the same for `b`, and every rule `ρ` of `h.drop z` (the rules of `W_z → ⋯ → W_t`, signed)
+    has `(rl ρ).α (a + 1)` and `(rl ρ).ω (b + 1)` equal to a single letter (`FreeGroup.mk [x]`). So the sector `a` is W25's
+    `U_ℓV_ℓ`-sector (multiplied on the left by one letter) and `b` the `U_rV_r`-sector (multiplied on the right), as printed.
+    The statement is as strong as W25's (item 96 for the hypotheses). The sectors found: `j = 1, 2, 3`: `a = b` is a sector
+    `P'_xR'_x` or `P''_xR''_x` (`secPr p`, shifted by one in `M₅`); `j = 4`: the block `P'_xR'_xQ'_{x,r}` or `Q''_{x,ℓ}P''_xR''_x`,
+    `a` its second sector (`R'_xQ'_{x,r}`, resp. `P''_xR''_x`) and `b` its first; `j = 0`: the block `Q'_{x,ℓ}P'_xR'_x` or
+    `P''_xR''_xQ''_{x,r}`, `a` its second sector (`P'_xR'_x`, resp. `R''_xQ''_{x,r}`) and `b` its first; `j = 5`: `a` a sector
+    `P''_{x₂}R''_{x₂}`, `b` a sector `P'_{x₁}R'_{x₁}`.
+96. Lemma 5.37, the proof and the choices. (a) Hypotheses: the rules of `M₁(1)`, `M₁(2)`, `M₁(3)` are normalized (item 29) for
+    `j = 1, 2, 3` (Lemma 2.1: a rule changes the `a`-length of a sector by at most `2`, used for the at most `s` sectors on which
+    `M̄₂` writes without a one-letter multiplier); the rules of `M₁(4)`, `M₁(0)`, `M₁(5)` need no such hypothesis, and no hypothesis
+    `N ≫ k` or `k ≥ 1` is needed. (b) For `j ∈ {0, 4, 5}` only `|W_z|_a > |W|_a` is used, and for `j = 1, 2, 3` the hypothesis
+    `|W_z|_a > 2|W|_a` (as printed). (c) The local form of the Theorems: W25 uses `2.4(a)`, `2.6(1)`, `2.3(c)` as "if the length
+    rises at a step, it rises at every later step"; what is proved and used is the local form "a rise at step `k` is followed by a
+    rise at step `k + 1`" (`lemma_2_4_sector_loc`, `lenS_lt_of_lt` of `s-machine-emulation`, `OneSidedFacts`), which gives the
+    printed form by induction (`strict_from_rise`, `strict_from_local`: a rise at some step before `z` gives a rise at every step
+    from `z` on; the printed text takes the step `y ≤ z − 1` of the first rise). (d) `j = 1, 2, 3` (`mid_strict`): `C` is the copy of
+    a computation of `M̄₂` (`isSubmachine_b25`, `reducedComp_of_lift5'`, `StrictFrom.lift`); if no sector `P_xR_x` has a longer word
+    at time `z` than at time `0`, then `z ≤ |u_x|` for each of them (Theorem 2.4(c) on the prefix `W → ⋯ → W_z`, which is reduced), the
+    `secM x` (`n + m ≤ s` of them) change by at most `2z` (Lemma 2.1, `sector_norm_le` on the inverse computation), and the others
+    keep their words (`comp_config_w_eq`), so `|W_z|_a ≤ 2|W|_a`. (e) `j = 4, 0` (`blocks_strict`): the sectors outside the
+    blocks are constant (`hout`: `rl34_α_ne`, `rl50_α_ne`; this includes the fixed `Q₀Q₁`-sector for `j = 0`, the printed
+    `|W_i|_a = ‖w‖ + Σ_x …` is only used as `|W_z|_a ≤ |W|_a` when no block has grown), a block whose length is larger at time `z`
+    than at time `0` is a reduced computation of the primitive machine (`comp_prim`, `comp_prim0`) and `block_strictFrom` applies
+    Theorem 2.6(1) (`lenS_lt_of_lt`); a step at which the pair of sectors becomes longer is a `τ`-rule and lengthens each sector by
+    exactly one letter (`step_rise`: `ζ` keeps both words, a `τ`-rule changes each by one letter, so a gain of `2` is `+1`, `+1`).
+    (f) `j = 5` (`five_strict`): Lemma 2.3 on each sector `P'_xR'_x` (`orient = true`: the rule multiplies on the right by its
+    letter) and `P''_xR''_x` (left), one letter per step; if no sector `P'_xR'_x` rises before `z`, each has lost exactly `z`
+    (`hdec`), the `s + 1` sectors `P''_xR''_x` have gained at most `z` each (`hup`), and `sum_ineq_side` with the disjointness of the
+    sectors (`pcov`, the `2(s + 1)` doubled parts are the `Q'_i`, `Q''_i`) gives `|W_z|_a ≤ |W|_a`; the symmetric argument for
+    `P''_xR''_x`. Standard axioms only.
