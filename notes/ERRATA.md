@@ -154,8 +154,9 @@ of W25 and is named where used.
   length `(2k + 4)‖H‖ + 2k + 5`, and for every `w₂`, every reduced accepting computation from `I₆(w₂, H)` is the given one and `w₂ = w`.
   The "if" direction holds in the form `M₆,₁` accepts `I₆(w, H)` iff `M₅` accepts `I₅(w, H)` (`accepts_I6_iff`; `accepts_J6_iff` for `M₆,₂`,
   `2 ≤ L`), and part (1) (`lemma_5_40_1`, `lemma_5_41_1`) is as printed.
-* Effect: Lemma 6.4 and Lemma 6.5(1) are formalized (`lemma_6_4_first`, `lemma_6_5_1_first`, `lemma_6_5_1_second`) with the corrected forms only
-  (the "only if" direction, `accepts_I6_iff`, `accepts_J6_iff`); Lemma 6.5(2) would use 5.40(2), 5.41(2) in the same way. As for A6, a later
+* Effect: Lemma 6.4 and Lemma 6.5 are formalized (`lemma_6_4_first`, `lemma_6_4_second`, `lemma_6_5_1_first`, `lemma_6_5_1_second`,
+  `lemma_6_5_2`) with the corrected forms only (the "only if" direction, `accepts_I6_iff`, `accepts_J6_iff`; Lemma 6.5(2) uses 5.40(2),
+  5.41(2) in the same way). As for A6, a later
   use of the "if" direction has to start from a configuration `I₆(w, Hw)` with `Hw` from part (1), or assume `‖H‖ ≥ k'` and acceptance of `I₅(w, H)`.
 
 ## (B) The printed proof has a gap, or the statement needs an extra hypothesis
@@ -486,7 +487,7 @@ of W25 and is named where used.
   invariant along the history, rule by rule, instead of the maximal subcomputations `C₁`, `C₂`, `C₃`.
 * Effect: none beyond the hypothesis `Φ⁺ ≠ ∅` in the uses of Lemma 5.39 (Section 5.13 and after).
 
-### B24. Lemma 6.4, proof, second machine (items 108, 109)
+### B24. Lemma 6.4, proof, second machine (items 108, 109, 112)
 
 * Printed: for `i = 1`: restrict the computation to each `{t(j)}B₄(j)`, `j ≥ 2`; this is a reduced computation `D_j` of `M₅` whose first and
   last words are `σ(s)₁⁻¹`-admissible, so "`D_j` satisfies the hypotheses of Theorem 5.36(ii)", hence `W₁(j)` is the natural copy of `I₅(w_j, H_j)`,
@@ -494,20 +495,21 @@ of W25 and is named where used.
   analogous argument implies the same except for an empty special input sector".
 * What is needed: for `i = 2` the first copy (`j = 1`) is not a computation of `M₅`: its rules are the rules of `M₅` with the special sector
   `Q₀(1)Q₁(1)` locked (`M₆,₂`), so Lemma 5.36 does not apply to it, and the printed text does not say how its start word is shown to be the
-  copy of `J₅(w, H)`. A complete argument has to determine the words of the first copy in every `P′R′`- and `P″R″`-sector from its own `(0)`-phase
-  for every block (both orientations), and the emptiness of the other sectors from the domain of `σ(s)₂`; or to prove a locked analogue of
-  Lemma 5.36(ii). The paragraph before Lemma 6.1 excludes the step histories containing `(s)^{±1}`,
+  copy of `J₅(w, H)`. The first step of the printed proof does cover it (the `(0)`-phase on every `P′R′`- and `P″R″`-sector, both
+  orientations, Theorem 2.6(3)), so the printed claim is true; what is missing is the remark that the rest of the argument is replaced by the
+  `(0)`-phase together with the emptiness of the other sectors (domain of `σ(s)₂`). The paragraph before Lemma 6.1 excludes the step histories containing `(s)^{±1}`,
   `(a)^{±1}`, `(0)₂` or `(1)₂` from the analogues of Section 5.11; it does not list `(01)₂`, although `σ(01)` in the first copy of `M₆,₂` also locks the special sector, which `σ(01)` of `M₅`
   leaves open (item 67), so the first copy is not a copy of `M₅` for the step `(01)₂` either. This is a gap in the printed text, not a
   false statement: no counterexample.
-* Lean: `DehnEmbedding.M1Data.lemma_6_4_first` (the first machine, complete) and `lemma_6_4_second` (`2 ≤ L`; the copies `i ≠ 0`, the empty special
-  sector and the acceptance of `J(w, H)` by a one-machine computation; the first copy of `W₀` is *not* shown to be that of `J(w, H)`)
-  (`DehnEmbedding/Machines/MainComp.lean`), from `start_to_start`, `kstA_inj`, `components_common`
-  (`DehnEmbedding/Machines/M5StartStart.lean`, `MainComp.lean`).
+* Lean: **closed.** `DehnEmbedding.M1Data.lemma_6_4_first` (the first machine, `MainComp.lean`) and `lemma_6_4_second` (`2 ≤ L`, `MainFirst.lean`:
+  `W₀ = J(w, H)` and `J(w, H)` is accepted by a one-machine computation of the second machine). The first copy: `m50_all`
+  (`M5ZeroAll.lean`, the `(0)`-phase on every block of both orientations determines the tape words of `Ī₂(x, H)` outside the special sector
+  from the history `hist false H 0`), `comp_unlock` and `locked_zero_phase` (the locked first copy runs the `(0)`-phase as `M₅(0)`, whose rules write
+  nothing in the special sector), `first_copy_words`; `H` and the shape of the history are read off from the copies `i ≠ 0`
+  (`start_to_start`, `kstA_inj`, `components_common`).
 * Corrected form: `lemma_6_4_first` for `i = 1` as printed (`‖H‖ ≥ k'`, with `k'` as in item 70, for the printed `‖H‖ ≥ k`; the history `(s)₁ h₁ (s)₁⁻¹`
-  with `h₁` a word in the working letters, item 108); for `i = 2`, `lemma_6_4_second` as above.
-* Effect: Lemma 6.5(2) for `i = 2` through "the statement follows from Theorem 6.4" would need the missing step; Lemmas 6.5(1) and 6.4 for
-  `i = 1` do not.
+  with `h₁` a word in the working letters, item 108); for `i = 2`, `lemma_6_4_second` as above, for `L ≥ 2` (a second copy to read `H` from).
+* Effect: none; Lemma 6.5(2) for `i = 2` through Lemma 6.4 is proved (`lemma_6_5_2`, item 113).
 
 ## (C) Typos, wrong cross-references, numbering, wrong citations
 
@@ -598,6 +600,9 @@ strengthening that the Lean statements prove.
   (the printed case (iii) uses `|W|_a ≤ N‖H‖` through `‖w‖ ≤ ‖H‖` and `c₀ ≥ 4096 N`; the Lean proof uses Lemma 5.32(b)
   instead, which costs a factor `32` in `c₀`). Part (c) is stated with the number of steps lying in a factor with step
   history `(34)(4)(45)` or `(54)(4)(43)`, which is at most the printed sum of lengths (items 92, 94).
+* Lemma 6.5(2): "a start configuration `W` of `M` is accepted iff it is accepted by a one-machine computation" is formalized with `W` a
+  start configuration of `M` (`IsStartConfig`) and the hypotheses of Lemma 6.4 (`R₁`, `k'`, `2 ≤ L`); the maximal one-machine subcomputation of
+  the printed proof is replaced by the shape of the histories (`dbl_acc_shape`, item 111) (item 113).
 * Strengthenings proved (not errata): Lemmas 5.6 and 5.8 are stated for reduced computations and are
   formalized for every computation (item 22); Lemmas 3.8(a) and 3.9(a) hold with constant `1` instead of `2`,
   and both forms are stated (item 39); Lemma 5.23 is proved with the hypotheses as printed and a stronger

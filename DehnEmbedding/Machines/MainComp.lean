@@ -22,13 +22,14 @@ The printed text says that the analogues of Lemmas 5.11, 5.18, 5.19, 5.21, 5.28 
 the one-machine computations in the standard base without `(s)^{±1}`, `(a)^{±1}`, `(0)₂`, `(1)₂`,
 "as `M` operates on the standard base as parallel copies of `M₅`". Here this is the single transfer
 `DehnEmbedding.M1Data.comp6_iff_first`, `DehnEmbedding.M1Data.comp6_iff_second`: such a computation
-(from `dbl_comp_of_working`, Lemma `Dbl.lean`) is, in each copy `i` (for the second machine,
-`i ≠ 0`, see `notes/ERRATA.md`, B24), a computation of `M₅` with the same history
-(`comp_catCfg_iff`).
+(from `dbl_comp_of_working`, `Dbl.lean`) is, in each copy `i` (for the second machine, in the
+copies `i ≠ 0`; the first copy has the special sector locked and is treated in `MainFirst.lean`,
+`notes/ERRATA.md`, B24), a computation of `M₅` with the same history (`comp_catCfg_iff`).
 
 * `DehnEmbedding.M1Data.lemma_6_5_1_first`, `DehnEmbedding.M1Data.lemma_6_5_1_second`:
   W25 Lemma 6.5(1).
-* `DehnEmbedding.M1Data.lemma_6_4_first`: W25 Lemma 6.4 for `i = 1`.
+* `DehnEmbedding.M1Data.lemma_6_4_first`: W25 Lemma 6.4 for `i = 1` (`i = 2` is
+  `DehnEmbedding.M1Data.lemma_6_4_second` in `MainFirst.lean`).
 -/
 
 namespace DehnEmbedding
@@ -198,7 +199,8 @@ theorem dom01_of_cat {w : Fin L → Fin (E.Nb + 1) → FreeGroup E.A2b}
 /-- **The common input of the copies** (W25, proof of Lemma 6.4): a family of reduced
 computations of `M₅` with the same nonempty history, from start configurations with tape words
 over the domain of `σ(01)` to such start configurations, all start at the natural copy of the same
-`I₅(w, H)`, with `‖H‖ ≥ k'` and `w ∈ R₁`, and `I₅(w, H)` is accepted. -/
+`I₅(w, H)`, with `‖H‖ ≥ k'` and `w ∈ R₁`, the history starts with `kstA` for `H`, and `I₅(w, H)` is
+accepted. -/
 theorem components_common {Lg : Set (FreeGroup X)} {f : ℕ → ℝ} {CM : ℕ}
     (hMv : E.Mv.IsMoveMachine Lg f CM) (hS : E.D.S.Recognizes E.D.e Lg) {k' : ℕ}
     (hk' : ∀ (r : FreeGroup X) (hS : List (RS × Bool)),
@@ -213,6 +215,8 @@ theorem components_common {Lg : Set (FreeGroup X)} {f : ℕ → ℝ} {CM : ℕ}
       ((E.M5 k).config (E.M5 k).start (wb i))) :
     ∃ w ∈ Lg, ∃ H : FreeGroup E.Φp, k' ≤ H.norm ∧
       (∀ i, wa i = (E.b50 (2 * k - 1)).liftW (E.tI2 w H)) ∧
+      (∃ (h₁ : List (E.R1 × Bool)) (r : List (E.R5 (2 * k - 1) × Bool)),
+        h = E.kstA k H h₁ ++ (E.sig5 4, true) :: r) ∧
       (E.M5 k).Accepts (E.I5 (2 * k - 1) w H) := by
   have hTa : ∀ i, E.IsTameInput5 k ((E.M5 k).config (E.M5 k).start (wa i)) := fun i =>
     E.tameInput5_of_dom01 (hca i) (hda i)
@@ -239,7 +243,7 @@ theorem components_common {Lg : Set (FreeGroup X)} {f : ℕ → ℝ} {CM : ℕ}
     have := (config_injective ((hWI i).trans (by rw [hwall i, hH i, ← hHU]) : _ =
       E.I5 (2 * k - 1) wU HU)).2
     exact this
-  refine ⟨wU, hwU, HU, hkU, hwa, ?_⟩
+  refine ⟨wU, hwU, HU, hkU, hwa, ⟨h₁I i0, rI i0, by rw [hHU]; exact hhI i0⟩, ?_⟩
   have := haccI i0
   rw [hWI i0, ← hHU, hwall i0] at this
   exact this
@@ -328,75 +332,13 @@ theorem lemma_6_4_first {Lg : Set (FreeGroup X)} {f : ℕ → ℝ} {CM : ℕ}
       (catCfg (H := E.H5c (2 * k - 1)) (fun _ => (E.M5 k).start) wb) := cS
   have hcomp := (E.comp6_iff_first (q := fun _ => (E.M5 k).start) (q' := fun _ => (E.M5 k).start)
     hca).1 cS'
-  obtain ⟨w, hwL, H, hkH, hwa, hacc⟩ := E.components_common hMv hS hk' hk (0 : Fin L) hca hcb
+  obtain ⟨w, hwL, H, hkH, hwa, -, hacc⟩ := E.components_common hMv hS hk' hk (0 : Fin L) hca hcb
     (fun i p => E.dom01_of_cat (fun p => hd0 p) i p) (fun i p => E.dom01_of_cat (fun p => hd1 p) i p)
     hred' hne hcomp
   have hwa' : wa = fun _ => (E.b50 (2 * k - 1)).liftW (E.tI2 w H) := funext hwa
   refine ⟨w, hwL, H, hkH, ?_, E.acceptsOne_IM_of hacc⟩
   rw [e0, hwa']
   rfl
-
-/-- **W25 Lemma 6.4, second machine, as far as the printed proof goes.** A one-machine computation
-of the second machine in the standard base (`L ≥ 2`) with step history `(s)₂ h (s)₂⁻¹` starts at a
-word `W₀` whose copies `i ≠ 0` of the tape words are those of `J(w, H)`, with `w ∈ R₁`,
-`‖H‖ ≥ k'`; the word of the special sector is empty; and `J(w, H)` is accepted by a one-machine
-computation of the second machine. That the first copy of `W₀` is that of `J(w, H)` is *not*
-proved: the first copy is a computation of `M₅` with the first input sector locked, to which the
-proof of Lemma 5.36 does not apply (`notes/ERRATA.md`, B24). -/
-theorem lemma_6_4_second {Lg : Set (FreeGroup X)} {f : ℕ → ℝ} {CM : ℕ}
-    (hMv : E.Mv.IsMoveMachine Lg f CM) (hS : E.D.S.Recognizes E.D.e Lg) {k' : ℕ}
-    (hk' : ∀ (r : FreeGroup X) (hS : List (RS × Bool)),
-      E.D.S.ReducedComp (E.D.sInput r) hS E.D.S.accConfig → k' ≤ hS.length)
-    {k : ℕ} (hk : 1 ≤ k) {L : ℕ} [NeZero L] (hL : 2 ≤ L)
-    {W0 Wt : Word (DblQ (E.M61 L k).toHardware (E.single6 L k)) (Fin L × E.A2b)}
-    {h : List (E.R5 (2 * k - 1) × Bool)} (hW0 : (E.MM L k).IsConfig W0)
-    (C : (E.MM L k).ReducedComp W0
-      ((lblS (E.R5 (2 * k - 1)) true, true) :: wkHist true h ++
-        [(lblS (E.R5 (2 * k - 1)) true, false)]) Wt) :
-    ∃ w ∈ Lg, ∃ H : FreeGroup E.Φp, k' ≤ H.norm ∧
-      ∃ w0 : Fin (E.M61 L k).N → FreeGroup (Fin L × E.A2b),
-        W0 = dblStartCfg (E.M61 L k) (E.single6 L k) w0 ∧
-        w0 (tidx (H := E.H5c (2 * k - 1)) (L := L) 0 E.idx01) = 1 ∧
-        (∀ i : Fin L, i ≠ 0 → ∀ p, w0 (tidx (H := E.H5c (2 * k - 1)) i p) =
-          E.tapeJ L k w H (tidx (H := E.H5c (2 * k - 1)) i p)) ∧
-        E.AcceptsOne L k true (E.JM L k w H) := by
-  obtain ⟨hC, hred⟩ := C
-  obtain ⟨hred', hne⟩ := reduced_of_sHistInv true hred
-  obtain ⟨w0, w1, hc0, hc1, hd0, hd1, e0, e1, cS⟩ := dbl_comp_sHistInv (E.M61 L k)
-    (E.single6 L k) (E.ρM L k) (E.domM L) (E.specialM L k) true hW0 hC
-  obtain ⟨wa, rfl, hca⟩ := E.exists_components hc0
-  obtain ⟨wb, rfl, hcb⟩ := E.exists_components hc1
-  have cS' : (dblSub (S := E.M61 L k) (E.ρM L k) true).Comp
-      (catCfg (H := E.H5c (2 * k - 1)) (fun _ => (E.M5 k).start) wa) h
-      (catCfg (H := E.H5c (2 * k - 1)) (fun _ => (E.M5 k).start) wb) := cS
-  obtain ⟨-, hcomp⟩ := (E.comp6_iff_second (q := fun _ => (E.M5 k).start)
-    (q' := fun _ => (E.M5 k).start) hca).1 cS'
-  have hd0' : ∀ p, catW (H := E.H5c (2 * k - 1)) wa p ∈ wordsOver (E.domM L) := fun p =>
-    wordsOver_mono (sRule_true_dom_subset _ _ _ _) (hd0 p)
-  have hd1' : ∀ p, catW (H := E.H5c (2 * k - 1)) wb p ∈ wordsOver (E.domM L) := fun p =>
-    wordsOver_mono (sRule_true_dom_subset _ _ _ _) (hd1 p)
-  have hi1 : (⟨1, by omega⟩ : Fin L) ≠ 0 := fun h0 => by
-    have := congrArg Fin.val h0
-    simp at this
-  obtain ⟨w, hwL, H, hkH, hwa, hacc⟩ := E.components_common hMv hS hk' hk
-    (ι := {i : Fin L // i ≠ 0}) ⟨⟨1, by omega⟩, hi1⟩ (wa := fun i => wa i.1) (wb := fun i => wb i.1)
-    (fun i => hca i.1) (fun i => hcb i.1) (fun i p => E.dom01_of_cat hd0' i.1 p)
-    (fun i p => E.dom01_of_cat hd1' i.1 p) hred' hne (fun i => hcomp i.1 i.2)
-  refine ⟨w, hwL, H, hkH, catW (H := E.H5c (2 * k - 1)) wa, e0, ?_, ?_, E.acceptsOne_JM_of hacc⟩
-  · have h1 := hd0 (tidx (H := E.H5c (2 * k - 1)) (L := L) 0 E.idx01)
-    have h2' := ((Hardware.isConfig_config_iff _ _ _).1 hc0).2
-      (tidx (H := E.H5c (2 * k - 1)) (L := L) 0 E.idx01)
-    have h2 : catW (H := E.H5c (2 * k - 1)) wa (tidx (H := E.H5c (2 * k - 1)) (L := L) 0 E.idx01) ∈
-        wordsOver ((dblHardware (E.M61 L k).toHardware (E.single6 L k)).Ys (E.specialM L k)) := by
-      rw [E.specialM_eq]
-      exact h2'
-    exact eq_one_of_mem_wordsOver_empty
-      (lockSec_locks (sRule0 (E.M61 L k) (E.single6 L k) (E.domM L) true) (E.specialM L k))
-      (mem_wordsOver_inter.2 ⟨h1, h2⟩)
-  · intro i hi p
-    show catW (H := E.H5c (2 * k - 1)) wa (tidx i p) =
-      catW (H := E.H5c (2 * k - 1)) (E.J6w L (2 * k - 1) w H) (tidx i p)
-    rw [catW_tidx, catW_tidx, E.J6w_ne _ _ _ _ hi, hwa ⟨i, hi⟩]
 
 end MainComp
 
