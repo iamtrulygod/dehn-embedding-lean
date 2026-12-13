@@ -602,6 +602,11 @@ strengthening that the Lean statements prove.
 * Section 6.2: the step history `(s)ᵢ hᵢ (s)ᵢ⁻¹` of Lemma 6.4 is read as `σ(s)ᵢ`, a word in the working letters of the machine `i`, `σ(s)ᵢ⁻¹`;
   a "one-machine computation" is a reduced computation all of whose rules have the index `i`; the constant "`‖H‖ ≥ k`" is `k' ≤ ‖H‖` as in A6/A8
   (items 108, 109).
+* Lemma 6.7: a *controlled* history of `M` is `wkHist i u` with `u` a controlled history of `M₅` (item 119); "each `Wᵢ` is accepted by a one-machine computation" is proved for the machine `i` itself, with the history of
+  the accepting computation of `M₅` followed by `σ(a)ᵢ`; for the second machine the standard-base part needs `L ≥ 2` (the first copy is locked; items 119-120). The copies of `H₁`, `H₁⁻¹` are
+  stated as `W₀ = cfgM i (liftQ q₀) (liftW (tA2 G))`, the same configuration of `M₅` in every copy.
+* Section 6.3: the copies are indexed from `0`, so `j ∈ {2, …, L}` is `j ≠ 0`; the component `W(j)` is `compW j W` (item 121). Lemma 6.10 is also proved for the first machine and every copy. Lemma 6.12 is proved for
+  all `w`, `H` (the printed `w ∈ R₁` is not needed), and its converse direction needs `L ≥ 2` (items 122-123).
 * Theorem 1.2(1), "sufficiently large `M`" is not quantified. Section 4 lists `M` first in the chain of
   parameters, so the Lean form is `∃ M₀, ∀ (data) M, M₀ ≤ M → …` (`notes/STATEMENT.md`, section
   "Theorem 1.2"; no item number).

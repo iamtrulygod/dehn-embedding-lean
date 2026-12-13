@@ -94,6 +94,8 @@ import DehnEmbedding.Machines.M6Lemma540
 import DehnEmbedding.Machines.Main61
 import DehnEmbedding.Machines.Main65
 import DehnEmbedding.Machines.Main66
+import DehnEmbedding.Machines.Main67
+import DehnEmbedding.Machines.Main68
 import DehnEmbedding.Machines.MainComp
 import DehnEmbedding.Machines.MainCount
 import DehnEmbedding.Machines.MainFirst

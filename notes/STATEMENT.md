@@ -336,7 +336,11 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Lemma 6.2 | `M1Data.lemma_6_2` (`Main61.lean`), `lemma_6_2_of_6_1`, `sub_config`, `mapsRule_M`, `transP_infix_dir` (`MainSteps.lean`), `lemma62_generic`, `final_shape` (`MainPath.lean`), `comp_of_map_cfg` (`MainMap.lean`) | items 114, 115, B26 |
 | Lemma 6.3 | `M1Data.lemma_6_3` (`Main61.lean`, one-machine computations, constant 12), `lemma_6_3_one_machine`, `runCount_le`, `length_le_five` (`MainCount.lean`) | item 117, B25 |
 | Lemma 6.6 | `M1Data.lemma_6_6`, `exists_two_blocks`, `switch_cases`, `start_form` (`Main66.lean`), `blocks`, `blocks_sublist`, `exists_switch`, `blocks_split`, `phase_switch`, `walk_switch` | item 118, B27 |
-| Lemma 6.7 | not formalized | item 110 |
+| Lemma 6.7 | `M1Data.lemma_6_7_base`, `locks_MM_wk` (first part), `lemma_6_7_std`, `cfgM`, `aLen_cfgM`, `acceptsOne_cfgM`, `copies_comp`, `comp_acc_wk`, `exists_dblCfg_wk`, `ctl_locks_sec01` (second part) (`Main67.lean`) | items 119, 120 |
+| Section 6.3, components | `M1Data.compW`, `compA`, `compI`, `compJ`, `base_compW`, `isConfig_Wac` (`Main68.lean`) | item 121 |
+| Lemma 6.10 | `M1Data.lemma_6_10`, `phSrc_of_admits_compA` (`Main68.lean`) | item 122 |
+| Lemma 6.12 | `M1Data.lemma_6_12`, `accepts_of_acceptsOne_IM`, `accepts_of_acceptsOne_JM`, `acceptsOne_start_comp`, `dbl_acc_shape'` (`Main68.lean`) | item 123 |
+| Lemmas 6.8, 6.9, 6.11, 6.13, 6.14, 6.15 | not formalized | item 124 |
 
 ## Discrepancies and typos found in v1
 
@@ -1289,7 +1293,7 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     bases that only contain a copy `{t(j)}B₄(j)` as a subword, so the restriction to a subword of the base of `M` and the transfer of the
     working part to `M₅` have to be built, and the step letters `(0)ⱼ, (01)ⱼ, …, (s)ⱼ, (a)ⱼ` of `M` defined; Lemma 5.29 for `M₅` and the
     phase automaton of item 111 are the two ingredients); Lemmas 6.6, 6.7; everything from Lemma 6.8 on. Lemmas 6.1-6.3 are items 114-117 and Lemma 6.6 is item 118; Lemma 6.7
-    onward is still not done.
+    is items 119-120, Lemmas 6.10 and 6.12 are items 122-123; the rest of §6.3 is item 124.
 111. Section 6.2, the phases of a configuration of `M` (`DblShape.lean`). Choose a part `c₀` that is not one of the one-letter parts `{t(i)}`
     (`partM L k`, the part `(0, 1)` of the first copy; `not_single_partM`). The state letter of a configuration of `M` at `c₀` is a start
     letter (phase `start`), an end letter (`stop`) or a letter of the copy `j` of `M₆,ⱼ` (`copy j`) (`tagQ`, `Ph`). Each signed rule has a source
@@ -1395,3 +1399,38 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     `lemma_5_40_2_accepts`, `lemma_5_41_2_accepts`) gives `I(w, H)` if the second block is of the first machine, which is not admissible for `σ(s)₂` (`not_admits_sigS2_IM`, `w ≠ 1`) while the
     configuration at the switch is admissible for `σ(s)` of both machines, so the second block is of the second machine, the first of the first, and the configuration is `J(w, H')`. The printed
     proof of (a) does not say which block is of which machine (ERRATA B27). The configuration `W` is assumed to be a configuration (`IsConfig`), as "accepted configuration" says. Standard axioms only.
+119. Lemma 6.7, first part (`lemma_6_7_base`, `locks_MM_wk`, `Main67.lean`). A *controlled history* of a reduced computation of `M` is read as `wkHist i u` with `u` a controlled
+    history of `M₅` (`IsControlled5`, item of Lemma 5.34): a one-machine history of working rules (the controlled computations of `M₅` contain no step `(s)`, `(a)`). For `1 ≤ k`, `i` either machine, `u`
+    controlled and `C : (MM).Comp W (wkHist i u) W'`: the base of `W` is a reduced word and every `V → V'` with the same history and the same base has `V = W` (the words are determined
+    by the history and the base). No hypothesis on `L`, both machines, including the first copy of the second machine. Proof: every sector of the base hardware of `M` is locked by some rule of
+    the history (`locks_MM_wk`: the sectors inside a copy by the copies of the locks of `M₅` for `u`, `locks_dblSub`, `locks_lockSec_of` for the locked first copy; the sectors between the copies by every
+    rule, `Ys_M6_gap`, `repRule_locks`), and then the generic facts `isReduced_base_of_locked`, `eq_of_locked` (`Locked.lean`) apply. Standard axioms only.
+120. Lemma 6.7, second part (`lemma_6_7_std`, `Main67.lean`). For `C : (MM).ReducedComp W (wkHist i u) W'` in the standard base (`W` a configuration) with `u` controlled, `1 ≤ k` and, **for the second
+    machine, `2 ≤ L`**, there is `G : FreeGroup Φp` such that: (a) `W = cfgM i (liftQ q₀) (liftW (tA2 G))` (`cfgM`: in every copy of the standard base the configuration of `M₅` with the same state letters and tape words;
+    the tape word `tA2 G` has `G` over the copies of the right historical alphabet in every `P′ᵢRᵢ′`-sector and `G⁻¹` in every `P″ᵢR″ᵢ`-sector, as in Lemma 5.34, and is `1` in the special sector, `tA2_eq_one`), which is the printed
+    claim on the copies of `H₁` and `H₁⁻¹`; (b) `u.length = 2‖G‖ + 3`, that is `‖H‖ = 2‖H₁‖ + 3` since `(wkHist i u).length = u.length`; (c) for every factorization `wkHist i u = h₁ ++ h₂` and every `V` with `W →h₁ V`: `V.aLen = W.aLen`
+    (so `|W₀|_a = ⋯ = |W_t|_a` for all the intermediate words and the last one: `aLen_cfgM` shows that `aLen` of `cfgM` is `L` times that of the configuration of `M₅`), `V` is a configuration, and `V` is accepted by a
+    one-machine computation **of the same machine `i`** (`AcceptsOne i V`; its history is `wkHist i g ++ [σ(a)ᵢ]` with `g` an accepting history of `M₅`, `acceptsOne_cfgM`, `comp_acc_wk`). Proof: the history is
+    a computation of the machine `i` of `M₆` (`exists_dblCfg_wk`, `dbl_comp_of_working`), the configuration is a `catCfg` of `L` configurations of `M₅` (`exists_eq_catCfg`), the computation is a family of computations of
+    `M₅` with the same history (`copies_comp`: `comp6_iff_first`, `comp6_iff_second`, and for the first copy of the second machine `comp_unlock`), all copies are the same configuration by the uniqueness part of
+    Lemma 5.34 (`lemma_5_34_base`), and Lemma 5.34 (`lemma_5_34_std`) on one copy gives (a)-(c) for `M₅`. **Narrowing**: for the second machine `L ≥ 2`. The first copy of the second machine is the locked copy; to move its
+    computation to the unlocked `M₅` (`comp_unlock`) all rules of `u` must lock the `Q₀Q₁`-sector (`ctl_locks_sec01`, whose proof is the path argument of Lemma 5.34 for an unlocked computation of `M₅` from a configuration), and the
+    unlocked computation is available in the copy `1`; for `L = 1` the argument would have to be redone for the locked machine. For the first machine and `L ≥ 1` the statement is complete. Standard axioms only.
+121. Section 6.3, the components (`compW`, `compA`, `compI`, `compJ`, `base_compW`, `isConfig_Wac`, `compStart_le`, `Main68.lean`). The copies of the standard base are indexed from `0`, so the paper's `{2, …, L}` is `j ≠ 0`. `compW L k j W` is the subword of `W`
+    with the `E.Nb + 2` state letters of the positions of the copy `j` (`subword`; `W` itself if `W` is too short, which does not occur for a configuration); `compA j = compW j Wac`, `compI w G j = compW j (IM w G)`,
+    `compJ w G j = compW j (JM w G)`. `base_compW`: for a configuration `W` the base of `W(j)` is `stdCopy j` (item 115), which is what Lemma 6.2 and `sub_config` take. The notion of a *coordinate shift* is not defined in Lean
+    (it is needed for Lemmas 6.8, 6.11).
+122. Lemma 6.10 (`lemma_6_10`, `phSrc_of_admits_compA`, `Main68.lean`). If `i = false` or `j ≠ 0` (the paper's `i ∈ {2, …, L}`; the first machine is allowed for every copy, as in Lemma 6.2), `h ≠ []` and `C : (MM).ReducedComp A(j) h A(j)`,
+    then `h` is not a one-machine history of the machine `i`. As printed: the first letter of `h` must be `σ(a)ᵢ⁻¹` and the last `σ(a)ᵢ` (a rule admissible for `A(j)` reads the end phase at the last position of the copy,
+    `rl_src_tag`, `phSrc_stop`; for the last letter the inverse rule is admissible for the final word, `Admits.apply`), so the list of transitions of `h` contains `(7, 6)` and `(6, 7)` (`srcD`, `tgtD`), and by `lemma_6_2` it would be a
+    factor of `stA`, `stB` or `stC`, none of which contains both. Standard axioms only.
+123. Lemma 6.12 (`lemma_6_12`, `accepts_of_acceptsOne_IM`, `accepts_of_acceptsOne_JM`, `acceptsOne_start_comp`, `dbl_acc_shape'`, `Main68.lean`). For `2 ≤ L` and all `w`, `G`: `AcceptsOne false (IM w G) ↔ AcceptsOne true (JM w G)`.
+    **Different proof, stronger statement**: no hypothesis `w ∈ R₁`, `G ∈ F(Φ⁺)` is used (every `G` is an element of `FreeGroup Φp`). Both sides are shown equivalent to the acceptance of `I₅(w, G)` by `M₅`: a one-machine computation accepting a start configuration
+    is `σ(s)ⱼ · wkHist j u · σ(a)ⱼ` (`acceptsOne_start_comp`: `dbl_acc_shape'` is `dbl_acc_shape` with the walks of the rest, which exclude a continuation after `σ(a)ⱼ` and a return by `σ(s)ⱼ⁻¹` in a reduced one-machine history),
+    hence a computation of `M₆,ⱼ` from `I₆` or `J₆` (`dbl_comp_sAcc`), hence of `M₅` from `I₅(w, G)` (`comp_I6_iff`, `comp_J6_iff`, the second copy for `J`); conversely `acceptsOne_IM_of`, `acceptsOne_JM_of`. The printed proof goes through
+    Lemma 6.11 and the component `{t(2)}B₄(2)`; this is not used. The direction `I → J` holds for every `L`; `J → I` needs `L ≥ 2` (the printed proof uses the second component; for `L = 1` the only copy of the second machine is locked). Standard axioms only.
+124. Not done in this pass: Lemmas 6.8, 6.9, 6.11, 6.13, 6.14, 6.15 and everything from Lemma 6.16 on. Lemmas 6.8, 6.9, 6.11 are the "parallel structure" of the components: (i) a description of every configuration that is accepted by a
+    one-machine computation by coordinate shifts of one component (`W_ac`, a start configuration, and a configuration of the working phase; in the second machine the first copy equals the shift with the special sector emptied,
+    which needs `w_fixed` and the uniqueness of the backward run in the other copies); (ii) the extension of a one-machine computation in the base `{t(j)}B₄(j)` to the standard base (Lemma 6.11, the converse of `comp_of_map_cfg`/`sub_config` for
+    the start, working and end phases); (iii) for Lemma 6.9, the case analysis of Lemma 6.6 on a configuration with `ℓ(W) ≤ 1`. Lemmas 6.13 and 6.14 are the transfer of a component computation `σ(s)ᵢ h σ(a)ᵢ`, resp. `σ(s)ᵢ h σ(s)ᵢ⁻¹`, to `M₅`
+    (the start configuration of the component is a copy of an accepted input configuration of `M₅`, then Lemma 5.30(2)); they do not need Lemma 6.11 in the form planned, but they need `sub_config` for the phases `start` and `end`.
