@@ -11,7 +11,7 @@ set_option linter.unusedSectionVars false
 set_option linter.unusedSimpArgs false
 
 /-!
-# Lemmas 6.1, 6.2, 6.3 of W25 for every copy, including the first copy of the second machine; the case `n = 1` of Lemma 6.21(a)
+# Lemmas 6.1, 6.2, 6.3 of W25 for every copy, including the first copy of the second machine; the case `n = 1` of Lemma 6.21(a); `MoveOpen` for a base with a pair `P_pR_p`
 
 Wagner (arXiv:2509.17841, cited as W25), §6.2. `Main61`, `MainSteps` and `MainCount` prove
 Lemmas 6.1, 6.2 and 6.3 for a copy `j` of `M₅` in the machine `i` of `M` with `i` the first machine
@@ -41,6 +41,12 @@ restriction, with no hypothesis on `n`.
   `n = 1` a rule of `Clean` writes `a⁻¹` in the sector `Q₀Q₁` of `M₅`, so the printed Lemma 6.21(a)
   fails on every instance that has a positive sector `Q₀(1)Q₁(1)`, and there is such an instance
   (`W = q₀ 1 q₁`); see `notes/ERRATA.md`, entry B37.
+* `cPp`, `mvR5_αω_cPp`, `MM_mv_αω_gen`, `two_mul_length_le_mv_pair`, `two_mul_length_le_mv_pair'`, `HasPRPair`,
+  `peakBound_of_pair`, `MoveOpenNoPair`, `moveOpen_of_noPair`: the rules of `Move` multiply every sector `P_pR_p`
+  of every copy by letters of their own, so a reduced computation of the second machine that uses only rules of
+  `Move` and has a hyperfaulty base with a subword `(P_p(j), R_p(j))`, read forwards or backwards, has `2t ≤ |W₀|_a +
+  |W_t|_a` (Lemma 2.4(c)) and hence the bound of `MoveOpen`; `MoveOpen` is thereby reduced to the hyperfaulty bases
+  without such a pair (`MoveOpenNoPair`). `MoveOpen` itself stays a hypothesis (`notes/STATEMENT.md`, item 163).
 -/
 
 namespace DehnEmbedding
@@ -1227,35 +1233,97 @@ theorem lemma_6_21_a_counterexample_n1 (hn : E.n = 1) (a : X ⊕ Z) :
     exact θ0.part_src c₁
 
 
-/-! ### `MoveOpen` for a base with a consecutive pair `(P'_i(j), R'_i(j))` -/
+/-! ### `MoveOpen` for a base with a consecutive pair `(P_p(j), R_p(j))` -/
 
-/-- **The rules of `Move` multiply the `P'_i(j)R'_i(j)`-sector by letters of their own**, for every
-copy `j` of the second machine and every `i` (the first copy locks only the sector `Q₀Q₁`). -/
-theorem MM_mv_αω_gen (r₀ : RM) (j : Fin L) (i : Fin (E.s + 1)) :
-    ((E.MM L k).rule (E.mvLab k r₀)).α (E.cpart L k j (E.cP5 i)) =
-        FreeGroup.mk [((j, E.hxl i (Sum.inl r₀)), false)] ∧
-      ((E.MM L k).rule (E.mvLab k r₀)).ω (E.cpart L k j (E.cP5 i)) =
-        FreeGroup.mk [((j, E.hxr i (Sum.inl r₀)), true)] := by
-  have h := E.rl_MM_αω L k true (E.mvR5 k r₀, true) j (E.cP5 i)
-  simp only [E.cP5_ne_sec01, and_false, ↓reduceIte] at h
-  have m := E.mvR5_αω_cP5 k r₀ i
+/-- The `P_pR_p`-sector of `M₅` for a part `p` of the historical region (the sectors `P'_iR'_i` and
+`P''_iR''_i` among them), as a sector number of `M₅` (after the part `t`). -/
+def cPp (p : E.hd.DP) : Fin (E.Nb + 1 + 1) := (E.hd2.pl (E.hd.pr p)).succ
+
+theorem val_pl_pr_ge (p : E.hd.DP) : 2 ≤ ((E.hd2.pl (E.hd.pr p) : Fin (E.M2bar.N + 1)) : ℕ) := by
+  have h : ((E.hd2.pl (E.hd.pr p) : Fin (E.M2bar.N + 1)) : ℕ) =
+      Hist.nl E.n (Hist.nr E.n (p.1 : ℕ)) := rfl
+  have hp : E.n ≤ (p.1 : ℕ) := p.2
+  rw [h]
+  unfold Hist.nl Hist.nr
+  omega
+
+theorem cPp_ne_sec01 (p : E.hd.DP) : E.cPp p ≠ E.sec01 := by
+  intro h
+  have h1 := congrArg Fin.val h
+  have h2 := E.val_pl_pr_ge p
+  have h3 : (E.cPp p : ℕ) = ((E.hd2.pl (E.hd.pr p) : Fin (E.M2bar.N + 1)) : ℕ) + 1 := rfl
+  rw [E.sec01_val] at h1
+  omega
+
+/-- **The rules of `Move` in `M₅` multiply every `P_pR_p`-sector by letters of their own** (the
+sectors `P'_iR'_i` and `P''_iR''_i`; `mvR5_αω_cP5` is the case `p = pQ' i`). -/
+theorem mvR5_αω_cPp (r₀ : RM) (p : E.hd.DP) :
+    (((E.M5 k).toSMachine.rule (E.mvR5 k r₀)).α (E.cPp p) =
+      FreeGroup.mk [(Sum.inl (E.hd.hcp p (!E.hd.orient p.1, Sum.inl r₀)), false)]) ∧
+    (((E.M5 k).toSMachine.rule (E.mvR5 k r₀)).ω (E.cPp p) =
+      FreeGroup.mk [(Sum.inl (E.hd.hcp p (E.hd.orient p.1, Sum.inl r₀)), true)]) := by
+  have hl : E.lab (Sum.inl r₀) = some (Sum.inl r₀) := rfl
+  have e : (E.M5 k).toSMachine.rl (E.mvR5 k r₀, true) =
+      (E.b25 (2 * k - 1)).liftRule (E.M2bar.rl (Sum.inl r₀, true)) :=
+    E.rl_b25 (m := 2 * k - 1) (Sum.inl r₀, true)
+  have hα : (E.M5 k).toSMachine.rule (E.mvR5 k r₀) = (E.b25 (2 * k - 1)).liftRule
+      (E.M2bar.rule (Sum.inl r₀)) := e
+  have hy := E.val_pl_pr_ge p
+  have hmem : (E.b25 (2 * k - 1)).k < (E.cPp p : ℕ) ∧
+      (E.cPp p : ℕ) ≤ (E.b25 (2 * k - 1)).k + E.M2bar.N := by
+    have h3 : (E.cPp p : ℕ) = ((E.hd2.pl (E.hd.pr p) : Fin (E.M2bar.N + 1)) : ℕ) + 1 := rfl
+    have h4 : ((E.hd2.pl (E.hd.pr p) : Fin (E.M2bar.N + 1)) : ℕ) < E.M2bar.N + 1 :=
+      (E.hd2.pl (E.hd.pr p) : Fin (E.M2bar.N + 1)).isLt
+    rw [E.b25_k]
+    constructor <;> omega
+  have key := E.M2bar_rule_secPr hl p
+  have hfin : (⟨(E.cPp p : ℕ) - (E.b25 (2 * k - 1)).k, by omega⟩ : Fin (E.M2bar.N + 1)) =
+      E.hd2.pl (E.hd.pr p) :=
+    Fin.ext (by
+      have h1 := E.b25_k (2 * k - 1)
+      have h3 : (E.cPp p : ℕ) = ((E.hd2.pl (E.hd.pr p) : Fin (E.M2bar.N + 1)) : ℕ) + 1 := rfl
+      simp only [Fin.val_mk]
+      omega)
+  constructor
+  · rw [hα]
+    show (E.b25 (2 * k - 1)).liftSec (E.M2bar.rule (Sum.inl r₀)).α (E.cPp p) = _
+    rw [Block.liftSec_of_mem _ _ hmem, hfin, key.1]
+    simp [FreeGroup.map.mk]
+    rfl
+  · rw [hα]
+    show (E.b25 (2 * k - 1)).liftSec (E.M2bar.rule (Sum.inl r₀)).ω (E.cPp p) = _
+    rw [Block.liftSec_of_mem _ _ hmem, hfin, key.2]
+    simp [FreeGroup.map.mk]
+    rfl
+
+/-- **The rules of `Move` multiply the `P_p(j)R_p(j)`-sector by letters of their own**, for every
+copy `j` of the second machine and every `p` (the first copy locks only the sector `Q₀Q₁`). -/
+theorem MM_mv_αω_gen (r₀ : RM) (j : Fin L) (p : E.hd.DP) :
+    ((E.MM L k).rule (E.mvLab k r₀)).α (E.cpart L k j (E.cPp p)) =
+        FreeGroup.mk [((j, Sum.inl (E.hd.hcp p (!E.hd.orient p.1, Sum.inl r₀))), false)] ∧
+      ((E.MM L k).rule (E.mvLab k r₀)).ω (E.cpart L k j (E.cPp p)) =
+        FreeGroup.mk [((j, Sum.inl (E.hd.hcp p (E.hd.orient p.1, Sum.inl r₀))), true)] := by
+  have h := E.rl_MM_αω L k true (E.mvR5 k r₀, true) j (E.cPp p)
+  simp only [E.cPp_ne_sec01, and_false, ↓reduceIte] at h
+  have m := E.mvR5_αω_cPp k r₀ p
   refine ⟨h.1.trans ?_, h.2.trans ?_⟩
-  · show FreeGroup.map (Prod.mk j) (((E.M5 k).toSMachine.rule (E.mvR5 k r₀)).α (E.cP5 i)) = _
+  · show FreeGroup.map (Prod.mk j) (((E.M5 k).toSMachine.rule (E.mvR5 k r₀)).α (E.cPp p)) = _
     rw [m.1]
     simp [FreeGroup.map.mk]
-  · show FreeGroup.map (Prod.mk j) (((E.M5 k).toSMachine.rule (E.mvR5 k r₀)).ω (E.cP5 i)) = _
+  · show FreeGroup.map (Prod.mk j) (((E.M5 k).toSMachine.rule (E.mvR5 k r₀)).ω (E.cPp p)) = _
     rw [m.2]
     simp [FreeGroup.map.mk]
 
-/-- **Lemma 2.4(c) in a `P'_i(j)R'_i(j)`-sector** (the argument of W25 Lemma 6.26, Case 3, for any
-base that has the consecutive pair `(P'_i(j), R'_i(j))` as a subword): a reduced computation of the
-second machine of `M` all of whose rules are rules of `Move` has `2t ≤ |W₀|_a + |W_t|_a`. -/
+/-- **Lemma 2.4(c) in a `P_p(j)R_p(j)`-sector** (the argument of W25 Lemma 6.26, Case 3, for any
+base that has the consecutive pair `(P_p(j), R_p(j))` as a subword, `P'_iR'_i` and `P''_iR''_i`
+among them): a reduced computation of the second machine of `M` all of whose rules are rules of
+`Move` has `2t ≤ |W₀|_a + |W_t|_a`. -/
 theorem two_mul_length_le_mv_pair {u : List (E.R5 (2 * k - 1) × Bool)}
     {W W' : Word (DblQ (E.M61 L k).toHardware (E.single6 L k)) (Fin L × E.A2b)}
     (C : (E.MM L k).ReducedComp W (wkHist true u) W') (hmv : ∀ ρ ∈ u, E.IsMoveRule k ρ.1)
-    (j : Fin L) (i : Fin (E.s + 1)) {a : Fin ((E.MM L k).N + 1)}
+    (j : Fin L) (p : E.hd.DP) {a : Fin ((E.MM L k).N + 1)}
     (hB : [(a, true), (a + 1, true)] <:+: (E.MM L k).base W)
-    (ha : a + 1 = E.cpart L k j (E.cP5 i)) : 2 * u.length ≤ W.aLen + W'.aLen := by
+    (ha : a + 1 = E.cpart L k j (E.cPp p)) : 2 * u.length ≤ W.aLen + W'.aLen := by
   rcases u with _ | ⟨θ₀, u⟩
   · simp
   obtain ⟨r₁, -⟩ := hmv θ₀ List.mem_cons_self
@@ -1265,11 +1333,11 @@ theorem two_mul_length_le_mv_pair {u : List (E.R5 (2 * k - 1) × Bool)}
   have hmvl : ∀ r₀, Function.invFun (E.mvLab k) (E.mvLab k r₀) = r₀ :=
     Function.leftInverse_invFun hinj
   set mv := Function.invFun (E.mvLab k) with hmvdef
-  obtain ⟨p, hp, hBa⟩ := exists_subword_of_infix (H := (E.MM L k).toHardware) hB
-  have := two_mul_le_aLen_sector (S := (E.MM L k).toSMachine) C p hp hBa
+  obtain ⟨p₁, hp₁, hBa⟩ := exists_subword_of_infix (H := (E.MM L k).toHardware) hB
+  have := two_mul_le_aLen_sector (S := (E.MM L k).toSMachine) C p₁ hp₁ hBa
     (fun lab => ∃ r₀, lab = E.mvLab k r₀)
-    (fun lab => ((j, E.hxl i (Sum.inl (mv lab))), false))
-    (fun lab => ((j, E.hxr i (Sum.inl (mv lab))), true))
+    (fun lab => ((j, Sum.inl (E.hd.hcp p (!E.hd.orient p.1, Sum.inl (mv lab)))), false))
+    (fun lab => ((j, Sum.inl (E.hd.hcp p (E.hd.orient p.1, Sum.inl (mv lab)))), true))
     (by
       intro θ hθ
       simp only [wkHist, liftHist, List.mem_map] at hθ
@@ -1279,36 +1347,60 @@ theorem two_mul_length_le_mv_pair {u : List (E.R5 (2 * k - 1) × Bool)}
     (by
       rintro r ⟨r₀, rfl⟩
       rw [ha, hmvl]
-      exact E.MM_mv_αω_gen L k r₀ j i)
+      exact E.MM_mv_αω_gen L k r₀ j p)
     (by
       rintro r r' ⟨r₀, rfl⟩ ⟨r₁, rfl⟩ e
       rw [hmvl, hmvl] at e
-      simp only [hxl, HistData.hcp, Prod.mk.injEq, true_and, Sum.inl.injEq, Sum.inr.injEq] at e
+      simp only [HistData.hcp, Prod.mk.injEq, true_and, Sum.inl.injEq, Sum.inr.injEq] at e
       rw [e])
     (by
       rintro r r' ⟨r₀, rfl⟩ ⟨r₁, rfl⟩ e
       rw [hmvl, hmvl] at e
-      simp only [hxr, HistData.hcp, Prod.mk.injEq, true_and, Sum.inl.injEq, Sum.inr.injEq] at e
+      simp only [HistData.hcp, Prod.mk.injEq, true_and, Sum.inl.injEq, Sum.inr.injEq] at e
       rw [e])
     (by
       rintro r r' ⟨r₀, rfl⟩ ⟨r₁, rfl⟩ e
       rw [hmvl, hmvl] at e
-      simp only [hxl, hxr, HistData.hcp, Prod.mk.injEq, true_and, Sum.inl.injEq,
+      simp only [HistData.hcp, Prod.mk.injEq, true_and, Sum.inl.injEq,
         Sum.inr.injEq] at e
-      cases ho : E.hd.orient (E.pQ' i).1 <;> simp [ho] at e)
+      cases ho : E.hd.orient p.1 <;> simp [ho] at e)
   simpa [wkHist, liftHist] using this
 
-/-- The base has a consecutive pair `(P'_i(j), R'_i(j))` of positive letters as a subword (in
-`M₅`: the two parts `bP' i`, `bR' i`, in the copy `j` of `M`). -/
-def HasPRPair (B : List (Fin ((E.MM L k).N + 1) × Bool)) : Prop :=
-  ∃ (j : Fin L) (i : Fin (E.s + 1)) (a : Fin ((E.MM L k).N + 1)),
-    [(a, true), (a + 1, true)] <:+: B ∧ a + 1 = E.cpart L k j (E.cP5 i)
+/-- **Lemma 2.4(c) in a `P_p(j)R_p(j)`-sector, both orientations**: the pair may also be read
+backwards, `(R_p(j)⁻¹, P_p(j)⁻¹)`, by passing to the inverse computation (`comp_winv`). -/
+theorem two_mul_length_le_mv_pair' {u : List (E.R5 (2 * k - 1) × Bool)}
+    {W W' : Word (DblQ (E.M61 L k).toHardware (E.single6 L k)) (Fin L × E.A2b)}
+    (C : (E.MM L k).ReducedComp W (wkHist true u) W') (hmv : ∀ ρ ∈ u, E.IsMoveRule k ρ.1)
+    (j : Fin L) (p : E.hd.DP) {a : Fin ((E.MM L k).N + 1)}
+    (hB : [(a, true), (a + 1, true)] <:+: (E.MM L k).base W ∨
+      [(a + 1, false), (a, false)] <:+: (E.MM L k).base W)
+    (ha : a + 1 = E.cpart L k j (E.cPp p)) : 2 * u.length ≤ W.aLen + W'.aLen := by
+  rcases hB with hB | hB
+  · exact E.two_mul_length_le_mv_pair L k C hmv j p hB ha
+  · have hB' : [(a, true), (a + 1, true)] <:+: (E.MM L k).base (winv W) := by
+      rw [base_winv]
+      have := invRev_infix hB
+      have e : FreeGroup.invRev [(a + 1, false), (a, false)] = [(a, true), (a + 1, true)] := by
+        simp [FreeGroup.invRev]
+      rwa [e] at this
+    have h := E.two_mul_length_le_mv_pair L k (W := winv W) (W' := winv W')
+      ⟨comp_winv C.1, C.2⟩ hmv j p hB' ha
+    rwa [aLen_winv, aLen_winv] at h
 
-/-- **`MoveOpen` for a base that has a consecutive pair `(P'_i(j), R'_i(j))`.** For a reduced
+/-- The base has a consecutive pair `(P_p(j), R_p(j))` as a subword, read forwards (two positive
+letters) or backwards (two negative letters): the sector `P_pR_p` of the copy `j` of `M₅`, for a part
+`p` of the historical region (`P'_iR'_i`, `P''_iR''_i`). -/
+def HasPRPair (B : List (Fin ((E.MM L k).N + 1) × Bool)) : Prop :=
+  ∃ (j : Fin L) (p : E.hd.DP) (a : Fin ((E.MM L k).N + 1)),
+    ([(a, true), (a + 1, true)] <:+: B ∨ [(a + 1, false), (a, false)] <:+: B) ∧
+      a + 1 = E.cpart L k j (E.cPp p)
+
+/-- **`MoveOpen` for a base that has a consecutive pair `(P_p(j), R_p(j))`.** For a reduced
 computation of the second machine all of whose rules are rules of `Move`, with a hyperfaulty base
-(the length of which is at most `2LN + 1`), that has such a pair, `‖W_j‖_a ≤ c max(|W₀|_a, |W_t|_a)`:
-`t ≤ max` by Lemma 2.4 in the sector `P'_iR'_i` (`two_mul_length_le_mv_pair`), and each rule of `M`
-lengthens the word by at most a constant times the number of sectors. -/
+(the length of which is at most `2LN + 1`), that has such a pair (`HasPRPair`: `P'_iR'_i` or
+`P''_iR''_i`, in either orientation), `‖W_j‖_a ≤ c max(|W₀|_a, |W_t|_a)`: `t ≤ max` by Lemma 2.4 in
+the sector `P_pR_p` (`two_mul_length_le_mv_pair'`), and each rule of `M` lengthens the word by at
+most a constant times the number of sectors. -/
 theorem peakBound_of_pair : ∃ c, ∀ c₁, c ≤ c₁ →
     ∀ {u : List (E.R5 (2 * k - 1) × Bool)}
       {W W' : Word (DblQ (E.M61 L k).toHardware (E.single6 L k)) (Fin L × E.A2b)},
@@ -1317,8 +1409,8 @@ theorem peakBound_of_pair : ∃ c, ∀ c₁, c ≤ c₁ →
       E.PeakBound L k c₁ true u W W' := by
   obtain ⟨K, hK⟩ := E.exists_kap_MM L k
   refine ⟨1 + 2 * K * (2 * (L * ((E.M5 k).N + 1)) + 1), fun c₁ hc₁ u W W' C hmv hhf hpair j' hj' => ?_⟩
-  obtain ⟨j, i, a, hB, ha⟩ := hpair
-  have h2 := E.two_mul_length_le_mv_pair L k C hmv j i hB ha
+  obtain ⟨j, p, a, hB, ha⟩ := hpair
+  have h2 := E.two_mul_length_le_mv_pair' L k C hmv j p hB ha
   have hF := E.isFaulty_of_isHyperfaulty L k C.1.admissible_left hhf
   have hlen := E.length_le_of_isRevolving_MM L k hF.1
   have hbl := Hardware.base_length (E.MM L k).toHardware W
@@ -1344,7 +1436,7 @@ theorem peakBound_of_pair : ∃ c, ∀ c₁, c ≤ c₁ →
   omega
 
 /-- **What remains of `MoveOpen`:** the same bound, for the bases that have no consecutive pair
-`(P'_i(j), R'_i(j))` of positive letters (W25 Case 5 of Lemma 5.25 for the factors, Theorem 2.5; see
+`(P_p(j), R_p(j))` (W25 Case 5 of Lemma 5.25 for the factors, Theorem 2.5; see
 `notes/STATEMENT.md`, item 163). -/
 def MoveOpenNoPair (c : ℕ) : Prop :=
   ∀ {u : List (E.R5 (2 * k - 1) × Bool)}

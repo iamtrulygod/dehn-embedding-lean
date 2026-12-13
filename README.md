@@ -190,6 +190,10 @@ Done (`DehnEmbedding/Machines/`), Section 6, partly, one bullet per section or l
   `σ(12)`, `σ(23)` are excluded in the window `P'₀R'₀`, which has no `Q₀Q₁` (`pair_window_comp`, `m2bar_pair_of_M5`,
   `no_valley_all`, `no_peak_all`). The same file shows that the printed Lemma 6.21(a) is false for `n = 1`
   (`lemma_6_21_a_counterexample_n1`; `notes/ERRATA.md`, B37).
+- `MoveOpen` for a base that has a pair `P_pR_p` of `M₅` (`P'_iR'_i` or `P''_iR''_i`, in either orientation, in any
+  copy) (`Main82.lean`: `MM_mv_αω_gen`, `two_mul_length_le_mv_pair'`, `peakBound_of_pair`; item 163). `MoveOpen` itself
+  is still a hypothesis: `moveOpen_of_noPair` reduces it to `MoveOpenNoPair`, the same bound for the hyperfaulty bases
+  without such a pair.
 - Lemma 6.6 (`Main66.lean`: `lemma_6_6`): an accepted configuration has a reduced accepting computation with at most two
   maximal one-machine pieces, and the case of two pieces is described.
 - Lemma 6.7 (`Main67.lean`): `lemma_6_7_base` (the base is reduced and the words are determined by a controlled
@@ -255,7 +259,7 @@ Done (`DehnEmbedding/Machines/`), Section 6, partly, one bullet per section or l
     configuration, `len_windows'`, with `lemma_6_26_unc` for the first copy and `lemma_6_26_fix` for the others).
     No open hypothesis. `notes/STATEMENT.md`, items 158 to 160.
 
-Choices W25 leaves open and the discrepancies are recorded in `notes/STATEMENT.md` (items 65–162); `notes/ERRATA.md`
+Choices W25 leaves open and the discrepancies are recorded in `notes/STATEMENT.md` (items 65–163); `notes/ERRATA.md`
 collects the statements of W25 that are false as printed or need an added hypothesis, with the Lean counterexamples and
 the corrected forms.
 
@@ -284,7 +288,8 @@ not carry it. The conditional theorems are `lemma_6_22`, `lemma_6_24`, `lemma_6_
 
 - `MoveOpen c` (`Main79.lean`): Lemma 6.22(ii), the step history `(1)₂` with a hyperfaulty base that has a subword
   `(Q₀(1)Q₁(1))^{±1}` and a letter that is not a `Q_j(1)^{±1}`. Carried by `lemma_6_22` and `lemma_6_24`, which are
-  conditional on it.
+  conditional on it. For a base that has a pair `P_pR_p` it is proved (`peakBound_of_pair`, `Main82.lean`); what is left
+  is `MoveOpenNoPair c` (`moveOpen_of_noPair`).
 - `MixedOpen c` (`Main79.lean`): Cases 1 and 2 of Lemma 6.24, a history that contains a rule of `Move` of the second
   machine and a rule that is not one, with a hyperfaulty base that has a subword `(Q₀(1)Q₁(1))^{±1}`. Carried by
   `lemma_6_24`, which is conditional on it and on `MoveOpen`.
