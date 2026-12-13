@@ -332,7 +332,11 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Lemma 6.5(1) | `M1Data.lemma_6_5_1_first`, `lemma_6_5_1_second`, `acceptsOne_IM_of`, `acceptsOne_JM_of` (`MainComp.lean`) | item 109 |
 | Lemma 6.5(2) | `M1Data.lemma_6_5_2`, `accepts_iff_acceptsOne` (`Main65.lean`), from `dbl_acc_shape`, `dbl_comp_sAcc` (`DblShape.lean`) | items 111, 113 |
 | Section 6.2, the phases of the configurations of `M` | `Ph`, `tagQ`, `Walk`, `comp_walk`, `walk_start`, `walk_copy`, `dbl_comp_sAcc`, `dbl_acc_shape` (`DblShape.lean`, `Main65.lean`) | item 111 |
-| Lemmas 6.1–6.3, 6.6, 6.7 | not formalized | item 110 |
+| Lemma 6.1 | `M1Data.lemma_6_1_a`, `lemma_6_1_b` (`Main61.lean`; the base contains the whole copy `{t(j)}B₄(j)`, not only the listed subwords; first copy of the second machine excluded), `not_s_conj`, `nil50ph`, `not_a_conj`, `flat_pos`, `transfer_M5`, `lemma_6_1_a_dir`, `lemma_6_1_b_dir` | items 115-116, B26 |
+| Lemma 6.2 | `M1Data.lemma_6_2` (`Main61.lean`), `lemma_6_2_of_6_1`, `sub_config`, `mapsRule_M`, `transP_infix_dir` (`MainSteps.lean`), `lemma62_generic`, `final_shape` (`MainPath.lean`), `comp_of_map_cfg` (`MainMap.lean`) | items 114, 115, B26 |
+| Lemma 6.3 | `M1Data.lemma_6_3` (`Main61.lean`, one-machine computations, constant 12), `lemma_6_3_one_machine`, `runCount_le`, `length_le_five` (`MainCount.lean`) | item 117, B25 |
+| Lemma 6.6 | `M1Data.lemma_6_6`, `exists_two_blocks`, `switch_cases`, `start_form` (`Main66.lean`), `blocks`, `blocks_sublist`, `exists_switch`, `blocks_split`, `phase_switch`, `walk_switch` | item 118, B27 |
+| Lemma 6.7 | not formalized | item 110 |
 
 ## Discrepancies and typos found in v1
 
@@ -1281,10 +1285,11 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     the `P′R′`-sectors (Theorem 2.6(3)); `w_j = w` is Lemma 5.30(2) (uniqueness), not Lemma 5.36 as printed. The first copy is item 112.
     No `c`-constants: "`c₂ ≫ c₁ ≫ c₀ ≫ C`" is not needed for 6.4, 6.5; the quantities of Lemma 5.30(1) enter 6.5(1) as `∃ c, ∀ c₁ ≥ c`.
     Standard axioms only.
-110. Not done: Lemmas 6.1(a),(b), 6.2, 6.3 (the step histories of `M` in the form of items (i)-(iii) of Lemma 6.2: they are about computations in
+110. Not done at the time of this item: Lemmas 6.1(a),(b), 6.2, 6.3 (the step histories of `M` in the form of items (i)-(iii) of Lemma 6.2: they are about computations in
     bases that only contain a copy `{t(j)}B₄(j)` as a subword, so the restriction to a subword of the base of `M` and the transfer of the
     working part to `M₅` have to be built, and the step letters `(0)ⱼ, (01)ⱼ, …, (s)ⱼ, (a)ⱼ` of `M` defined; Lemma 5.29 for `M₅` and the
-    phase automaton of item 111 are the two ingredients); Lemmas 6.6, 6.7; everything from Lemma 6.8 on.
+    phase automaton of item 111 are the two ingredients); Lemmas 6.6, 6.7; everything from Lemma 6.8 on. Lemmas 6.1-6.3 are items 114-117 and Lemma 6.6 is item 118; Lemma 6.7
+    onward is still not done.
 111. Section 6.2, the phases of a configuration of `M` (`DblShape.lean`). Choose a part `c₀` that is not one of the one-letter parts `{t(i)}`
     (`partM L k`, the part `(0, 1)` of the first copy; `not_single_partM`). The state letter of a configuration of `M` at `c₀` is a start
     letter (phase `start`), an end letter (`stop`) or a letter of the copy `j` of `M₆,ⱼ` (`copy j`) (`tagQ`, `Ph`). Each signed rule has a source
@@ -1327,3 +1332,66 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     for rules of both machines; the automaton of phases gives this without maximality. The case "`W` accepted by a one-machine computation of the
     `i`-th machine, with `W` a start configuration" of the printed statement is the case where the history is `σ(s)ᵢ h σ(a)ᵢ`. The Lean statement
     assumes `2 ≤ L` for both machines (it is needed only for the second). Standard axioms only.
+114. Step histories of `M` as paths of positions (`MainPath.lean`, `MainMap.lean`). The printed step history of a reduced computation of `M` lists the
+    steps `(x)ⱼ` (maximal subcomputations whose rules do not change the position of the state letters), the transitions `(xy)ⱼ` and the letters
+    `(s)ⱼ^{±1}`, `(a)ⱼ^{±1}`. The Lean statements work with the history itself, a list of signed rules, and read its transitions off it, as `lemma_5_29` does:
+    the position of a state letter at a part that is not one of the one-letter parts is `0` (start letter), `1, …, 6` (the positions `0, …, 5` of `M₅`,
+    shifted by one) or `7` (end letter) (`posD`, `PosData`, `posD_dblF`, `posD_dblStart`, `posD_dblStop`); a signed rule has a source and a target position
+    (`srcD`, `tgtD`: `σ(s)ⱼ` goes from `0` to `1`, `σ(a)ⱼ` from `6` to `7`, a working rule of `M₅` from `sp + 1` to `tp + 1`, an inverse swaps them);
+    `IsPathD` says that consecutive rules fit; `comp_pathD`: the history of any computation of `M` (reduced or not, any base) is a path, provided the
+    state letters at a fixed part have a position; `transD` lists the pairs `(source, target)` of the letters with different source and target (the
+    transitions), and `transP` does the same for a history of `M₅`. The flat steps `(x)ⱼ` are not recorded; between two consecutive transitions
+    they are determined (a flat step lies at the target of the transition before it), and the other flat steps are the ones at the two ends, so that
+    the shape results below lose nothing the printed shape lists contain. The lists `(i)`, `(ii)`, `(iii)` of Lemma 6.2 are read as the lists of transitions
+    `stA = [(0,1), …, (6,7)]`, `stB` (its reverse, reversed pairs) and `stC` (`(s)`, `(01)`, …, `(45)`, `(54)`, …, `(10)`, `(s)⁻¹`); "subword" is a factor (`<:+:`),
+    as in Lemma 5.29. `lemma62_generic` is the combinatorial core: if the working parts of a one-machine history are factors of `transWord` of `M₅` (Lemma
+    5.29 in `M₅`) and the two exclusions of Lemma 6.1 hold, the list of transitions is a factor of `stA`, `stB` or `stC`; `final_shape` checks the finitely
+    many cases by `decide`. `MainMap.lean` (`comp_of_map_cfg`) reflects a computation of a word that is a copy (`wordMap`) of a configuration of `M₅` to a
+    computation of `M₅`, without cyclicity assumptions. Standard axioms only.
+115. Lemma 6.2 (`lemma_6_2`, `Main61.lean`; `lemma_6_2_of_6_1`, `MainSteps.lean`, is the form conditional on the two exclusions of Lemma 6.1). Statement: a reduced
+    one-machine computation of the machine `i` of `M` (`hone : ∀ l ∈ h, l.1.1 = i`), whose base contains `stdCopy j` (the list of letters of `{t(j)}B₄(j)`)
+    or its inverse as a factor, has `transD srcPos5 tgtPos5 h` a factor of `stA`, `stB` or `stC`. This is the printed statement for step histories
+    read as in item 114, with one restriction: `hnl : i = false ∨ j ≠ 0`, i.e. the first copy of the second machine (`i = true`, `j = 0`) is **not covered**:
+    its rules are those of `M₅` with the special sector `Q₀Q₁` locked, so Lemma 5.29 for `M₅` does not transfer to it (the paper itself excludes
+    `(0)₂, (1)₂` from its "immediate analogues", and does not discuss this copy; see also ERRATA B24). In W25 the hypothesis is the same, `{t(j)}B₄(j)` as a subword of the
+    base. The proof restricts the computation to the copy `j` (`sub_config`, `transfer_M5`: the restriction of a computation of `M` of the form
+    `wkHist i u` to a copy of the standard base of `M₅` is the copy of a computation of `M₅` with history `u`, in the unlocked case; `mapsRule_M`, `rl_dblSub_unlocked`),
+    applies `lemma_5_29` (`transP_infix_dir`) and combines the two exclusions of item 116 (`lemma62_generic`). For a base containing the inverse of the copy
+    the inverse computation is used (`comp_winv`, `base_winv`). Standard axioms only.
+116. Lemma 6.1 (`lemma_6_1_a`, `lemma_6_1_b`; `Main61.lean`). (a) A reduced computation of `M` whose base contains `({t(j)}B₄(j))^{±1}` as a factor has
+    no history `σ(s)ᵢ · wkHist i u · σ(s)ᵢ⁻¹` with `transP u = []` (all rules of `u` flat); (b) likewise no history `σ(a)ᵢ⁻¹ · wkHist i u · σ(a)ᵢ` with
+    `transP u = []`. This is the step history `(s)ᵢ(0)ᵢ(s)ᵢ⁻¹`, resp. `(a)ᵢ⁻¹(5)ᵢ(a)ᵢ` (the flat step is at the position `0`, resp. `5`: `flat_pos`), for
+    `i = 1, 2`, with the same restriction `hnl` as in item 115. **Narrower than printed**: W25 asks that the base contain a subword of one of the listed
+    forms (`Q′ᵢ,ℓP′ᵢR′ᵢ`, `Q′ᵢ,ℓP′ᵢ(P′ᵢ)⁻¹(Q′ᵢ,ℓ)⁻¹`, `P″ᵢR″ᵢQ″ᵢ,r`, `(Q″ᵢ,r)⁻¹(R″ᵢ)⁻¹R″ᵢQ″ᵢ,r`, `P′ᵢR′ᵢ`, `P″ᵢR″ᵢ`, with their inverses), the Lean statement
+    that the base contain the whole copy. This is all Lemma 6.2 uses (its base contains a copy); the general form needs the restriction to a subword of a
+    copy that is not a configuration of `M₅`, which is not built. Proof of (a): `σ(s)ᵢ` has tape words in the domain of `σ(01)` and start letters, so the
+    words before and after `u` are copies of start configurations of `M₅` with tape words in `dom01` (`transfer_M5`, `word_eq_w`, `word_eq_l`, `sRule_dom_subset`), and
+    `not_s_conj` (an `M₅` reduced computation between such configurations whose rules all lie in the position `0` is empty) is the core: it restricts to the block
+    `Q′₀,ℓP′₀R′₀` of the standard base of `M₅` and applies `nil50ph`, the proof of `nil50` (Lemma 5.28(b), `M5Lemma528.lean`) for an arbitrary phase of the first block (Theorems
+    2.6(4), 2.7 through `nil_of_cfg_at`); `M5Lemma528.lean` itself is not changed. Proof of (b): `σ(a)ᵢ` has domain `∅`, so all tape words are `1` and the rules flat at the position
+    `5` are those of `M₅(5)` that keep the sector `P′R′`; `not_a_conj` (the `M₅` core, with `sector5_facts`, Theorem 2.3) shows `u = []`. Standard axioms only.
+117. Lemma 6.3, one-machine computations (`lemma_6_3`, `Main61.lean`; `lemma_6_3_one_machine`, `MainCount.lean`, conditional on the two exclusions of item 116). Statement: a reduced
+    one-machine computation of the machine `i` whose base contains `({t(j)}B₄(j))^{±1}` as a factor (`hnl` as in item 115) with at least `12` maximal one-step
+    subcomputations (`runCount`: the number of maximal runs of equal consecutive `(source, target)` pairs, i.e. the length of the step history in the sense of item 114
+    with the flat steps counted) has `[(4,5), (5,6)]` or `[(6,5), (5,4)]` as a factor of its list of transitions (`passT`): in the notation of W25 a step history containing
+    `(34)ᵢ(45)ᵢ` or `(54)ᵢ(43)ᵢ`, which is `(34)(4)(45)` or `(54)(4)(43)` with the flat step `(4)` possibly empty (the convention of the step histories of the machines of Section 5, where `(i-1,i)(i)(i,i+1)`
+    is permitted although `(i)` is empty); a conclusion that required `(4)` nonempty would be a stronger statement, which is not claimed. **Differences
+    from the printed statement**: (1) the constant `9` is replaced by `12` (`runCount_le`: `runCount ≤ 2·(number of transitions) + 1`, and at most `5` transitions avoid the pattern, by `length_le_five` through
+    `decide` on the lists `stA`, `stB`, `stC`, giving a bound `11`; no claim that `12` is sharp); (2) only one-machine computations: the multi-machine case, where the printed proof
+    splits the history at the switches between machines and reads "(4)₁(5)₁(a)₁(a)⁻¹₂(5)₂(4)₂" or its other list, is not done (it needs the analysis that two pieces can only be glued at the position `5` or `0`
+    and that the pieces are of the shapes of Lemma 6.2, and the printed bound `8` on the length of the two lists is wrong, ERRATA B25). The base hypothesis is weaker than W25's ("the base is `{t(i)}B₄(i)`, `i ≥ 2`").
+    Standard axioms only.
+118. Lemma 6.6 (`Main66.lean`). `ℓ(C)` is `blocks h`, the number of maximal blocks of equal machine index along the history `h` (`runCount` of the list of indices): the number of
+    maximal nonempty one-machine subcomputations of a nonempty computation. W25 writes `ℓ(W) = {ℓ(C) : C ∈ A(W)}` and uses it as the least value; `A(W)` is read as the set of
+    the **reduced** accepting computations of `W` (`ℓ` is defined for reduced computations). `lemma_6_6` (`hMv`, `hS`, `hk'`, `1 ≤ k`, `2 ≤ L`, `1 ∉ Lg`, `W` a configuration that is accepted):
+    (i) some reduced accepting computation of `W` has `blocks ≤ 2` (`exists_two_blocks`); (ii) if every reduced accepting computation of `W` has `blocks ≥ 2` (that is `ℓ(W) = 2`,
+    given (i)), then `W` is not a start configuration, and every reduced accepting `h` with `blocks h = 2` is `H₁ ++ H₂` with `IsOneMachine false H₁`, `IsOneMachine true H₂`,
+    reduced computations `W → J(w, H')` (history `H₁`) and `J(w, H') → W_ac` (history `H₂`), `w ∈ Lg` and `k' ≤ ‖H'‖`. The hypothesis `1 ∉ R₁` is the one the printed proof uses ("since `1 ∉ R₁`");
+    `ℓ(W_ac) = 0` is `h = []`. Proof: only the first switch of the machine index is used, not the induction over all `W_j` of the printed proof (`exists_switch`, `switch_cases`):
+    a switch happens at the phase `start` or `stop` (`phase_switch`, the phases of item 111), where the configuration is `W_ac` (`eq_acc_of_admits`: the domain of `σ(a)` is empty) or a start
+    configuration admissible for `σ(s)` of both machines (`isStart_of_admits`); in the first case the history up to the switch already accepts `W`, in the second Lemma 6.5(2) gives a one-machine
+    accepting computation of the start configuration, and the history `H₁` followed by it, freely reduced, has at most two blocks (`blocks_sublist`, `blocks_append_le`: the free reduction is a
+    subsequence of the history); for `ℓ = 2`, `start_form` (the two cases of the proof of `lemma_6_5_2` with the machine index of the first letter kept: `lemma_6_4_first`, `lemma_6_4_second`,
+    `lemma_5_40_2_accepts`, `lemma_5_41_2_accepts`) gives `I(w, H)` if the second block is of the first machine, which is not admissible for `σ(s)₂` (`not_admits_sigS2_IM`, `w ≠ 1`) while the
+    configuration at the switch is admissible for `σ(s)` of both machines, so the second block is of the second machine, the first of the first, and the configuration is `J(w, H')`. The printed
+    proof of (a) does not say which block is of which machine (ERRATA B27). The configuration `W` is assumed to be a configuration (`IsConfig`), as "accepted configuration" says. Standard axioms only.

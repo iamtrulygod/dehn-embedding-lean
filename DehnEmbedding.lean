@@ -91,10 +91,16 @@ import DehnEmbedding.Machines.M5StartStart
 import DehnEmbedding.Machines.M5ZeroAll
 import DehnEmbedding.Machines.M6
 import DehnEmbedding.Machines.M6Lemma540
+import DehnEmbedding.Machines.Main61
 import DehnEmbedding.Machines.Main65
+import DehnEmbedding.Machines.Main66
 import DehnEmbedding.Machines.MainComp
+import DehnEmbedding.Machines.MainCount
 import DehnEmbedding.Machines.MainFirst
 import DehnEmbedding.Machines.MainMachine
+import DehnEmbedding.Machines.MainMap
+import DehnEmbedding.Machines.MainPath
+import DehnEmbedding.Machines.MainSteps
 import DehnEmbedding.Machines.Move
 import DehnEmbedding.Machines.PrimControlled
 import DehnEmbedding.Machines.PrimTime

@@ -511,6 +511,50 @@ of W25 and is named where used.
   with `h₁` a word in the working letters, item 108); for `i = 2`, `lemma_6_4_second` as above, for `L ≥ 2` (a second copy to read `H` from).
 * Effect: none; Lemma 6.5(2) for `i = 2` through Lemma 6.4 is proved (`lemma_6_5_2`, item 113).
 
+### B25. Lemma 6.3, proof (items 114-117)
+
+* Printed: for a reduced computation with base `{t(i)}B₄(i)`, `i ≥ 2`, with at least 9 distinct maximal one-step computations and no subword `(34)ⱼ(4)ⱼ(45)ⱼ`
+  or `(54)ⱼ(4)ⱼ(43)ⱼ`: "it follows from Theorem 6.2 that the step history of `C` or its inverse is a subword of" one of two lists, each of length "at most 8",
+  contradicting the 9 steps.
+* What fails: (1) the second list `(4)₁(3)₁(2)₁(1)₁(s)₁⁻¹(s)₂(1)₂(2)₂(3)₂(4)₂` has 10 letters, and written with the transitions between the steps it has 19, so the
+  count `8` is wrong for it under any reading of "length", and the printed argument does not give a contradiction for 9 steps. The first list has 6 letters (8 steps if the
+  transitions are written out), so there the count is consistent. (2) Lemma 6.2 is about one-machine computations; the step from "no pattern" to the two lists needs the
+  analysis of a multi-machine computation (the pieces between two switches are of the shapes (i)-(iii), and two consecutive pieces of different machines can only be glued at the
+  positions `5` or `0`, since a machine switch happens at a start or an end configuration), which the printed proof does not give. (3) The bound `9` does not follow from the lists as printed. No
+  counterexample to the statement itself: realizing the long step histories needs a computation of `M`, which is not built here.
+* Lean: `lemma_6_3` (`Main61.lean`) for one-machine computations: at least `12` maximal one-step computations (`runCount`) force `(34)(45)` or `(54)(43)` in the list of transitions.
+  `runCount ≤ 2·(transitions) + 1` and at most `5` transitions avoid the pattern for the three lists (i)-(iii) (`length_le_five`, `decide`), so `11` suffices; not claimed sharp.
+* Corrected form: `lemma_6_3` as above (constant `12`, one machine; the pattern read with `(4)` possibly empty, items 114, 117). The multi-machine statement with a printed or recomputed
+  constant is not proved.
+* Effect: none yet; Lemma 6.3 is used in the time estimates of Section 6 (Lemma 6.8 onward, not formalized).
+
+### B26. Lemma 6.2 for the first copy of the second machine (items 115-116)
+
+* Printed: Lemma 6.2 for any one-machine computation of the `i`-th machine whose base contains `({t(j)}B₄(j))^{±1}`; the paragraph before Lemma 6.1 says the analogues of
+  Lemmas 5.11, 5.18, 5.19, 5.21, 5.28, 5.29 hold for `M` "in any one-machine computation whose step history does not contain `(s)ᵢ^{±1}`, `(a)ᵢ^{±1}`, `(0)₂` or `(1)₂`".
+* What is needed: for `i = 2` and `j = 1` (the first copy of the second machine) the working rules are the rules of `M₅` with the special sector `Q₀Q₁` locked, so Lemma 5.29 for `M₅` is not
+  applicable to the restriction, and Lemma 6.2 is not a consequence of the stated analogues (as for B24, the printed text does not exclude this copy, and the "analogues" exclude `(0)₂`, `(1)₂`
+  but not the other steps in which `σ(01)` is replaced by its locked version). The statement may well be true; no counterexample.
+* Lean: `lemma_6_2`, `lemma_6_1_a`, `lemma_6_1_b`, `lemma_6_3` assume `i = false ∨ j ≠ 0`; the locked case is not proved. For `j ≠ 0` the second machine is a genuine parallel copy of `M₅`
+  on `{t(j)}B₄(j)` (`rl_dblSub_unlocked`), which is what the proof uses.
+* Corrected form: add the hypothesis `i = 1 ∨ j ≥ 2` to Lemmas 6.1-6.3 (the application in Lemma 6.4, `i = 2`, handles the first copy separately, B24, and Lemma 6.3 is stated for `i ≥ 2`).
+* Effect: none for the lemmas proved here; the first copy of the second machine is still open in Lemma 6.2.
+
+### B27. Lemma 6.6, proof (item 118)
+
+* Printed: `ℓ(W) = {ℓ(C) : C ∈ A(W)}`, and the lemma says `ℓ(W) ≤ 2`; the proof fixes `C ∈ A(W)` with `ℓ(C) = ℓ(W)`, factors the history into the maximal one-machine pieces
+  `H₁ ⋯ H_ℓ`, shows that each `W_j` is an accepted start configuration, replaces `H_{j+1} ⋯ H_ℓ` by a one-machine accepting computation for `j ≤ ℓ − 2`, concludes `ℓ = 2` and that
+  `W₁ ≡ J(w, H′)` because `I(w, H′)` is not `σ(s)₂`-admissible when `1 ∉ R₁`; the statement says `Hᵢ` is the history of a one-machine computation of the `i`-th machine.
+* What is needed: (1) `ℓ(W)` is a set in the definition and a number in the statement and the proof; it is read as the least element. (2) The replaced history `H₁ ⋯ H_j H″` need not be
+  reduced (the first rule of `H″` may cancel the last letter of `H_j`, both being `σ(s)^{±1}` of the same machine), and the printed text does not say that the free reduction cannot increase
+  the number of blocks (true: the free reduction is a subsequence of the history, and a subsequence has at most as many maximal blocks of equal indices). (3) The printed proof shows `W₁ ≡ J(w, H′)` but
+  does not show that `H₁` is of the first machine and `H₂` of the second, which the statement (a) asserts. This needs an extra argument: the configuration `W₁` is admissible for `σ(s)` of both machines; if `H₂` were of
+  the first machine, `W₁` would be `I(w″, H″)` with `w″ ∈ R₁` by Lemma 6.5(2) (proof), which is not `σ(s)₂`-admissible. Neither (2) nor (3) is a false statement; the statement is true.
+* Lean: `lemma_6_6` (`Main66.lean`, item 118): only the first switch of machine indices is used (the induction over the `W_j` is not needed), the two points above are `blocks_sublist` and
+  `start_form` with `not_admits_sigS2_IM`; no counterexample.
+* Corrected form: as printed, with `1 ∉ R₁`, `L ≥ 2`, `A(W)` the reduced accepting computations, `ℓ(W)` the least `ℓ(C)`.
+* Effect: none.
+
 ## (C) Typos, wrong cross-references, numbering, wrong citations
 
 | Where in W25 | Printed | The notes' correction or reading | Item |
