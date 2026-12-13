@@ -589,6 +589,18 @@ of W25 and is named where used.
 * Corrected form: as printed, with the explicit constant and the hypotheses of Lemma 5.33.
 * Effect: none.
 
+### B30. Lemma 6.19, statement and missing proof (item 135)
+
+* Printed: Lemma 6.19 ("Lemma 5.21 of [29]"; "an adaptation of Theorem 5.37 for the machine `M`") has no proof. For a reduced computation `C : V₀ → ⋯ → V_t` of `M` with base `{t(i)}B₄(i)`, `i ∈ {2, …, L}`, whose step history "has length 1" and with `|V_z|_a > 2|V₀|_a` for some `z ∈ {1, …, t}`, there are two-letter subwords `U_ℓV_ℓ`, `U_rV_r` of the base such that (1) in the restrictions to these sectors
+  `|V_{z,ℓ}|_a < ⋯ < |V_{t,ℓ}|_a` and `|V_{z,r}|_a < ⋯ < |V_{t,r}|_a`, (2) every rule of `V_z → ⋯ → V_t` multiplies the `U_ℓV_ℓ`-sector by one letter on the left and the `U_rV_r`-sector by one letter on the right.
+* What is needed: no printed claim is false, but the statement has to be read. (1) "The step history has length 1" is read as: all letters of the history have the same pair (position of the source, position of the target), i.e. one maximal one-step subcomputation of one machine (the step histories of `M` carry the machine index, as in `(34)ⱼ(4)ⱼ(45)ⱼ`); the machine index is therefore a hypothesis (`IsOneMachine i h`),
+  and a history of at least two letters with equal pairs has `p = q` (a path of positions), so it consists of working rules of the machine `i`; if `p ≠ q` the history has at most one letter, `z = t`, and the conclusion is empty. (2) The "two-letter subwords `U_ℓV_ℓ`, `U_rV_r` of the base" are the sectors `a`, `b` of the copy (`Fin N`), the sectors between the letters `(j, a)`, `(j, a+1)` and `(j, b)`, `(j, b+1)`; "`|V_{m,ℓ}|_a`" is the norm of the tape word of the sector `a` of `V_m` (`secNorm`).
+  (3) "Multiplies the sector by one letter on the left" is read, as in Lemma 5.37, as: the component `α` of the rule at the right letter of the sector is a single letter of the free group (resp. `ω` at the right letter for the right multiplication), for every rule of `h.drop z`, and (1) is read for all `m` with `z ≤ m < t`. (4) The base is exactly one copy `{t(j)}B₄(j)` (as in the printed statement, no longer base), `i = false ∨ j ≠ 0` (B26), and the normalized-rule hypothesis of Lemma 5.37 (`hnorm`) is needed;
+  the printed text of (1) has `C_r : W_{0,r} → ⋯`, where `W_{0,r}` is a typo for `V_{0,r}` (type (C)). (5) Section 11 uses Lemma 6.19 in exactly this form ("the sector's length increases with each transition", "each transition inserts a letter to the left of `Q`"), for a subcomputation "`V_{i+2} → ⋯ → V_i`" (indices garbled, type (C)).
+* Lean: `lemma_6_19` (`Main73.lean`, item 135). It is proved, not only stated: the working part is transferred step by step to `M₅` (`transfer_M5`, `mapsRule_M`, `comp_of_map_cfg`), the `a`-length and the sector norms are preserved by the transfer, and `lemma_5_37` is applied; the single-letter multipliers are mapped back through `mapsRule_M`. No counterexample.
+* Corrected form: as printed under the reading (1)-(4) above; the conclusion for `z = t` is empty.
+* Effect: none; Lemma 6.19 is used in Section 11 (not formalized).
+
 ## (C) Typos, wrong cross-references, numbering, wrong citations
 
 | Where in W25 | Printed | The notes' correction or reading | Item |
@@ -614,6 +626,8 @@ of W25 and is named where used.
 | Proof of Lemma 5.39 | "By Theorem 5.27 and Theorem 5.38" | Lemma 5.27 and Lemma 5.38 | 98 |
 | Proof of Lemma 6.4 | "Theorem 6.2", "Theorem 5.36 implies `w_j` is uniquely determined by `H_j`", "Theorem 5.36(a)" | Lemma 6.2; the uniqueness of `w` for a given `H` is Lemma 5.30(2) (for reduced computations, A6); Lemma 5.36(a) | 109 |
 | Proof of Lemma 6.5(2) | "Theorem 6.4" | Lemma 6.4 | 109 |
+| Proof of Lemma 6.17 | "By Theorem 6.16", "By Theorem 6.10", "Applying Theorem 6.11", "Theorem 5.36"; "step histories `(34)ⱼ(4)ⱼ(45)ⱼ` … for `j ∈ {1, 2}`" | Lemma 6.16, 6.10, 6.11, 5.36; the subscript `j` of the step histories is the machine index (the copy of the base is `i`, in `{t(i)}B₄(i)`) | 136 |
+| Lemma 6.19 | `C_r : W_{0,r} → ⋯ → V_{t,r}` | `V_{0,r}` | 135 |
 | Proof of Lemma 9.17 | `D` is "`c`-narrow" from the computational `c₀`-move condition | `c₀` for `c` | 11 |
 | Section 13 | Lemmas 13.1–13.3 are attributed to "Lemmas 3.2–3.4 of [29]", while the text says they follow as their analogues in [28] | [28] seems meant (Section 3 of [28] is the initial embedding, and Remark 13.6 cites Lemma 3.5 of [28]) | 10 |
 | Section 14, last paragraph | the embedding is obtained "by Theorem 14.2" | it comes from Theorem 1.3, with Lemma 14.2 giving `n² f₂'(n) ∼ f(n)^{2+ε}` | 7 |
@@ -689,6 +703,8 @@ strengthening that the Lean statements prove.
 * Lemma 6.11 is stated for a first word that is the component `compD i j d` of a valid datum, with the walk of phases as an extra conclusion; the one-machine computation is a computation of the machine `i`, `IsOneMachine i h`; the empty computation is included (item 127).
 * Lemma 6.15: the factorization into maximal one-machine pieces is a list of pairs `(z, H)` with `H ≠ []`, `IsOneMachine z H` and consecutive machines different (`exists_blocks` shows that one exists), and the conclusion is `Chain15 none P` (item 129).
 * Lemma 6.9: `ℓ(W) ≤ 1` is read as "some reduced accepting computation of `W` has at most one block", as in Lemma 6.6; `W · θ` need not be accepted (item 130).
+* Lemma 6.17 (item 136): the parameters are explicit hypotheses, `c₀ ≥ 1`, `c₁ ≥ 8225`, `c₂ ≥ 2 c₀ c₁` for the two-piece estimate (W25: `c₂ ≫ c₁ ≫ c₀ ≫ C`); `‖V‖` is the number of letters of the word (`Word.len`); only the first reductions of the proof (a multi-machine computation, and `‖V_s‖ > c₀ max(‖V₀‖, ‖V_t‖)` in the two-piece case) are formalized, the rest of the proof and Lemma 6.18 are not (item 137). The proof of Lemma 6.17(a) for the last piece when `|V_{r(m-1)}|_a ≤ c₀|V_t|_a` is not argued in the printed text;
+  by a hand reading it follows from the accepted configuration `W_{r(m-1)}` and Lemma 6.11 for the last piece (this is not formalized, it is not a Lean statement).
 * Strengthenings proved (not errata): Lemmas 5.6 and 5.8 are stated for reduced computations and are
   formalized for every computation (item 22); Lemmas 3.8(a) and 3.9(a) hold with constant `1` instead of `2`,
   and both forms are stated (item 39); Lemma 5.23 is proved with the hypotheses as printed and a stronger
