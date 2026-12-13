@@ -1,0 +1,481 @@
+# Errata for arXiv:2509.17841, found while formalizing it in Lean
+
+> Errata found while formalizing; each entry says what is printed, what is wrong,
+> the Lean statement that shows it, the corrected form that is proved, and what the
+> later results of the paper use. Statements are about the arXiv version(s) named;
+> page numbers refer to those PDFs.
+
+Paper: Francis Wagner, *Quasi-isometric Higman embeddings and the Dehn function*, arXiv:2509.17841, version v1
+(called W25 below). The notes of this repository do not record page numbers, so entries cite section, lemma
+and theorem numbers only.
+
+Conventions. Lean names are in the namespace `DehnEmbedding` unless another prefix is given; `M1Data.` and
+`MoveOneMachine.` are namespaces inside it. File paths are relative to the repository root. "Item n" refers to
+item n of the list "Discrepancies and typos found in v1" in `notes/STATEMENT.md`. Words such as "the notes
+read" and "seems" keep the confidence of the notes. Within each group the entries follow the order of the
+paper. Lemma 2.7 and the S-machine definitions come from `s-machine-emulation-lean`, which formalizes Section 2
+of W25 and is named where used.
+
+## (A) The printed statement is false
+
+### A1. Lemma 2.7 (Section 2.3), the claim about the index of the state letters (item 32)
+
+* Printed: for a reduced computation of `LR(Y)` with base `QPP⁻¹Q⁻¹` (or `R⁻¹P⁻¹PR`) starting at
+  `q_j p_j u p_j⁻¹ q_j⁻¹` (or `r_j⁻¹ p_j⁻¹ v p_j r_j`), the `a`-lengths are nondecreasing and all state letters
+  of the last word have the index `j` (the notes read the statement this way; Section 5 uses the analogous
+  statements for the other primitive machines).
+* What fails: the second claim (the index). A connecting rule `ζ` that locks the outer sector of the base
+  applies to the starting word when the outer sectors are empty and gives a one-rule reduced computation to
+  the other index. The notes record that the claim fails for `LR_k`, `RL_k` with `k ≥ 2` on both bases, and for
+  `k = 1` on `QPP⁻¹Q⁻¹` in `LR` and on `R⁻¹P⁻¹PR` in `RL`; it holds for `k = 1` on `R⁻¹P⁻¹PR` in `LR` and on
+  `QPP⁻¹Q⁻¹` in `RL`. The first claim (monotone `a`-lengths) holds for every primitive machine.
+* Lean (in `s-machine-emulation-lean`, file `SMachineEmulation/SMachine/PrimitiveTurn.lean`):
+  `SMachineEmulation.Primitive.lemma_2_7_index_false`, `SMachineEmulation.Primitive.zeta_turn_comp`,
+  `SMachineEmulation.Primitive.LRk.lemma_2_7_index_false`, `SMachineEmulation.Primitive.RLk.lemma_2_7_index_false`
+  (also `Primitive.LR.lemma_2_7_index_false`, `Primitive.RL.lemma_2_7_index_false`); where the claim holds:
+  `SMachineEmulation.Primitive.LR.lemma_2_7_R`, `SMachineEmulation.Primitive.RL.lemma_2_7_Q`.
+* Corrected form: `SMachineEmulation.Primitive.lemma_2_7`: the `a`-lengths are nondecreasing, and either every
+  state letter of every word has the index `j`, or the history is one connecting rule locking the outer sector
+  followed by `τ`-rules and the state letters of the later words have the other index. Also
+  `SMachineEmulation.Primitive.lemma_2_7_index` (the index claim under the missing hypothesis).
+* Effect: the Lean proofs of Lemma 5.19 (`M1Data.lemma_5_19`, `DehnEmbedding/Machines/M3.lean`) and of
+  Lemma 5.21 (`M1Data.lemma_5_21`, `DehnEmbedding/Machines/M4Lemma521.lean`) use the corrected form
+  (`SMachineEmulation.Primitive.turn_structure`, `SMachineEmulation.Primitive.outer_tau`,
+  `PrimShape.zeta_last`). Whether the printed proofs of those lemmas rely on the index claim: not checked.
+
+### A2. Lemma 5.4 (item 15)
+
+* Printed: a reduced computation of `Clean(Y, Z)` in the standard base from `p u q r` to `p v q r` with
+  `u, v ∈ F(Y ∪ Z)` is empty.
+* What fails: for `Z ≠ ∅`, the rule `τ₁(z)` is a one-step reduced computation from `p z q r` to `p q r`. The
+  printed statement holds if and only if `Z = ∅`.
+* Lean: `DehnEmbedding.lemma_5_4_as_printed_iff`, `DehnEmbedding.clean_comp_letter`
+  (`DehnEmbedding/Machines/Clean.lean`).
+* Corrected form: `DehnEmbedding.lemma_5_4` (same file), for `p x q u r → p x q v r` with any `x`.
+* Effect: the proof of Lemma 5.5 applies the lemma to a computation between two `σ`-admissible words
+  `p q u r` and `p q v r` with `u, v ∈ F(Y′)`; that statement holds (Lemma 2.3 for the `PQ`-sector) and is the
+  one formalized (item 15).
+
+### A3. Lemma 5.9(2) (item 23)
+
+* Printed: for any accepting computation of `M₁`, there is a subcomputation that is a reduced computation of
+  `M₁(3)` of length at least `k` (the assumption of Section 5.3 on `S` is that its accepting computations have
+  length at least `k`).
+* What fails: for `k ≥ 3`. From an accepting computation with history `θ₁ ⋯ θ_t`, the history
+  `θ₁ θ₁⁻¹ θ₁ ⋯ θ_t θ_t⁻¹ θ_t` is again accepting, and every reduced subcomputation of it has length at most
+  `2`, for every `w ∈ R₁`.
+* Lean: `DehnEmbedding.M1Data.lemma_5_9_2_as_printed_false` (`DehnEmbedding/Machines/M1.lean`).
+* Corrected form: `DehnEmbedding.M1Data.lemma_5_9_2` (same file), for reduced accepting computations, with the
+  assumption of Section 5.3 on `S` used for reduced accepting computations of `S` only.
+* Effect: the proof assumes reduced computations (it uses Lemma 5.5(2), see B8). Lemma 5.12(2) uses
+  Lemma 5.9(2) in its reduced form (items 23, 26; see B10).
+
+### A4. Lemma 5.20(2) (items 33, 47)
+
+* Printed: a reduced computation of `M₃` from a tame input configuration to a tame end configuration goes from
+  some `I₃(w, H)` to `A₃(H)` (the Lean model `Lemma520Printed` keeps this first conclusion).
+* What fails: whenever `R₁` is nonempty. Stop the computation of Lemma 5.20(1) just after the connecting rule
+  `ζ_{2k−2}` (0-based; the paper's `ζ_{2k−1}`) of the primitive machines: all state letters are end letters and
+  the `P′R′`- and `P″R″`-sectors are empty, so the configuration is a tame end configuration, but it is not
+  `A₃(H)` since `‖H‖ ≥ k ≥ 1`. The step of the proof that applies Lemma 2.8 needs the `R′_iQ′_{i,r}`-sector of
+  `W_t` (and likewise the `Q″_{i,ℓ}P″_i`-sector) to be empty, which tameness does not give.
+* Lean: `DehnEmbedding.M1Data.not_lemma_5_20_2_printed` (for any reduced computation `Ī₂(w, H) → ⋯ → Ā₂(H)`
+  with `H ≠ 1`, every `k ≥ 1`) and `DehnEmbedding.M1Data.lemma_5_20_2_printed_false` (when `R₁` is nonempty and
+  every accepting computation of `S` has at least one step); the model is `M1Data.Lemma520Printed`
+  (`DehnEmbedding/Machines/M3Lemma520.lean`).
+* Corrected form: `DehnEmbedding.M1Data.lemma_5_20_2`, with the added hypothesis `EmptyOffPR` (the tape words of
+  `W_t` outside the `P′R′`- and `P″R″`-sectors are empty). It also concludes `t = (2k + 1)‖H‖ + 2k + 2`, that
+  every reduced computation `I₃(w₂, H) → ⋯ → A₃(H₂)` has the history of the given one with `w₂ = w` and
+  `H₂ = H`, and `‖H‖ ≥ k'` when every reduced accepting computation of `S` has at least `k'` steps (the paper's
+  statement is the case `k' = k`).
+* Effect: `EmptyOffPR` is what `σ(45)`-admissibility adds to tameness in the proof of Lemma 5.24(2), which also
+  uses the extra conclusions (item 47).
+
+### A5. Lemma 5.24(2), the converse (item 55)
+
+* Printed: a tame input configuration of `M₄` is accepted if and only if it is `I₄(w, H)` with `w ∈ R₁`.
+* What fails: the "if" direction. If every accepting reduced computation of `S` has a rule and `R₁ ≠ ∅`, then
+  `I₄(w, 1)` with `w ∈ R₁` is a tame input configuration that is not accepted.
+* Lean: `DehnEmbedding.M1Data.lemma_5_24_2_converse_false` (`DehnEmbedding/Machines/M4Lemma524.lean`).
+* Corrected form: `DehnEmbedding.M1Data.lemma_5_24_2` and `DehnEmbedding.M1Data.lemma_5_24_2_accepts` (same
+  file): only "accepted ⟹ `I₄(w, H)`" is proved, with the "moreover" part; uniqueness is among reduced
+  computations, and `‖H‖ ≥ k` is `k' ≤ ‖H‖` for a lower bound `k'` of the accepting reduced computations of `S`.
+* Effect: the Lean proof of Lemma 5.30(2) applies the proved direction to the configuration of `M₄` after
+  `σ(01)` (item 72). Use of the "if" direction in the paper: not checked.
+
+### A6. Lemma 5.30(2), the "if" direction (item 70)
+
+* Printed: as in Lemma 5.24(2), a tame input configuration of `M₅` is accepted if and only if it is
+  `I₅(w, H)` with `w ∈ R₁`.
+* What fails: the "if" direction. `I₅(w, 1)` with `w ∈ R₁` is a tame input configuration of the printed form,
+  but an accepted one has `‖H‖ ≥ k'`, and `k' = 1` is allowed when every accepting computation of `S` has
+  positive length.
+* Lean: `DehnEmbedding.M1Data.lemma_5_30_2_converse_false` (`DehnEmbedding/Machines/M5Lemma530b.lean`).
+* Corrected form: `DehnEmbedding.M1Data.lemma_5_30_2` and `DehnEmbedding.M1Data.lemma_5_30_2_accepts` (same
+  file): `w ∈ R₁`, `k' ≤ ‖H‖`, `W = I₅(w, H)`, length `(2k + 4)‖H‖ + 2k + 5`, and uniqueness of `w` and of the
+  reduced accepting computation.
+* Effect: not checked.
+
+### A7. Lemma 5.35, the claim about end configurations (item 85(a))
+
+* Printed: for a reduced computation in a window base `Q′_{i,ℓ}P′_iR′_iQ′_{i,r}` (or the double-primed one) whose
+  history has no controlled subword, and whose step history contains a letter `(j)` with `j ≤ 4`, no word of
+  the computation is an admissible subword of an end configuration.
+* What fails: for every `k ≥ 1`. In the window `Q′_{0,ℓ}P′_0R′_0Q′_{0,r}` of the configuration with all tape
+  words empty and all state letters in the phase `2k − 2`, the history `ζ_{2k−1} ζ_{2k}` (the connecting rule
+  from the phase `2k − 2` to the phase `2k − 1`, then `σ(45)`) is a nonempty reduced computation, has no
+  controlled subword (a controlled history has at least three connecting rules), its step history `(4)(45)`
+  contains the letter `(4)`, and its last word is the window of the accept configuration. The notes read the
+  printed proof as excluding the step history `(34)(4)(45)` only and then concluding that the step history is a
+  subword of `(0)(01)⋯(4)`; the step histories `(4)(45)` and `(45)(5)(54)` are not excluded by it.
+* Lean: `DehnEmbedding.M1Data.lemma_5_35_claim2_false` (`DehnEmbedding/Machines/M5Lemma535Count.lean`).
+* Corrected form: `DehnEmbedding.M1Data.window_not_endSub` and `DehnEmbedding.M1Data.window_monotone`
+  (`DehnEmbedding/Machines/M5Lemma535Path.lean`), and `DehnEmbedding.M1Data.lemma_5_35`
+  (`DehnEmbedding/Machines/M5Lemma535Final.lean`), all under the hypothesis that no rule of the history has the
+  position `5` as source or target. The length bound of `lemma_5_35` is the one discussed in B19.
+* Effect: the same hypothesis is used in Lemma 5.32 (item 80). The notes record that the later lemmas of
+  Section 5.11 only need a bound linear in `max(|W₀|_a, |W_t|_a)` (item 90).
+
+## (B) The printed proof has a gap, or the statement needs an extra hypothesis
+
+### B1. Lemma 3.4 (item 35)
+
+* Printed: Lemma 3.4, on the projection of a word of `One_{X,y}` under rules.
+* What is needed: the notes record that it holds for configurations only; for other words it fails, for
+  example with base `Q₁⁻¹Q₁`.
+* Lean: `DehnEmbedding.OneMachine.lemma_3_4` (`DehnEmbedding/MoveMachines/OneLetter.lean`), stated for
+  configurations. No counterexample theorem.
+* Corrected form: the same statement, for configurations.
+* Effect: not checked.
+
+### B2. Lemma 3.8, proof for the base `Q₃⁻¹Q₂⁻¹Q₂Q₃` (item 37)
+
+* Printed: the bound for this base "follows from Lemma 2.7".
+* What is needed: the notes call this inaccurate, since the switches `θ₁^{±1}`, `θ₅^{±1}` can occur. The bound
+  holds by other means: the product of the three tape words is invariant, the outer tape words are empty at
+  each switch, and sector lengths are convex along runs of loops.
+* Lean: `DehnEmbedding.OneMachine.lemma_3_8` (`DehnEmbedding/MoveMachines/OneFull.lean`).
+* Corrected form: the same lemma, proved by the argument just described.
+* Effect: not checked.
+
+### B3. Lemma 3.9, proof (item 40)
+
+* Printed: Lemma 3.9 and its proof for the full bases `Q₂Q₂⁻¹Q₁⁻¹Q₁Q₂` and `Q₂⁻¹Q₁⁻¹Q₁Q₂Q₂⁻¹`.
+* What is needed: the notes record that for these two bases only a cyclic permutation contains
+  `Q₁Q₂Q₂⁻¹Q₁⁻¹`. The Lean proof uses only one sector each of the forms `Q₁Q₂`, `Q₂Q₂⁻¹`, `Q₂⁻¹Q₁⁻¹`.
+* Lean: `DehnEmbedding.OneMachine.lemma_3_9` (`DehnEmbedding/MoveMachines/OneTurn.lean`).
+* Corrected form: the same lemma.
+* Effect: not checked.
+
+### B4. The remark before Lemma 3.10 (Section 3.3, item 41)
+
+* Printed: no rule of an end computation is `θ_sf^{±1}`.
+* What is needed: the notes record that this holds for reduced computations, the start control `s` being a
+  dead end.
+* Lean: `DehnEmbedding.MoveOneMachine.no_sf` (`DehnEmbedding/MoveMachines/MoveOne.lean`), for a reduced
+  computation between words whose state letters are end letters.
+* Corrected form: the same statement, for reduced computations.
+* Effect: not checked.
+
+### B5. Lemma 3.15, proof (Section 3.3, item 44)
+
+* Printed: the proof shows `max |W|_a ≥ 1`, and for the bases of Lemma 3.9 it treats the computation as one of
+  a single one-letter machine.
+* What is needed: narrowness needs `|·|_{NI}`, not `|·|_a`; this holds because the turn sector is non-input and
+  nonempty. A computation can pass once through the end letters `f` (for example with base
+  `Q₀Q₁Q₂Q₂⁻¹Q₁⁻¹Q₀⁻¹`, a switch of `One_{X,y}` into `f` followed by a switch of `One_{X,y'}` out of `f`).
+* Lean: `DehnEmbedding.MoveOneMachine.lemma_3_15`, `DehnEmbedding.MoveOneMachine.after_f`
+  (`DehnEmbedding/MoveMachines/MoveGroupT.lean`), `DehnEmbedding.MoveOneMachine.one_le_niLen`
+  (`DehnEmbedding/MoveMachines/MoveMain.lean`).
+* Corrected form: the bounds still hold: `f` is visited at most once, `|W_i|_a ≤ max(|W₀|_a, |W_t|_a)`, and
+  there is at most one moving rule.
+* Effect: not checked.
+
+### B6. Lemma 3.16, proof (Section 3.3, item 45)
+
+* Printed: the reduction to the bases treated in the proof, and the claim that a maximal subword of a full base
+  without an input sector is `Q₁Q₁⁻¹` or `Q₁Q₂Q₂⁻¹Q₁⁻¹`.
+* What is needed: the reduction omits the inverse standard base (handled by `core_neg`); the claim fails for the
+  full bases `Q₂Q₂⁻¹Q₁⁻¹Q₁Q₂` and `Q₂⁻¹Q₁⁻¹Q₁Q₂Q₂⁻¹`. The Lean proof does not use the claim and groups the
+  bases by `fullList_cases`. For the base `Q₁Q₂Q₃` it replaces the paper's cases: the product of the two tape
+  words changes only at moving rules, by the moving letter, and these letters form a reduced word. No
+  counterexample theorem.
+* Lean: `DehnEmbedding.MoveOneMachine.core_b123` (`DehnEmbedding/MoveMachines/MoveCore.lean`),
+  `DehnEmbedding.MoveOneMachine.core_neg`, `DehnEmbedding.MoveOneMachine.main_bounds`,
+  `DehnEmbedding.MoveOneMachine.compMoveCondition`, `DehnEmbedding.MoveOneMachine.isMoveMachine`
+  (`DehnEmbedding/MoveMachines/MoveMain.lean`), `DehnEmbedding.fullList_cases`
+  (`DehnEmbedding/MoveMachines/MoveGroupT.lean`).
+* Corrected form: Lemma 3.16 is proved as an `(F(X), n², 0)`-Move machine with the computational 2-move
+  condition; the constants obtained are (Mv7) `d = 23`, (Mv8) `k = 11`, narrowness `c = 2`.
+* Effect: not checked.
+
+### B7. Section 5.3, the input sector of `Acc` (item 17)
+
+* Printed: the `PQ₀`-sector is the input sector of `Acc`, and `σ` writes the input of `S` in the
+  `Q₀Q₁`-sector.
+* What is needed: this assumes that `Q₀Q₁` is the only input sector of `S`. The notes record that this is not
+  part of hypothesis (3) of Theorem 1.2 (nor of `Theorem_1_3_statement`).
+* Lean: the field `input_eq` of the structure `DehnEmbedding.AccData` (`DehnEmbedding/Machines/Accept.lean`).
+* Corrected form: the Section 5 lemmas are stated for `AccData`, which carries this hypothesis.
+* Effect: not checked.
+
+### B8. Lemma 5.5(2) (item 20)
+
+* Printed: the statement is for any accepting computation.
+* What is needed: the proof, which uses that the history is reduced (through Lemma 5.4), covers reduced
+  accepting computations only; for a non-reduced one the part after `σ` need not be a reduced computation of
+  `S`.
+* Lean: `DehnEmbedding.AccData.lemma_5_5_2`, `DehnEmbedding.AccData.accept_structure`
+  (`DehnEmbedding/Machines/Accept.lean`), for reduced accepting computations.
+* Corrected form: the same lemmas, for reduced accepting computations.
+* Effect: Lemma 5.9(2) is stated for any accepting computation and its proof assumes reduced ones (see A3).
+
+### B9. Lemma 5.12(1), proof (item 27)
+
+* Printed: the history of the reduced accepting computation given by Lemma 5.9(1) is
+  `H₁ σ(12) H₂ σ(23) H₃` by construction.
+* What is needed: Lemma 5.9(1) gives no information on the form of its computation. The Lean proof builds the
+  computation as in the proof of Lemma 5.9(1) (a computation of `Move` from Lemma 5.1, `σ(12)`, and an
+  accepting computation of `Acc` from Lemma 5.5(1), made reduced and decomposed by Lemma 5.5(2)); it has step
+  history `(1)(2)(3)` and the same length bound. The computation of `M₂` with this history is then made reduced
+  by deleting cancelling pairs of rules, which does not change the word `H_w ∈ F(Φ⁺)` written in the historical
+  sectors.
+* Lean: `DehnEmbedding.M1Data.lemma_5_12_1` (`DehnEmbedding/Machines/M2.lean`).
+* Corrected form: the same lemma, with the construction above.
+* Effect: not checked.
+
+### B10. Lemma 5.12(2), proof (item 26)
+
+* Printed: Lemma 5.12(2): the step history `(1)(2)(3)`, the bound `‖H₁‖ ≥ k`, and that `w` is determined by
+  `H₁`.
+* What is needed: only Lemma 5.11(b) is needed for the step history. In the Lean proof the bound `‖H₁‖ ≥ k`
+  comes from Lemma 5.9(2) in its reduced form (see A3), that is from the assumption that reduced accepting
+  computations of `S` have length at least `k`. "`w` is uniquely determined by `H₁`" is formalized as: every
+  reduced computation `I₂(w′, H₁) → ⋯ → A₂(H₂′)` has the history of `C`, and `w′ = w`.
+* Lean: `DehnEmbedding.M1Data.lemma_5_12_2` (`DehnEmbedding/Machines/M2.lean`).
+* Corrected form: the same lemma.
+* Effect: not checked.
+
+### B11. Lemma 5.15 (item 29)
+
+* Printed: a bound, with constant `9`, on the `a`-lengths in a reduced computation of `M₂(j)`; the proof refers
+  to the argument of Lemma 3.12 of reference [15], which W25 does not reproduce.
+* What is needed: the normalization `‖α_i‖, ‖ω_i‖ ≤ 1` of the rules of `M₁(j)`, which W25 makes a standing
+  convention (Section 2.1, after Lemma 2.1). Without it the notes give this example: if `S` has a rule writing
+  `a¹⁰⁰` in its `Q₀Q₁`-sector followed by a rule erasing it, the computation of `M₂(3)` with base
+  `Q′_{0,r}Q′_{1,ℓ}Q′_{1,r}` from empty tapes has `|W₁|_a = 102` and `|W₂|_a = 4`. No counterexample theorem.
+* Lean: `DehnEmbedding.M1Data.lemma_5_15` (`DehnEmbedding/Machines/M2Lemma515.lean`), with the explicit
+  hypothesis `M1Data.NormalizedPh j`; the argument of the cited lemma is reconstructed (general form with
+  constant 6: `DehnEmbedding.HistData.aLen_run_le`, same file).
+* Corrected form: `lemma_5_15` for every phase `j`, with the paper's constant `9`, under `NormalizedPh j`.
+* Effect: Lemmas 5.22, 5.25 and 5.31(b) carry the same hypothesis in Lean (items 52, 61, 79).
+
+### B12. Lemma 5.22 (item 52)
+
+* Printed: Lemma 5.22, a bound of `|W₀|_a` by `|W_t|_a` for a reduced computation of `M̄₂` with a subword `UV`
+  of the base; the proof bounds the other sectors with "Theorem 2.1" (every rule changes a sector by at most
+  two letters).
+* What is needed: the normalization of the rules of `M₁(j)` (hypothesis `NormalizedPh j`, as for
+  Lemma 5.15). The paper's display writes the other sectors as one word `W′`; the Lean bound is per sector,
+  `|W₀|_a ≤ |W_{t,UV}|_a + Σ_{other sectors}(|W′_t|_a + 2t) ≤ (2‖B‖ − 3)|W_t|_a`, the constant coming from the
+  `‖B‖ − 2` other sectors.
+* Lean: `DehnEmbedding.M1Data.lemma_5_22`, `DehnEmbedding.M1Data.lemma_5_22_M4`,
+  `DehnEmbedding.sector_norm_le` (`DehnEmbedding/Machines/M4Lemma522.lean`).
+* Corrected form: the same lemmas.
+* Effect: Lemma 5.27 applies Lemma 5.22 to `M̄₄` (see B16).
+
+### B13. Lemma 5.24(2), proof (item 54)
+
+* Printed: the step history `(1)(2)(3)(4)(5)` of an accepting computation follows from Lemmas 5.16, 5.18, 5.19
+  and 5.21 without further argument.
+* What is needed: those lemmas only exclude certain factors. The Lean proof adds a path argument: the position
+  of a state letter moves by at most one per rule, from `1` to `5`; if a rule moves it down, the last such rule
+  starts a factor `σ(q, q + 1)⁻¹ g σ(q, q + 1)` with `g` at the position `q`, excluded by `not_admits_sig4`
+  (`q ≤ 3`, the argument of Lemmas 5.16 and 5.18) and by Lemma 5.21 (`q = 4`). Lemma 5.19 is not needed.
+* Lean: `DehnEmbedding.M1Data.exists_valley`, `DehnEmbedding.M1Data.no_valley`,
+  `DehnEmbedding.M1Data.decomp_524` (`DehnEmbedding/Machines/M4Lemma524.lean`),
+  `DehnEmbedding.M1Data.not_admits_sig4` (`DehnEmbedding/Machines/M4Lemma523.lean`).
+* Corrected form: Lemma 5.24(2) as in A5.
+* Effect: Lemma 5.30(2) uses Lemma 5.24(2) (item 72); Lemma 5.29 uses the same valley lemma in the copy of `M₄`
+  (item 71).
+
+### B14. Lemma 5.25, beginning of the proof (item 57(a))
+
+* Printed: the proof starts by splitting the computation at an interior word `W_i` with `|W_i|_a ≤ |W₀|_a` and
+  applying the statement to both parts.
+* What is needed: with the bound `c₀(|W₀|_a + |W_t|_a)` this does not close: the first part only gives
+  `c₀(|W₀|_a + |W_i|_a) ≤ 2c₀|W₀|_a`, and repeated splitting multiplies the constant. It closes for the bound
+  `c max(|W₀|_a, |W_t|_a)`, by induction on the length; the constant doubles and the statement (some `c₀`) is
+  unchanged.
+* Lean: `DehnEmbedding.le_two_mul_max_of_noValley`, `DehnEmbedding.aLen_le_of_noValley`
+  (`DehnEmbedding/Machines/M4barSectors.lean`), `DehnEmbedding.M1Data.lemma525At_of_noValley`
+  (`DehnEmbedding/Machines/M4barLemma525.lean`).
+* Corrected form: `DehnEmbedding.M1Data.lemma_5_25` and `DehnEmbedding.M1Data.lemma_5_25_uniform`
+  (`DehnEmbedding/Machines/M4barCaseLow.lean`), assuming the rules of `M₁(1)`, `M₁(2)`, `M₁(3)` normalized and
+  `Move` an `(L, f, C)`-Move machine (item 61).
+* Effect: Lemma 5.27 is proved from Lemma 5.25 in Lean (`M1Data.lemma_5_27_of_525`, items 62–64).
+
+### B15. Lemma 5.25, Case 4 (item 60(a))
+
+* Printed: for `j = 2, 3` every rule locks the `Q_{i−1}Q_i`-sectors, which reduces the case to `j = 1`.
+* What is needed: the sector after `Q_{n−1}` (the input sector of `Acc`, `Q_{n−1}Q′_{0,ℓ}` in `M₂`) is not
+  locked by the rules of `M₁(2)`, and it can occur in the base in a turn `Q_{n−1}Q_{n−1}⁻¹`. The gap is filled by
+  the fact that the rules of `M̄₄(2)`, `M̄₄(3)` write nothing next to the letters `Q₀, …, Q_{n−1}`, so every tape
+  word is fixed and `|W_i|_a ≤ |W₀|_a + |W_t|_a`.
+* Lean: `DehnEmbedding.M1Data.aLen_le_of_Q23`, `DehnEmbedding.M1Data.αω_one_23`
+  (`DehnEmbedding/Machines/M4barCaseLow.lean`, `DehnEmbedding/Machines/M4barLowMaps.lean`); for `j = 1`,
+  `DehnEmbedding.M1Data.aLen_le_of_Q1` (`DehnEmbedding/Machines/M4barCaseLow.lean`).
+* Corrected form: the statement of Lemma 5.25 is unchanged (`M1Data.lemma_5_25`).
+* Effect: not checked.
+
+### B16. Lemma 5.27 (items 62, 64)
+
+* Printed: Lemma 5.27, with Lemmas 5.22 and 5.23 applied to `M̄₄` without comment.
+* What is needed: a transfer. A two-letter subword `UV` (no letter `t`) of a computation of `M̄₄(j)`, `j ≤ 3`, is
+  the copy of a computation of `M̄₂`, so the one-sector statements of Lemmas 5.22 and 5.23 transfer; the entry
+  conditions come from the domains of the transition rules. Lemma 5.27 is proved for `k ≥ 1` (Claim A uses that
+  the primitive machines have at least one phase step); `k = 0` is not covered.
+* Lean: `DehnEmbedding.M1Data.exists_M2bar_of_M4b`, `DehnEmbedding.M1Data.aLen_le_block`,
+  `DehnEmbedding.M1Data.not_admits_sig4b` (`DehnEmbedding/Machines/M4barUV.lean`);
+  `DehnEmbedding.M1Data.lemma_5_27`, `DehnEmbedding.M1Data.lemma_5_27_of_525`,
+  `DehnEmbedding.M1Data.lemma_5_27_uniform` (`DehnEmbedding/Machines/M4barLemma527.lean`).
+* Corrected form: the same names; the eight cases of W25 are regrouped.
+* Effect: not checked.
+
+### B17. Lemma 5.30(2), proof (item 72)
+
+* Printed: the tape words between the two parts of the history make the configuration of `M₄` after `σ(01)` a
+  tame input configuration; the notes record that W25 states this without argument.
+* What is needed: the tape words lie in the domain of `σ(01)` (item 67), which gives tameness.
+* Lean: `DehnEmbedding.M1Data.tame_of_dom01`, `DehnEmbedding.M1Data.tameInput4_of`
+  (`DehnEmbedding/Machines/M5Lemma530b.lean`).
+* Corrected form: Lemma 5.30(2) as in A6.
+* Effect: not checked.
+
+### B18. Lemma 5.31(a), the parameter `N ≫ k` (items 73, 75, 77)
+
+* Printed: W25 passes from `t ≤ (2k + 1)/(s + 1) · max(|W₀|_a, |W_t|_a) + 2k` to
+  `t ≤ (18k + 9)/N · max(…) + 2k` and then to (a) by the parameter choice `N ≫ k`.
+* What is needed: here `N = n + 8s + 8` is determined by `M₁`, so `lemma_5_31_a_four` and `lemma_5_31_a` assume
+  `18k + 9 ≤ N` (written `18 * k + 9 ≤ E.Nb + 1`). W25 achieves `N ≫ k` by the choice of parameters; in the construction
+  this is padding the standard base with locked sectors. The padding lemma (adding locked sectors keeps the
+  statements of Sections 5.1–5.11) is not formalized, so the hypothesis is explicit. For `j = 5` the bound
+  proved is `t ≤ max(|W₀|_a, |W_t|_a)`, stronger than the printed `max(|W₀|_a, |W_t|_a) + 2k`.
+* Lean: `DehnEmbedding.M1Data.lemma_5_31_a_five` (`DehnEmbedding/Machines/M5Lemma531.lean`),
+  `DehnEmbedding.M1Data.lemma_5_31_a_four` (`DehnEmbedding/Machines/M5Lemma531Blocks.lean`),
+  `DehnEmbedding.M1Data.lemma_5_31_a` (`DehnEmbedding/Machines/M5Lemma531a.lean`).
+* Corrected form: the same lemmas, with the hypothesis `18k + 9 ≤ N` and `k ≥ 1` (a standing choice, item 77).
+* Effect: Lemmas 5.32 and 5.33 carry the same hypotheses (items 80, 81).
+
+### B19. Lemma 5.35, the stage count and the length bound (items 85(b), 86, 90)
+
+* Printed: for a maximal stage `(4)`, two connecting rules give a controlled subword, so `y − x` is at most
+  `2 max(|W_x|_a, |W_y|_a) + 1`; the total length is `t ≤ 7 max(|W₀|_a, |W_t|_a) + 6`.
+* What is needed: a controlled subword has three connecting rules `ζ_{2i}`, `ζ_{2i+1}`, `ζ_{2i+2}` (item 83). A
+  stage `ζ₁ H′ ζ₂` or `ζ₃ H′ ζ₄` has two connecting rules and contains no controlled subword, so for a stage
+  that opens a computation the printed count is not justified; in a computation without controlled subword a
+  stage `(4)` can have up to three monotone connecting rules, and for a stage with `c` connecting rules the
+  primitive-machine bound is `(c + 1) max + c`, i.e. `4 max + 3` for `c = 3`. For a stage `(4)` that comes after
+  `σ(34) = ζ₀`, a second connecting rule `ζ₂` after `ζ₁` would make `ζ₀ H′ ζ₁ H″ ζ₂` controlled, so the notes
+  expect at most one connecting rule there and the printed `2 max + 1`; this refinement is not formalized. With
+  the formalized count the total is `9 max + 8`; the notes expect `7 max + 6` to follow with the refinement for a
+  computation that starts below the position `4`.
+* Lean: `DehnEmbedding.M1Data.lemma_5_35` (`DehnEmbedding/Machines/M5Lemma535Final.lean`), with
+  `DehnEmbedding.M1Data.lemma_5_35_of_stages`, `DehnEmbedding.M1Data.hasControlled5_invRev`
+  (`DehnEmbedding/Machines/M5Lemma535Main.lean`), `DehnEmbedding.M1Data.stage_four`
+  (`DehnEmbedding/Machines/M5Lemma535Four.lean`), `DehnEmbedding.prim_length_le`
+  (`DehnEmbedding/Machines/PrimTime.lean`). No counterexample theorem for the printed constant.
+* Corrected form: `lemma_5_35`, for a nonempty reduced computation in a window base whose history has no rule at
+  the position `5` and no controlled subword: `t ≤ 9 max(|W₀|_a, |W_t|_a) + 8`; no `W_i` is an admissible
+  subword of an end configuration; and if `W₀` is an admissible subword of a tame input configuration then
+  `|W₀|_a ≤ |W_t|_a` and `W_t` is not such a subword.
+* Effect: the notes record that the later lemmas of Section 5.11 only need a bound linear in
+  `max(|W₀|_a, |W_t|_a)` (item 90).
+
+### B20. Lemma 14.2 (Section 14, item 9)
+
+* Printed: Lemma 14.2, used for Theorem 1.1 (`n² f₂'(n) ∼ f(n)^{2+ε}`).
+* What is needed: the proof uses `f(n) ≥ n` (to get `g(n) ≥ 1`, hence `f₂ ≥ 1`), which is not a hypothesis of
+  Theorem 1.1 (`TM_T ≼ f` allows small `f`), and `g(n) = f(n)^{1+ε/2}/n` is undefined at `n = 0`. The notes
+  record that replacing `f` by `f(n) + n` (still superadditive, and `n^{2+ε} ≼ n⁴`) repairs it. The notes say
+  this was read from the PDF text extraction.
+* Lean: not formalized (Theorem 1.1 is not stated here; it needs multi-tape non-deterministic Turing machines).
+* Corrected form: none in Lean.
+* Effect: Section 14 derives Theorem 1.1 from Theorem 1.3 with this lemma (see the Section 14 rows of (C)).
+
+## (C) Typos, wrong cross-references, numbering, wrong citations
+
+| Where in W25 | Printed | The notes' correction or reading | Item |
+|---|---|---|---|
+| Section 1.3 and Definition 9.14, Remark 9.16 (Section 9.5) | the `(f, G)`-move condition is described differently in the two places: Section 1.3 ranges over all a-trapezia over `Ω` with full base, asks for another a-trapezium with the same label and bounds its weight by `K h (\|bot\| + \|top\|) + ψ(\|bot\| + \|top\|)`; Definition 9.14 and Remark 9.16 range over impeding a-trapezia only, allow any reduced diagram over `M_Σ(M_S)`, and use `h max(‖tbot‖, ‖ttop‖)` with trimmed top and bottom | the formal one is Section 9.5 | 1 |
+| Section 2.1, full bases | "the first or last letters of `B` are the same"; "partition the hardware `Θ(S) = Θ⁺ ⊔ Θ⁻`" | "first and last" (the faulty-base condition, as `s-machine-emulation-lean` reads it); "software" | 4 |
+| Section 2.1 | "`ω_{0,θ}` and `α_{N,θ}` are empty" | `α_{N+1,θ}` (also noted in `s-machine-emulation-lean`, `notes/DEFINITIONS.md`, item 5) | 12 |
+| Section 2.3, rules of `RL(X)` and `LR(X)` | the moving part and the locked sector are garbled | intended: `Q₂` moves; `ξ` locks the `Q₂Q₃`-sector; `τ_s(x) = [q₂ → x₂ q₂ x₃⁻¹]`, `τ_f(x) = [q₂ → x₂⁻¹ q₂ x₃]` (see the module docstring of `DehnEmbedding/MoveMachines/OneLetter.lean`) | 34 |
+| Remark after Lemma 3.10 | the printed condition is garbled | `¬(y_{i+1} = y_i ∧ ε_{i+1} = −ε_i)`, i.e. the word `y_1^{ε_1} ⋯ y_k^{ε_k}` is reduced, with `w_{i+1} = y_i^{ε_i} w_i` (Lean: `MoveOneMachine.lemma_3_10`, `DehnEmbedding/MoveMachines/MoveEnd.lean`) | 42 |
+| Lemma 3.13 | the indexing of the `w_i` is garbled | the computation is unique and its length is exactly `2k² + 7k + 1` with `k = ‖w‖` (Lean: `MoveOneMachine.lemma_3_13`, `lemma_3_14`, `DehnEmbedding/MoveMachines/MoveLemmas.lean`) | 43 |
+| Section 5.1 | the Move machine is "referenced in part (1) of the hypotheses" | it is part (2) of Theorem 1.2 | 5 |
+| Section 5.2, `Clean(Y, Z)` | the `PQ`-sector has tape alphabet `Y` | `Y ∪ Z`: the rules `τ₁(z)` delete a letter `z` there, cleanings start from words over `Y ∪ Z`, and Section 5.3 gives the `PQ₀`-sector of `Acc` the alphabet `Y ∪ Z` | 13 |
+| Section 5.2 | Lemma 2.3 is applied to reduced computations "with base `QP`" | the base meant is `PQ` | 14 |
+| Section 5.3 | `S` is taken from hypothesis (2) of Theorem 1.2 | the S-machine recognizing `R₁` is hypothesis (3) | 16 |
+| Section 5.3 | every rule of `Acc` locks the `Q_{m+j−1}Q_{m+j}`-sectors for `1 ≤ j ≤ n` | `Acc` has no such sectors; the remark seems to belong to the machine `M₁` of Section 5.4. Not used | 19 |
+| Section 5.4 | `σ(12)` locks every sector but the "`PQ′₀`-sector" | the `Q_{n−1}Q′₀`-sector is meant (Lean: `M1Data.sigma12_locks`, `DehnEmbedding/Machines/M1.lean`) | 21 |
+| Proof of Lemma 5.9 | "a suffix of the form `σ(23)H₂₃`"; "`W″ · H₂⁻¹ ≡ I₂(u)`"; "`v ∈ R̄₁`"; "a reduced computation `W_{r+1} → ⋯ → W_t` of `M₁(2)`" | `σ(12)H₂₃`; `H₂₃⁻¹`; `R̃₁`; `M₁(23)` | 24 |
+| Section 5.5, second item on the rules in historical sectors | `Q′_{i′,ℓ}Q′_{i′,r}` | `Q″_{i,ℓ}Q″_{i,r}` (the rule of `θ` multiplies on the left by the inverse of the right copy of `θ` and on the right by the left copy) | 28 |
+| Section 5.8 | `M₅` is written for `M₄` (Lemma 5.23, proof of Lemma 5.24(2)) | `M₅` is only defined in Section 5.10 | 50 |
+| Proof of Lemma 5.30(2) | `W ≡ I(w, H)`; `I₄(w, H_w)` | `W ≡ I₅(w, H)`; `I₄(w, H)` | 70 |
+| Proof of Lemma 5.35 | "Theorem 5.13" | Lemma 5.13 is meant | 87 |
+| Proof of Lemma 9.17 | `D` is "`c`-narrow" from the computational `c₀`-move condition | `c₀` for `c` | 11 |
+| Section 13 | Lemmas 13.1–13.3 are attributed to "Lemmas 3.2–3.4 of [29]", while the text says they follow as their analogues in [28] | [28] seems meant (Section 3 of [28] is the initial embedding, and Remark 13.6 cites Lemma 3.5 of [28]) | 10 |
+| Section 14, last paragraph | the embedding is obtained "by Theorem 14.2" | it comes from Theorem 1.3, with Lemma 14.2 giving `n² f₂'(n) ∼ f(n)^{2+ε}` | 7 |
+| Section 14 | `L_G`, the positive words equal to `1`, contains the empty word, while Theorems 1.2 and 1.3 require `1 ∉ Rᵢ` | the empty word should be removed (harmless) | 8 |
+| Cross-references in several sections | lemmas, definitions and remarks are cited as "Theorem": "Theorem 2.1" (Lemma 2.1); "Theorem 9.14" (Definition 9.14) in Remarks 9.15, 9.16; "Theorem 9.16", "Theorem 9.17" in Remark 9.18; "Theorem 13.2", "13.5" in Section 13; "Theorem 3.16", "14.2", "14.3" in Section 14; "Theorem 2.3" in Section 5.2; "Theorem 5.3", "Theorem 5.4" in the proof of Lemma 5.5; "Theorem 5.1", "Theorem 5.5", "Theorem 5.6" in Remarks 5.7, 5.10 and the proofs of Lemmas 5.8, 5.9 | these are Lemmas, Definitions or Remarks | 6, 24 |
+
+## (D) Choices the paper leaves open
+
+These are not errata. Each line is a choice made in the Lean statements where W25 does not say, or a
+strengthening that the Lean statements prove.
+
+* Theorem 1.2(1), "sufficiently large `M`" is not quantified. Section 4 lists `M` first in the chain of
+  parameters, so the Lean form is `∃ M₀, ∀ (data) M, M₀ ≤ M → …` (`notes/STATEMENT.md`, section
+  "Theorem 1.2"; no item number).
+* Theorem 1.3, `Theorem_1_3_statement`: relators cyclically reduced (the paper needs reduced words),
+  `f₁, f₂ : ℝ → ℝ`, `C` and `c` in hypothesis (1) allowed to depend on `Y`, the constants `C₁, C₂` of the mass
+  condition positive integers (`notes/STATEMENT.md`, section "Theorem 1.3"; no item number).
+* Section 3.1 requires "every computation in a full base" to be `c`-narrow, but `c`-narrowness is defined for
+  reduced computations; taken as reduced (item 2).
+* In Theorems 1.2(2) and 1.3(1) the constant `C` is free; read as existential (item 3).
+* Section 5.3 says every part of `Acc` has `ℓ + 1` letters, but the part `P` has no counterpart in `S`. Here
+  `P` has two letters, one of `Clean(Y, Z)` and one of the phase of `S` (item 18).
+* Section 5.4 makes each part of `M₁` the disjoint union of three sets of letters; outside its block a
+  submachine has letters `Block.outOf q j` that may depend on the letters `q` of the block (item 21).
+* Lemma 5.9: when `n = 1` the input sector `Q₀Q₁` of `M₁` is the shared `Q_{n−1}Q′₀`-sector (item 25).
+* Section 5.6: the construction of `M̄₂` is read as that of `M₂` applied to `M₂` with `k = n`, with the new
+  sectors locked by every rule (item 30).
+* Section 5.7: a rule of `M₃(4)` other than a connecting rule is described by a letter `θ`; the Lean convention
+  for which of `LR_k`, `RL_k` carries `τ_i(y)` or its inverse is fixed in item 31.
+* Lemma 3.5(2) is read as: if both end words have only start letters, or both only end letters, then `t = 0`;
+  the length in Lemma 3.5(1) is exactly `7 + 2‖w‖ + 2‖yw‖` (item 36).
+* Lemma 3.8(i), "subword of a full base", is formalized with the full base a base of an admissible word
+  (item 38).
+* Section 3.1 (`MoveMachine.lean`): the input sector is `{1}`; (Mv1) is `α₁ = 1`; a rule is moving when
+  `ω₁ ≠ 1`; `f : ℕ → ℝ` with no monotonicity required; the computational move condition is stated for
+  reduced computations (item 46).
+* Section 5.9: `M̄₄` is built with the new part `t` as part `0` (a single letter) and `M₄` as a block at
+  offset `1` (item 56).
+* Section 5.10: `M₅` is built like `M̄₄`, with `M₅(0)` and `M₄` as blocks composed through `σ(01)` (item 65).
+* Section 5.10: W25 does not say which copies of `Φ⁺` are used in the `Q′_{i,ℓ}P′_i`- and
+  `R″_iQ″_{i,r}`-sectors of `M₅(0)`; the left copies of `M̄₂` are used (item 66).
+* Section 5.10: W25 only says which sectors `σ(01)` does not lock; its domain here is the tape alphabet of the
+  `Q₀Q₁`-sector together with the left historical alphabets (item 67).
+* Lemma 5.28: the step histories `(01)(1)(10)` and `(10)(0)(01)` are read as `σ(01) h σ(01)⁻¹` with `h` a word
+  in the rules of `M₅(1)`, and `σ(01)⁻¹ h σ(01)` with `h` a word in the rules of `M₅(0)` (item 68).
+* Lemma 5.33: W25 takes `c₀ ≫ N ≫ k`; here the constant is explicit, `c₀ ≥ 8224` (item 81).
+* Lemma 5.35, stage claims: W25 (b) also says that `W_x` is not `σ(01)`-admissible (stage at the position `0`)
+  and that `W_y` is not `σ(43)`-admissible (stage at the position `4`); these are not used and not proved
+  (items 88, 89).
+* Strengthenings proved (not errata): Lemmas 5.6 and 5.8 are stated for reduced computations and are
+  formalized for every computation (item 22); Lemmas 3.8(a) and 3.9(a) hold with constant `1` instead of `2`,
+  and both forms are stated (item 39); Lemma 5.23 is proved with the hypotheses as printed and a stronger
+  conclusion, the step history is a prefix of `(j)(j, j − 1)(j − 1) ⋯ (1)` (item 53).
+
+These entries are about the printed arXiv versions named above. Each one is checked by a statement in Lean in this repository, but a reading of a paper can still be mistaken: if you think an entry misreads the paper, or you know of a corrected version, please open an issue.
