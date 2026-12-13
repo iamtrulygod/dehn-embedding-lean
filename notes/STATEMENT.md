@@ -323,6 +323,9 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
 | Lemma 5.37 | `M1Data.lemma_5_37` (`M5Lemma537.lean`; conclusion `StrictFrom`, `M5Lemma537Aux.lean`); the cases: `lemma_5_37_mid` (`j = 1, 2, 3`: `mid_strict`, `secPr_two_four`, `rl_secPr_letters`), `lemma_5_37_four`/`lemma_5_37_zero` (`four_strict`, `zero_strict`, `blocks_strict`, `block_strictFrom`, `step_rise`), `lemma_5_37_five` (`five_strict`, `sector_right_facts`, `sector_left_facts`, `sector5_facts`); local forms of Lemmas 2.3, 2.4 and 2.6(1): `OneSidedFacts`, `lemma_2_4_sector_loc`, `strict_from_local`, `strict_from_rise` | items 95, 96; normalized rules (`NormalizedPh`) for `j = 1, 2, 3` only |
 | Lemma 5.38 | `M1Data.lemma_5_38`, `lemma_5_38_max`, `lemma_5_38_of_pos` (`M5Lemma538.lean`); the rules of `M₅(0)` in `M₅`: `rl5_α_succ`, `G0`, `moving0`, `still0`, `norm_acc0`, `locks0_iff` (`M5Lemma538Rules.lean`); the cases: `oneSided_zero`, `chain_phase0`, `lemma538NoValley` (charging, `aLen_le_of_charge`) | item 97 |
 | Lemma 5.39 | `M1Data.lemma_5_39` (`M5Lemma539Case.lean`; the one added hypothesis is `Φ⁺ ≠ ∅`, item 101); conditional form `lemma_5_39_of_caseII` (`M5Lemma539Bases.lean`); `lemma_5_39_of_cases`, `hill_case`, `hill_length_le_one`, `noSigma_cases` (`M5Lemma539Hill.lean`); `lemma_5_27_M5`, `comp_lift4` (`M5Lemma539Tr.lean`); `locks_s01`, `aLen_le_of_s01` (`M5Lemma539Sig.lean`); case (a): `caseI`, `movInf_strong`, `movInf_weak`, `exists_rot_one`, `exists_cyc` (`M5Lemma539Bases.lean`); case (b): `cls_abstract` (`M5Lemma539Cls.lean`), `classify_base` (`M5Lemma539Good.lean`), `step_turn` (`M5Lemma539Turn.lean`), `conj_run` (`M5Lemma539Run.lean`), `aLen_le_of_turns`, `caseII` (`M5Lemma539Case.lean`) | items 98–101 |
+| Section 5.13, the machines `M₆,₁`, `M₆,₂` | `M1Data.M61 L k`, `M1Data.M62 L k` (`M6.lean`), both `repRec (M₅ k) L ρ` (`Rep.lean`, `Lock.lean`); the configurations `I6`, `J6`, the tame input configurations `IsTameInput6` (`isTameInput6_iff`); structure: `Qs_M6_t`, `Ys_M6_gap`, `Ys_M6_one`, `M62_locks_first` | items 102, 103 |
+| Lemma 5.40 | `M1Data.lemma_5_40_1` (part (1)), `lemma_5_40_2`, `lemma_5_40_2_accepts` (part (2), "only if" with uniqueness and length), `lemma_5_40_2_converse_false` (the printed "if" is false), `accepts_I6_iff` (`M6Lemma540.lean`) | item 104 |
+| Lemma 5.41 | `M1Data.lemma_5_41_1`, `lemma_5_41_2` (needs `2 ≤ L`), `lemma_5_41_2_accepts`, `lemma_5_41_2_converse_false`, `accepts_J6_iff` (`M6Lemma540.lean`) | item 104 |
 
 ## Discrepancies and typos found in v1
 
@@ -1155,3 +1158,56 @@ stated for every `c₀` above a threshold (`∃ c, ∀ c₀ ≥ c, …`).
     letters at all and `σ(01)` has the domain `{sec = 1}` only. W25 does not state the hypothesis
     (its `Φ⁺` is the set of rules of Move, Clean, S, never empty), and `IsMoveMachine` does not imply it. The statement
     `lemma_5_39_of_caseII` has no such hypothesis, only `CaseII k`.
+102. Section 5.13: the design of "`L` parallel copies of `M₅`" (`Rep.lean`, `Lock.lean`). *Search first*: neither `s-machine-emulation-lean`
+    nor `burnside-dehn-lean` nor the earlier files here has a product or a parallel-copy combinator (`Block` embeds a non-cyclic
+    sub-block into a machine; `M₅` is cyclic, and `Block` needs `not_cyclic`). So the construction is a new generic combinator, for any
+    hardware `H` all of whose tape letters lie outside the sector `0` (`M₅` has none in the sector `0`, nor in the sector `1`, `sec_ne_zero5`):
+    `repHardware H L` has `L (N + 1)` parts (`repN`), state letters `Fin L × Q`, tape letters `Fin L × Y`, the part `c` of the copy `i` is the
+    part `repEqv (i, c) = c + (N + 1) i`, and it is cyclic. The sector `c` of the copy `i` is the sector `repEqv (i, c)` (the sector `0`
+    of copy `i`, between `Q''_{s,r}(i−1)` and `{t(i)}`, has an empty alphabet, as W25 asks: `Ys_gap`, `Ys_M6_gap`). A rule of the parallel
+    machine is given by *one rule per copy* (`repRule θ`, `θ : Fin L → Rule H`, the diagonal action: domain `{(i, x) | x ∈ dom (θ i)}`),
+    a machine by a family `ρ : Fin L → R → Rule H` with the labels of `R` (`repMachine`, `repRec` with start, stop and input sectors
+    taken from the copy). Why a family and not one rule: `M₆,₂` needs the first copy to use the locked rule (item 103) and the others the
+    plain rule, and a family also gives `M₆,₁` (`ρ i = rule`) with no extra definition. The one engine is `comp_catCfg_iff`: a
+    computation of `repMachine` with history `h` from `catCfg q w` (the concatenation of the configurations `H.config (q i) (w i)`) is the
+    same as one computation of each copy with the history `h` (and every configuration is such a concatenation, `exists_eq_catCfg`; the
+    key lemma for the proofs of 5.40, 5.41 is `eq_of_comp_right`: a computation is determined by its history and its last word, so all
+    copies of an accepted configuration are equal). *No model-conversion lemma and no change of W25's statements is needed*; the cost is
+    two new files (`Rep.lean`, `Lock.lean`, about 740 lines) instead of a reuse. Alternatives not taken: a Lean `Block` or a base concatenation inside a
+    larger machine (does not exist for cyclic machines); a single rule acting by `Function.comp` on the copies (cannot express the
+    locked first copy).
+103. `M₆,₁`, `M₆,₂`, `I₆`, `J₆`, tame (`M6.lean`). `M61 L k = repRec (M5 k) L (fun i r => rule r)` and
+    `M62 L k = repRec (M5 k) L ρ62` with `ρ62 0 r = lockSec (rule r) sec01`, `ρ62 i r = rule r` for `i ≠ 0`; `sec01` is the sector `2` of
+    `M₅` (the `Q₀Q₁`-sector, `idx01 = 1` as a tape index), and `lockSec θ c` removes the letters of the sector `c` from the domain and
+    makes `α` and `ω` empty there (so that it is a rule that locks `c`; `lockSec_locks`, `M62_locks_first`: every rule of `M₆,₂` locks the
+    sector `repEqv (0, sec01)`). `I6 L m w H` is the concatenation of `L` copies of `I₅(w, H)` (`catCfg`), `J6 L m w H` the same with
+    the word of the `Q₀Q₁`-sector of the *first* copy erased (`J5`, `J6w`). The coordinates of W25 run `1, …, L`; here the copies are
+    `Fin L` (the first copy is `0`) and `L ≥ 1` (`NeZero L`). The tape words of one-letter parts and the closing sector are empty
+    (`Ys_M6_gap`); the sector `1` (`{t(i)}Q₀(i)`) has no letters either (`Ys_M6_one`). *Tame*: `IsTameInput6` is "an input configuration of
+    `M₆,ⱼ` that is the concatenation of `L` tame input configurations of `M₅`" (the reading of W25: "such an input configuration is called
+    tame if all of the input configurations of `M₅` comprising it are tame"); `isTameInput6_iff` shows that the concatenation is automatic
+    (every configuration of the parallel machine is one) so it is "every `M₅`-component is tame". Not formalized in this pass (W25 says "naturally"
+    and Lemmas 5.40, 5.41 do not use them): the submachines `M₆,₁(0), …, M₆,₁(5)`, step histories and controlled histories of `M₆,ⱼ`
+    (they are those of `M₅` read on any one copy).
+104. Lemmas 5.40 and 5.41 (`M6Lemma540.lean`). W25 calls 5.40 "the obvious analogue of Lemma 5.30". Both parts of Lemma 5.30 (as proved
+    here, item 70 and A6) transfer through `comp_catCfg_iff`. (1) `lemma_5_40_1`: for `c ≤ c₁`, `w ∈ R₁` there are `Hw` and a reduced
+    computation `I₆(w, Hw) → ⋯ → accConfig` of `M₆,₁` with `(2k + 4)‖Hw‖ + 2k + 5` steps and the bound of `lemma_5_30_1` (the hypotheses of
+    `lemma_5_30_1` plus `L`). `lemma_5_41_1`: the same for `J₆(w, Hw)` and `M₆,₂` (for every `L ≥ 1`: the history of the computation of
+    `I₅(w, Hw)` is a computation of every copy, the first with the sector `Q₀Q₁` locked by `comp_lock`, `comp_J6_of`; the word of the
+    erased sector is not read, the rules of `M₅` act on the sectors separately). (2) `lemma_5_40_2`: if a tame input configuration `W` of `M₆,₁`
+    has a reduced accepting computation `h`, then there are `w ∈ R₁` and `H` with `k' ≤ ‖H‖`, `W = I₆(w, H)`, `|h| = (2k + 4)‖H‖ + 2k + 5`,
+    and `h₂ = h`, `w₂ = w` for every reduced accepting computation `h₂` from `I₆(w₂, H)`. `lemma_5_40_2_accepts` is the same for an
+    accepted `W`, with the uniqueness of the reduced accepting computation; `accepts_I6_iff : M₆,₁` accepts `I₆(w, H)` iff `M₅` accepts
+    `I₅(w, H)`. For `M₆,₂`: `lemma_5_41_2`, `lemma_5_41_2_accepts` (the same with `J₆(w, H)`), `accepts_J6_iff`. The proofs: every
+    component of a computation of `M₆,₁` with the same history ends at `accConfig`, so by `eq_of_comp_right` all components of `W` are equal,
+    and `lemma_5_30_2` is applied to one of them; for `M₆,₂` the components `i ≠ 0` are computations of `M₅` (they use the plain rules)
+    and the first one is, by `comp_lock` and `eq_of_comp_right`, `J₅(w, H)`. *Differences from the printed statements*: (a) the "if"
+    direction of 5.40(2) and 5.41(2) is false as printed, for the same reason as in 5.30(2) (`lemma_5_40_2_converse_false`,
+    `lemma_5_41_2_converse_false`; A8 in `notes/ERRATA.md`); the corrected form is "only if" together with `accepts_I6_iff`, `accepts_J6_iff`.
+    (b) "`‖H‖ ≥ k`" is read as `k' ≤ ‖H‖`, with `k'` the lower bound on the length of the accepting computations of `S`, as in item 70 and
+    in `lemma_5_30_2` (`k` is the phase parameter of `M₅` in the Lean statements). (c) "`w` is uniquely determined
+    by `H`" is read as uniqueness among *reduced* computations, as in `lemma_5_30_2`: for every `w₂` and every reduced accepting computation
+    from `I₆(w₂, H)`, `w₂ = w` and the computation is the given one. (d) For `M₆,₂`, `w` is erased in the first copy and can only be read off
+    from another copy, so part (2) needs `L ≥ 2` (`lemma_5_41_2` has `hL : 2 ≤ L`; with `L = 1` the configuration `J₆(w, H)` does not
+    contain `w`, and the statement "`w` is determined by `H`" is not about `W`). W25 takes `L` large. The part (1) holds for every `L ≥ 1`. Standard axioms only (`Rep.lean`, `Lock.lean`, `M6.lean`, `M6Lemma540.lean`).
+105. Section 6.1 (the main machine `M`, the sets `Θ₁`, `Θ₂`, the rules `σ(s)_i`, `σ(a)_i`) is not started.

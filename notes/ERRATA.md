@@ -137,6 +137,26 @@ of W25 and is named where used.
 * Effect: the same hypothesis is used in Lemma 5.32 (item 80). The notes record that the later lemmas of
   Section 5.11 only need a bound linear in `max(|W₀|_a, |W_t|_a)` (item 90).
 
+### A8. Lemmas 5.40(2) and 5.41(2), the "if" direction (item 104)
+
+* Printed: a tame input configuration `W` of `M₆,₁` is accepted if and only if `W ≡ I₆(w, H)` with `w ∈ R₁` and `H ∈ F(Φ⁺)`; for `M₆,₂`
+  the same with `J₆(w, H)`. In this case `‖H‖ ≥ k`, `w` is determined by `H`, and the accepting computation is unique of length
+  `(2k + 4)‖H‖ + 2k + 5`. W25 calls 5.40 "the obvious analogue of Lemma 5.30", and 5.41 an analogue of 5.40.
+* What fails: the "if" direction, for the same reason as in A6. With `w ∈ R₁` and `H = 1`, `I₆(w, 1)` is a tame input configuration of the
+  printed form (each component is `I₅(w, 1)`, tame), but an accepted one has `‖H‖ ≥ k'`, and `k' = 1` is allowed when every
+  accepting computation of `S` has positive length; so `I₆(w, 1)` (resp. `J₆(w, 1)`) is not accepted. Also, for `M₆,₂` the printed
+  "`w` is uniquely determined by `H`" needs `L ≥ 2`: the copy of `w` in the `Q₀(1)Q₁(1)`-sector is erased, so for `L = 1` the configuration
+  `J₆(w, H)` does not contain `w`.
+* Lean: `DehnEmbedding.M1Data.lemma_5_40_2_converse_false` and `DehnEmbedding.M1Data.lemma_5_41_2_converse_false`
+  (`DehnEmbedding/Machines/M6Lemma540.lean`; the second for `2 ≤ L`).
+* Corrected form: `DehnEmbedding.M1Data.lemma_5_40_2`, `lemma_5_40_2_accepts` (and `lemma_5_41_2`, `lemma_5_41_2_accepts`, for `2 ≤ L`):
+  an accepted tame input configuration is `I₆(w, H)` (`J₆(w, H)`) with `w ∈ R₁`, `k' ≤ ‖H‖`, the reduced accepting computation is unique and has
+  length `(2k + 4)‖H‖ + 2k + 5`, and for every `w₂`, every reduced accepting computation from `I₆(w₂, H)` is the given one and `w₂ = w`.
+  The "if" direction holds in the form `M₆,₁` accepts `I₆(w, H)` iff `M₅` accepts `I₅(w, H)` (`accepts_I6_iff`; `accepts_J6_iff` for `M₆,₂`,
+  `2 ≤ L`), and part (1) (`lemma_5_40_1`, `lemma_5_41_1`) is as printed.
+* Effect: not checked (Section 6 is not yet formalized); as for A6, a later use of the "if" direction would have to start from a
+  configuration `I₆(w, Hw)` with `Hw` from part (1), or assume `‖H‖ ≥ k'` and acceptance of `I₅(w, H)`.
+
 ## (B) The printed proof has a gap, or the statement needs an extra hypothesis
 
 ### B1. Lemma 3.4 (item 35)
@@ -499,6 +519,10 @@ of W25 and is named where used.
 These are not errata. Each line is a choice made in the Lean statements where W25 does not say, or a
 strengthening that the Lean statements prove.
 
+* Section 5.13: the copies of `M₅` are indexed by `Fin L` (the first copy is `0`), `L ≥ 1`; a "tame" input configuration of `M₆,ⱼ` is
+  one all of whose `M₅`-components are tame; the one-letter parts and the closing sector have empty tape alphabets, and `M₆,₂`
+  is the machine of `M₆,₁` with the rules of the first copy locking the `Q₀Q₁`-sector (item 103). Lemma 5.41(2) is proved for `L ≥ 2`
+  (see A8). The submachines `M₆,ⱼ(i)` and step histories of `M₆,ⱼ` are not formalized (items 102–104).
 * Theorem 1.2(1), "sufficiently large `M`" is not quantified. Section 4 lists `M` first in the chain of
   parameters, so the Lean form is `∃ M₀, ∀ (data) M, M₀ ≤ M → …` (`notes/STATEMENT.md`, section
   "Theorem 1.2"; no item number).
