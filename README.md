@@ -198,6 +198,10 @@ Done (`DehnEmbedding/Machines/`), Section 6, partly, one bullet per section or l
   `peak_of_interior`), and the sectors of `M` without tape letters (`MM_Ys_empty`, `MM_right_turn`, `MM_left_turn`; item
   164). Item 164(c) corrects the hand reading of the bases that are left in `MoveOpenNoPair`: they contain `t(1)` and
   `Q''_{s,r}(L)` (the cycle wraps around the closing sector), not only letters of the first copy.
+- The shape of a faulty base of `M` that has the subword `(Q₀(1)Q₁(1))^{±1}` (`Main84.lean`: `up_run`, `down_run`,
+  `cycle_shape`, `cycle_neg`, `shapeList`, `exists_shape`; item 165): the base is a cyclic permutation of the simple
+  cycle on an interval of parts around `t(1)`, up to a computation with the same history and the same `a`-lengths.
+  This is a step toward `MoveOpenNoPair`; it is not yet used, and `MoveOpen` is still a hypothesis.
 - Lemma 6.6 (`Main66.lean`: `lemma_6_6`): an accepted configuration has a reduced accepting computation with at most two
   maximal one-machine pieces, and the case of two pieces is described.
 - Lemma 6.7 (`Main67.lean`): `lemma_6_7_base` (the base is reduced and the words are determined by a controlled
@@ -263,7 +267,7 @@ Done (`DehnEmbedding/Machines/`), Section 6, partly, one bullet per section or l
     configuration, `len_windows'`, with `lemma_6_26_unc` for the first copy and `lemma_6_26_fix` for the others).
     No open hypothesis. `notes/STATEMENT.md`, items 158 to 160.
 
-Choices W25 leaves open and the discrepancies are recorded in `notes/STATEMENT.md` (items 65–163); `notes/ERRATA.md`
+Choices W25 leaves open and the discrepancies are recorded in `notes/STATEMENT.md` (items 65–165); `notes/ERRATA.md`
 collects the statements of W25 that are false as printed or need an added hypothesis, with the Lean counterexamples and
 the corrected forms.
 
